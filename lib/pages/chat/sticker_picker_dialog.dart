@@ -4,8 +4,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:fluffychat/config/app_config.dart';
+import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/url_launcher.dart';
+import 'package:fluffychat/widgets/grok_widgets.dart';
 import 'package:fluffychat/widgets/mxc_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
@@ -39,7 +41,9 @@ class StickerPickerDialogState extends State<StickerPickerDialog> {
     final packSlugs = stickerPacks.keys.toList();
 
     return Material(
-      color: theme.colorScheme.onInverseSurface,
+      color: GrokStyle.isActive
+          ? theme.grokBackgroundColor
+          : theme.colorScheme.onInverseSurface,
       child: SafeArea(
         top: false,
         child: CustomScrollView(
@@ -51,46 +55,66 @@ class StickerPickerDialogState extends State<StickerPickerDialog> {
               scrolledUnderElevation: 0,
               backgroundColor: Colors.transparent,
               automaticallyImplyLeading: false,
-              title: TextField(
-                autofocus: false,
-                decoration: InputDecoration(
-                  filled: true,
-                  fillColor: theme.colorScheme.secondaryContainer,
-                  border: OutlineInputBorder(
-                    borderSide: BorderSide.none,
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                  contentPadding: EdgeInsets.zero,
-                  hintText: L10n.of(context).search,
-                  hintStyle: TextStyle(
-                    color: theme.colorScheme.onPrimaryContainer,
-                    fontWeight: FontWeight.normal,
-                  ),
-                  floatingLabelBehavior: FloatingLabelBehavior.never,
-                  prefixIcon: const Icon(Icons.search_outlined),
-                ),
-                onChanged: (s) => setState(() => searchFilter = s),
-              ),
+              title: GrokStyle.isActive
+                  ? GrokSearchField(
+                      autofocus: false,
+                      hintText: L10n.of(context).search,
+                      onChanged: (s) => setState(() => searchFilter = s),
+                      padding: EdgeInsets.zero,
+                    )
+                  : TextField(
+                      autofocus: false,
+                      decoration: InputDecoration(
+                        filled: true,
+                        fillColor: theme.colorScheme.secondaryContainer,
+                        border: OutlineInputBorder(
+                          borderSide: BorderSide.none,
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                        contentPadding: EdgeInsets.zero,
+                        hintText: L10n.of(context).search,
+                        hintStyle: TextStyle(
+                          color: theme.colorScheme.onPrimaryContainer,
+                          fontWeight: FontWeight.normal,
+                        ),
+                        floatingLabelBehavior: FloatingLabelBehavior.never,
+                        prefixIcon: const Icon(Icons.search_outlined),
+                      ),
+                      onChanged: (s) => setState(() => searchFilter = s),
+                    ),
             ),
             if (packSlugs.isEmpty)
               SliverFillRemaining(
-                child: Center(
-                  child: Column(
-                    mainAxisSize: .min,
-                    children: [
-                      Text(L10n.of(context).noEmotesFound),
-                      const SizedBox(height: 12),
-                      OutlinedButton.icon(
-                        onPressed: () => UrlLauncher(
-                          context,
-                          AppConfig.howDoIGetStickersTutorial,
-                        ).launchUrl(),
-                        icon: const Icon(Icons.explore_outlined),
-                        label: Text(L10n.of(context).discover),
+                child: GrokStyle.isActive
+                    ? GrokEmptyState(
+                        icon: Icons.emoji_emotions_outlined,
+                        title: L10n.of(context).noEmotesFound,
+                        action: OutlinedButton.icon(
+                          onPressed: () => UrlLauncher(
+                            context,
+                            AppConfig.howDoIGetStickersTutorial,
+                          ).launchUrl(),
+                          icon: const Icon(Icons.explore_outlined),
+                          label: Text(L10n.of(context).discover),
+                        ),
+                      )
+                    : Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(L10n.of(context).noEmotesFound),
+                            const SizedBox(height: 12),
+                            OutlinedButton.icon(
+                              onPressed: () => UrlLauncher(
+                                context,
+                                AppConfig.howDoIGetStickersTutorial,
+                              ).launchUrl(),
+                              icon: const Icon(Icons.explore_outlined),
+                              label: Text(L10n.of(context).discover),
+                            ),
+                          ],
+                        ),
                       ),
-                    ],
-                  ),
-                ),
               )
             else
               SliverList.builder(
@@ -123,14 +147,26 @@ class StickerPickerDialogState extends State<StickerPickerDialog> {
                     children: <Widget>[
                       if (packIndex != 0) const SizedBox(height: 20),
                       if (packName != 'user')
-                        ListTile(
-                          leading: Avatar(
-                            mxContent: pack.pack.avatarUrl,
-                            name: packName,
-                            client: widget.room.client,
-                          ),
-                          title: Text(packName),
-                        ),
+                        GrokStyle.isActive
+                            ? GrokRow(
+                                leading: Avatar(
+                                  mxContent: pack.pack.avatarUrl,
+                                  name: packName,
+                                  client: widget.room.client,
+                                ),
+                                title: packName,
+                                chevron: false,
+                                verticalPadding:
+                                    GrokStyle.avatarRowVerticalPadding,
+                              )
+                            : ListTile(
+                                leading: Avatar(
+                                  mxContent: pack.pack.avatarUrl,
+                                  name: packName,
+                                  client: widget.room.client,
+                                ),
+                                title: Text(packName),
+                              ),
                       const SizedBox(height: 6),
                       GridView.builder(
                         padding: EdgeInsets.zero,

@@ -8,6 +8,7 @@ import 'dart:async';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/show_ok_cancel_alert_dialog.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
+import 'package:fluffychat/widgets/grok_menu.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
@@ -20,7 +21,18 @@ class ChatSettingsPopupMenu extends StatefulWidget {
   final Room room;
   final bool displayChatDetails;
 
-  const ChatSettingsPopupMenu(this.room, this.displayChatDetails, {super.key});
+  /// Overrides the default vertical three dot trigger. The Grok style header
+  /// shows the overflow menu as a horizontal ellipsis inside a floating chip,
+  /// so it needs to own the trigger widget instead of letting the button build
+  /// its own icon.
+  final Widget? child;
+
+  const ChatSettingsPopupMenu(
+    this.room,
+    this.displayChatDetails, {
+    super.key,
+    this.child,
+  });
 
   @override
   ChatSettingsPopupMenuState createState() => ChatSettingsPopupMenuState();
@@ -52,6 +64,16 @@ class ChatSettingsPopupMenuState extends State<ChatSettingsPopupMenu> {
         const SizedBox.shrink(),
         PopupMenuButton<ChatPopupMenuActions>(
           useRootNavigator: true,
+          // Grok's card is a fixed 247dp wide regardless of label length.
+          constraints: GrokMenuStyle.isActive
+              ? const BoxConstraints(
+                  minWidth: GrokMenuStyle.minWidth,
+                  maxWidth: GrokMenuStyle.maxWidth,
+                )
+              : null,
+          offset: GrokMenuStyle.isActive
+              ? const Offset(0, GrokMenuStyle.topGap)
+              : Offset.zero,
           onSelected: (choice) async {
             switch (choice) {
               case ChatPopupMenuActions.leave:
@@ -89,51 +111,62 @@ class ChatSettingsPopupMenuState extends State<ChatSettingsPopupMenu> {
           },
           itemBuilder: (BuildContext context) => [
             if (widget.displayChatDetails && widget.room.membership == .join)
-              PopupMenuItem<ChatPopupMenuActions>(
+              _item(
+                context,
                 value: ChatPopupMenuActions.details,
-                child: Row(
-                  children: [
-                    const Icon(Icons.info_outline_rounded),
-                    const SizedBox(width: 12),
-                    Text(L10n.of(context).chatDetails),
-                  ],
-                ),
+                icon: Icons.info_outline_rounded,
+                label: L10n.of(context).chatDetails,
               ),
             if (widget.room.membership case .join || .leave)
-              PopupMenuItem<ChatPopupMenuActions>(
+              _item(
+                context,
                 value: ChatPopupMenuActions.search,
-                child: Row(
-                  children: [
-                    const Icon(Icons.search_outlined),
-                    const SizedBox(width: 12),
-                    Text(L10n.of(context).search),
-                  ],
-                ),
+                icon: Icons.search_outlined,
+                label: L10n.of(context).search,
               ),
             if (widget.room.membership case .join || .leave)
-              PopupMenuItem<ChatPopupMenuActions>(
+              _item(
+                context,
                 value: ChatPopupMenuActions.encryption,
-                child: Row(
-                  children: [
-                    const Icon(Icons.lock_outlined),
-                    const SizedBox(width: 12),
-                    Text(L10n.of(context).encryption),
-                  ],
-                ),
+                icon: Icons.lock_outlined,
+                label: L10n.of(context).encryption,
               ),
-            PopupMenuItem<ChatPopupMenuActions>(
+            _item(
+              context,
               value: ChatPopupMenuActions.leave,
-              child: Row(
-                children: [
-                  const Icon(Icons.delete_outlined),
-                  const SizedBox(width: 12),
-                  Text(L10n.of(context).leave),
-                ],
-              ),
+              icon: Icons.delete_outlined,
+              label: L10n.of(context).leave,
+              destructive: true,
             ),
           ],
+          child: widget.child,
         ),
       ],
+    );
+  }
+
+  /// One menu row. The Grok style uses a bare outline icon and a fixed 44dp
+  /// pitch with no dividers; the classic style keeps the stock Material row.
+  PopupMenuItem<ChatPopupMenuActions> _item(
+    BuildContext context, {
+    required ChatPopupMenuActions value,
+    required IconData icon,
+    required String label,
+    bool destructive = false,
+  }) {
+    if (!GrokMenuStyle.isActive) {
+      return PopupMenuItem<ChatPopupMenuActions>(
+        value: value,
+        child: Row(
+          children: [Icon(icon), const SizedBox(width: 12), Text(label)],
+        ),
+      );
+    }
+    return PopupMenuItem<ChatPopupMenuActions>(
+      value: value,
+      height: GrokMenuStyle.itemPitch,
+      padding: EdgeInsets.zero,
+      child: GrokMenuItem(icon: icon, label: label, destructive: destructive),
     );
   }
 

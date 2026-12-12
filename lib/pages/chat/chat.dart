@@ -15,17 +15,25 @@ import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat/chat_view.dart';
 import 'package:fluffychat/pages/chat/event_info_dialog.dart';
+import 'package:fluffychat/pages/chat/hermes_model_picker.dart';
 import 'package:fluffychat/pages/chat/start_poll_bottom_sheet.dart';
 import 'package:fluffychat/pages/chat/trust_user_key_dialog.dart';
 import 'package:fluffychat/pages/chat/utils/web_file_to_x_file.dart';
 import 'package:fluffychat/pages/chat_details/chat_details.dart';
 import 'package:fluffychat/utils/adaptive_bottom_sheet.dart';
+import 'package:fluffychat/utils/clipboard_utils.dart';
 import 'package:fluffychat/utils/error_reporter.dart';
 import 'package:fluffychat/utils/file_selector.dart';
+import 'package:fluffychat/utils/hermes_api.dart';
+import 'package:fluffychat/utils/hermes_commands.dart';
+import 'package:fluffychat/utils/hermes_gateway_profiles.dart';
+import 'package:fluffychat/utils/hermes_matrix_status.dart';
+import 'package:fluffychat/utils/hermes_model_history.dart';
 import 'package:fluffychat/utils/matrix_live_kit_calls/matrix_live_kit_call.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/event_extension.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/filtered_timeline_extension.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
+import 'package:fluffychat/utils/native_commands.dart';
 import 'package:fluffychat/utils/ogg_opus_remuxer.dart';
 import 'package:fluffychat/utils/other_party_can_receive.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
@@ -205,15 +213,37 @@ class ChatController extends State<ChatPageWithRoom>
         ?.eventId;
   }
 
-  void enterThread(String eventId) => setState(() {
-    activeThreadId = eventId;
-    selectedEvents.clear();
-  });
+  void enterThread(String eventId) => _changeThread(eventId);
 
-  void closeThread() => setState(() {
-    activeThreadId = null;
-    selectedEvents.clear();
-  });
+  void closeThread() => _changeThread(null);
+
+  double? _mainTimelineOffset;
+
+  void _changeThread(String? eventId) {
+    if (FluffyThemes.isGrokComposer && scrollController.hasClients) {
+      if (activeThreadId == null && eventId != null) {
+        _mainTimelineOffset = scrollController.offset;
+      }
+      final target = eventId == null ? _mainTimelineOffset : 0.0;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted ||
+            activeThreadId != eventId ||
+            !scrollController.hasClients ||
+            target == null) {
+          return;
+        }
+        final position = scrollController.position;
+        scrollController.jumpTo(
+          target.clamp(position.minScrollExtent, position.maxScrollExtent),
+        );
+      });
+    }
+    setState(() {
+      activeThreadId = eventId;
+      selectedEvents.clear();
+    });
+    unawaited(refreshHermesStatus());
+  }
 
   Future<void> recreateChat() async {
     final room = this.room;
@@ -317,7 +347,10 @@ class ChatController extends State<ChatPageWithRoom>
         scrollController.position.pixels > 0 && _scrolledUp == false) {
       setState(() => _scrolledUp = true);
     } else if (scrollController.position.pixels <= 0 && _scrolledUp == true) {
-      setState(() => _scrolledUp = false);
+      setState(() {
+        _scrolledUp = false;
+        newMessagesWhileScrolledUp = 0;
+      });
       setReadMarker();
     }
   }
@@ -439,6 +472,7 @@ class ChatController extends State<ChatPageWithRoom>
 
     _loadDraft();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      updateInputBarHeight();
       _shareItems();
       _checkMatrixRtcCallSupport();
       if (widget.action == 'call') {
@@ -469,6 +503,17 @@ class ChatController extends State<ChatPageWithRoom>
         ? lastEventThreadId ?? room.fullyRead
         : '';
     WidgetsBinding.instance.addObserver(this);
+    _hermesTypingSub = sendingClient.onSync.stream
+        .where(
+          (syncUpdate) =>
+              syncUpdate.rooms?.join?[roomId]?.ephemeral?.any(
+                (ephemeral) => ephemeral.type == 'm.typing',
+              ) ??
+              false,
+        )
+        .listen((_) => _handleHermesTypingSync());
+    hermesGatewayRevision.addListener(_onHermesGatewayRevisionChanged);
+    _syncHermesMatrixStatusSubscription();
     _tryLoadTimeline();
   }
 
@@ -549,6 +594,12 @@ class ChatController extends State<ChatPageWithRoom>
       setReadMarker();
 
       if (!mounted) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        updateInputBarHeight();
+        if (hasHermesBot && HermesApiClient.isConfigured) {
+          refreshHermesStatus();
+        }
+      });
     } catch (e, s) {
       ErrorReporter(context, 'Unable to load timeline').onErrorCallback(e, s);
       rethrow;
@@ -565,21 +616,692 @@ class ChatController extends State<ChatPageWithRoom>
     scrollUpBannerEventId = eventId;
   });
 
-  String? animateInEventId;
+  final Set<String> animateInEventIds = {};
+
+  int newMessagesWhileScrolledUp = 0;
+
+  bool autoMentionHermes = false;
+
+  DateTime? _lastHermesActivityAt;
+  Timer? _hermesActivityTimer;
+  Timer? _hermesStatusRefreshTimer;
+  Timer? _hermesTypingGraceTimer;
+  StreamSubscription<SyncUpdate>? _hermesTypingSub;
+  String? _lastHermesBodySignature;
+  DateTime? _lastPromptToHermesAt;
+  DateTime? _hermesActiveRunStartedAt;
+  bool _wasHermesTyping = false;
+  Duration? lastHermesElapsed;
+  DateTime? _lastHermesStatusFetchAt;
+  Future<void>? _hermesStatusFetch;
+  (String, int, HermesConversation)? _hermesStatusFetchConfig;
+  (String, int, HermesConversation)? _hermesStatusConfig;
+  final hermesStatusRevision = ValueNotifier<int>(0);
+
+  HermesGatewayProfile? get hermesGatewayProfile =>
+      HermesGatewayProfileStore.resolveForRoom(
+        roomId: roomId,
+        botUserId: hermesUser?.id,
+      );
+
+  bool get isHermesGatewayConfigured =>
+      hermesGatewayProfile?.isConfigured ?? HermesApiClient.isConfigured;
+
+  (String, int, HermesConversation) get _gatewayConfig => (
+    hermesGatewayProfile?.effectiveBaseUrl ??
+        HermesGatewayEndpointPool.effectiveBaseUrl,
+    hermesGatewayRevision.value,
+    hermesConversation,
+  );
+
+  HermesHealthInfo? _hermesHealth;
+  HermesSessionStats? _hermesSessionStats;
+  List<HermesModelOption> _hermesSessionModels = const [];
+  String? _hermesApiError;
+  String? _lastReportedHermesSessionId;
+  HermesLaneKey? _watchedHermesLaneKey;
+  ValueListenable<HermesLaneStatusState>? _watchedHermesLaneListenable;
+
+  HermesLaneStatusState? get hermesMatrixStatusState =>
+      _watchedHermesLaneListenable?.value;
+  HermesMatrixStatusSnapshot? get hermesMatrixStatus =>
+      hermesMatrixStatusState?.snapshot;
+
+  void _onHermesGatewayRevisionChanged() {
+    if (!mounted) return;
+    HermesMatrixStatusService.instance.clearGatewayCache();
+    _syncHermesMatrixStatusSubscription(forceRestart: true);
+    unawaited(refreshHermesStatus(force: true));
+  }
+
+  void _detachHermesMatrixStatusSubscription() {
+    _watchedHermesLaneListenable?.removeListener(_onHermesMatrixStatusChanged);
+    _watchedHermesLaneListenable = null;
+    final key = _watchedHermesLaneKey;
+    _watchedHermesLaneKey = null;
+    if (key != null) {
+      HermesMatrixStatusService.instance.unwatchLane(key);
+    }
+  }
+
+  void _syncHermesMatrixStatusSubscription({bool forceRestart = false}) {
+    final profile = hermesGatewayProfile;
+    final baseUrl =
+        profile?.effectiveBaseUrl ?? HermesGatewayEndpointPool.effectiveBaseUrl;
+    if (!mounted ||
+        !hasHermesBot ||
+        HermesApiClient.parseBaseUrl(baseUrl) == null ||
+        !AppSettings.hermesRealtimeStatusEnabled.value) {
+      _detachHermesMatrixStatusSubscription();
+      return;
+    }
+    final key = (
+      baseUrl: baseUrl,
+      roomId: roomId,
+      threadId: activeThreadId,
+      userId: room.client.userID,
+    );
+    if (!forceRestart && _watchedHermesLaneKey == key) return;
+    _detachHermesMatrixStatusSubscription();
+    _watchedHermesLaneKey = key;
+    final listenable = HermesMatrixStatusService.instance.watchLane(
+      key,
+      profileId: profile?.id,
+      fallbackKeyUrls: profile?.fallbackKeyUrls ?? const [],
+    );
+    _watchedHermesLaneListenable = listenable;
+    listenable.addListener(_onHermesMatrixStatusChanged);
+    hermesStatusRevision.value++;
+  }
+
+  void _onHermesMatrixStatusChanged() {
+    if (!mounted) return;
+    final state = hermesMatrixStatusState;
+    final snap = state?.snapshot;
+    if (snap != null &&
+        snap.runtime.elapsedMs != null &&
+        !snap.runtime.isRunning) {
+      lastHermesElapsed = Duration(milliseconds: snap.runtime.elapsedMs!);
+    }
+    if (state?.isUnsupported == true) {
+      unawaited(_fetchHermesStatus(_gatewayConfig));
+    }
+    hermesStatusRevision.value++;
+  }
+
+  HermesHealthInfo? get hermesHealth {
+    final matrixState = hermesMatrixStatusState;
+    if (matrixState != null &&
+        !matrixState.isUnsupported &&
+        (matrixState.connectionState == HermesMatrixConnectionState.connected ||
+            matrixState.connectionState ==
+                HermesMatrixConnectionState.fallbackPolling)) {
+      return const HermesHealthInfo(ok: true, status: 'ok');
+    }
+    return _hermesStatusConfig == _gatewayConfig ? _hermesHealth : null;
+  }
+
+  HermesSessionStats? get hermesSessionStats =>
+      hermesMatrixStatus?.toLegacySessionStats() ??
+      (_hermesStatusConfig == _gatewayConfig ? _hermesSessionStats : null);
+  List<HermesModelOption> get hermesSessionModels =>
+      _hermesStatusConfig == _gatewayConfig ? _hermesSessionModels : const [];
+  String? get hermesApiError {
+    final matrixState = hermesMatrixStatusState;
+    if (matrixState != null && !matrixState.isUnsupported) {
+      if (matrixState.lastError != null && !matrixState.isLiveConnected) {
+        return matrixState.lastError;
+      }
+      if (matrixState.isLiveConnected) return null;
+    }
+    return _hermesStatusConfig == _gatewayConfig ? _hermesApiError : null;
+  }
+
+  static const Duration _hermesStreamingWindow = Duration(seconds: 6);
+
+  DateTime? get hermesThinkingStartedAt => _hermesActiveRunStartedAt;
+
+  void _handleHermesTypingSync() {
+    if (!mounted) return;
+    final typingNow = isHermesTyping;
+    if (typingNow && !_wasHermesTyping) {
+      _hermesTypingGraceTimer?.cancel();
+      final now = DateTime.now();
+      final recentPrompt = _lastPromptToHermesAt;
+      _hermesActiveRunStartedAt =
+          recentPrompt != null &&
+              now.difference(recentPrompt) < const Duration(seconds: 15)
+          ? recentPrompt
+          : now;
+      _wasHermesTyping = true;
+    } else if (!typingNow && _wasHermesTyping) {
+      _wasHermesTyping = false;
+      _hermesTypingGraceTimer?.cancel();
+      _hermesTypingGraceTimer = Timer(const Duration(seconds: 3), () {
+        if (!mounted || isHermesTyping || isHermesStreaming) return;
+        _hermesActiveRunStartedAt = null;
+      });
+    }
+  }
+
+  bool _isAddressingHermes(String message, User bot) {
+    if (!isGroupRoomForHermes) return true;
+    final trimmed = message.trim();
+    if (trimmed.isEmpty) return false;
+    if (trimmed.startsWith('/')) return true;
+    if (_startsWithHermesMention(trimmed, bot)) return true;
+    final lower = trimmed.toLowerCase();
+    if (lower.contains(bot.id.toLowerCase())) return true;
+    final localpart = bot.id.localpart?.toLowerCase();
+    if (localpart != null &&
+        localpart.isNotEmpty &&
+        lower.contains('@$localpart')) {
+      return true;
+    }
+    return false;
+  }
+
+  Future<void> refreshHermesStatus({bool force = false}) async {
+    if (!mounted || !hasHermesBot || !HermesApiClient.isConfigured) return;
+    _syncHermesMatrixStatusSubscription();
+    final laneKey = _watchedHermesLaneKey;
+    final matrixState = hermesMatrixStatusState;
+    if (laneKey != null && !(matrixState?.isUnsupported ?? false)) {
+      if (force) {
+        await HermesMatrixStatusService.instance.refreshNow(laneKey);
+      }
+      if (!(hermesMatrixStatusState?.isUnsupported ?? false)) {
+        return;
+      }
+    }
+    final config = _gatewayConfig;
+    final pending = _hermesStatusFetch;
+    if (pending != null && _hermesStatusFetchConfig == config) return pending;
+    final lastFetch = _lastHermesStatusFetchAt;
+    if (!force &&
+        _hermesStatusConfig == config &&
+        lastFetch != null &&
+        DateTime.now().difference(lastFetch) < const Duration(seconds: 5)) {
+      return;
+    }
+    final load = _fetchHermesStatus(config);
+    _hermesStatusFetchConfig = config;
+    _hermesStatusFetch = load;
+    try {
+      await load;
+    } finally {
+      if (identical(_hermesStatusFetch, load)) _hermesStatusFetch = null;
+    }
+  }
+
+  Future<void> _fetchHermesStatus(
+    (String, int, HermesConversation) config,
+  ) async {
+    final conversation = config.$3;
+    final reportedSessionId =
+        hermesStatusReportFromTimeline()?.report.sessionId;
+    HermesApiClient? client;
+    HermesHealthInfo? health;
+    HermesRoomSession? session;
+    String? sessionError;
+    try {
+      client = await HermesGatewayProfileStore.createClient(
+        hermesGatewayProfile,
+      );
+      if (client == null || !mounted || _gatewayConfig != config) return;
+      // A working session endpoint can exist without a health endpoint.
+      final healthFuture = client.fetchHealth().then<HermesHealthInfo?>(
+        (value) => value,
+        onError: (Object _) => null,
+      );
+      final sessionFuture = client.fetchRoomSession(
+        conversation.roomId,
+        userId: conversation.userId,
+        threadId: conversation.threadId,
+        reportedSessionId: reportedSessionId,
+      );
+      try {
+        session = await sessionFuture;
+      } catch (e) {
+        sessionError = e.toString().replaceFirst('Exception: ', '');
+      }
+      health = await healthFuture;
+    } catch (e) {
+      sessionError = e.toString().replaceFirst('Exception: ', '');
+    } finally {
+      client?.close();
+    }
+    if (!mounted || _gatewayConfig != config) return;
+    if (reportedSessionId !=
+        hermesStatusReportFromTimeline()?.report.sessionId) {
+      _scheduleHermesStatusRefresh();
+      return;
+    }
+    _lastHermesStatusFetchAt = DateTime.now();
+    setState(() {
+      _hermesStatusConfig = config;
+      _hermesHealth = health;
+      _hermesSessionStats = session?.stats;
+      _hermesSessionModels = session?.models ?? const [];
+      _hermesApiError = sessionError;
+    });
+    hermesStatusRevision.value++;
+  }
+
+  void _scheduleHermesStatusRefresh() {
+    if (!hasHermesBot || !HermesApiClient.isConfigured) return;
+    _hermesStatusRefreshTimer?.cancel();
+    _hermesStatusRefreshTimer = Timer(const Duration(milliseconds: 1600), () {
+      refreshHermesStatus(force: true);
+    });
+  }
+
+  HermesConversation get hermesConversation =>
+      (userId: room.client.userID, roomId: roomId, threadId: activeThreadId);
+
+  List<HermesModelRequest> hermesModelCommandsFromTimeline() {
+    final events = timeline?.events;
+    if (events == null || events.isEmpty) return const [];
+    final conversation = hermesConversation;
+    return [
+      for (final event in events)
+        if (event.senderId == conversation.userId &&
+            (event.relationshipType == RelationshipTypes.thread
+                    ? event.relationshipEventId
+                    : null) ==
+                conversation.threadId &&
+            event.type == EventTypes.Message &&
+            event.messageType == MessageTypes.Text &&
+            event.relationshipType != RelationshipTypes.edit &&
+            event.status.isSent &&
+            !event.redacted)
+          if (parseHermesModelCommand(event.body) case final modelId?)
+            HermesModelRequest(modelId, event.originServerTs),
+    ];
+  }
+
+  /// A snapshot linked to this Matrix conversation, never a live-run claim.
+  ({String modelId, bool reportedByBot})? hermesModelSnapshot(
+    HermesModelRequest? lastRequest,
+  ) {
+    final liveRoute =
+        hermesMatrixStatus?.selectedModel ?? hermesMatrixStatus?.executingModel;
+    if (liveRoute != null) {
+      return (modelId: liveRoute.model, reportedByBot: false);
+    }
+    final report = hermesModelReportFromTimeline();
+    final stats = hermesSessionStats;
+    if (report != null &&
+        (lastRequest == null || !report.sentAt.isBefore(lastRequest.sentAt)) &&
+        !(stats?.updatedAt?.isAfter(report.sentAt) ?? false)) {
+      return (modelId: report.modelId, reportedByBot: true);
+    }
+    final recorded = stats?.model;
+    if (recorded == null) return null;
+    return (modelId: recorded, reportedByBot: false);
+  }
+
+  Iterable<({Event request, Event response})> _hermesCommandReplies() sync* {
+    final bot = hermesUser;
+    final events = timeline?.events;
+    if (bot == null || events == null) return;
+    final conversation = hermesConversation;
+    bool inConversation(Event event) =>
+        event.eventId == conversation.threadId ||
+        (event.relationshipType == RelationshipTypes.thread
+                ? event.relationshipEventId
+                : null) ==
+            conversation.threadId;
+    bool isText(Event event) =>
+        event.type == EventTypes.Message &&
+        event.messageType == MessageTypes.Text &&
+        event.status.isSent &&
+        !event.redacted &&
+        event.relationshipType != RelationshipTypes.edit;
+    final byId = {for (final event in events) event.eventId: event};
+    for (final event in events) {
+      if (event.senderId != bot.id ||
+          !inConversation(event) ||
+          !isText(event)) {
+        continue;
+      }
+      Event? preceding;
+      for (final candidate in events) {
+        if (inConversation(candidate) &&
+            isText(candidate) &&
+            candidate.originServerTs.isBefore(event.originServerTs) &&
+            (preceding == null ||
+                candidate.originServerTs.isAfter(preceding.originServerTs))) {
+          preceding = candidate;
+        }
+      }
+      final replyId = event.inReplyToEventId();
+      var anchor = byId[replyId];
+      final isFallback =
+          event.inReplyToEventId(includingFallback: false) == null;
+      if (isFallback &&
+          replyId == conversation.threadId &&
+          preceding?.eventId != anchor?.eventId) {
+        anchor = null;
+      }
+      if (replyId == null &&
+          room.summary.mJoinedMemberCount == 2 &&
+          bot.membership == Membership.join) {
+        anchor = preceding;
+      }
+      if (anchor == null ||
+          anchor.senderId != conversation.userId ||
+          !inConversation(anchor) ||
+          !isText(anchor) ||
+          event.originServerTs.isBefore(anchor.originServerTs)) {
+        continue;
+      }
+      yield (request: anchor, response: event);
+    }
+  }
+
+  ({HermesStatusReport report, DateTime sentAt})?
+  hermesStatusReportFromTimeline() {
+    ({HermesStatusReport report, DateTime sentAt})? latest;
+    for (final pair in _hermesCommandReplies()) {
+      if (!isHermesStatusQuery(pair.request.body)) continue;
+      final report = parseHermesStatusReport(pair.response.body);
+      if (report == null ||
+          (report.roomId != null &&
+              report.roomId != hermesConversation.roomId) ||
+          (report.hasThread && report.threadId != activeThreadId)) {
+        continue;
+      }
+      if (latest == null ||
+          pair.response.originServerTs.isAfter(latest.sentAt)) {
+        latest = (report: report, sentAt: pair.response.originServerTs);
+      }
+    }
+    if (latest != null) {
+      for (final event in timeline?.events ?? <Event>[]) {
+        final thread = event.relationshipType == RelationshipTypes.thread
+            ? event.relationshipEventId
+            : null;
+        if ((thread == activeThreadId || event.eventId == activeThreadId) &&
+            event.status.isSent &&
+            !event.redacted &&
+            event.originServerTs.isAfter(latest.sentAt) &&
+            isHermesSessionBoundary(event.body)) {
+          return null;
+        }
+      }
+    }
+    return latest;
+  }
+
+  HermesModelRequest? hermesModelReportFromTimeline() {
+    final status = hermesStatusReportFromTimeline();
+    final model = status?.report.model;
+    var latest = model == null
+        ? null
+        : HermesModelRequest(model, status!.sentAt);
+    for (final pair in _hermesCommandReplies()) {
+      final report = parseHermesModelReport(pair.response.body);
+      if (report == null ||
+          !(report.switched
+              ? parseHermesModelCommand(pair.request.body) != null
+              : isHermesModelQuery(pair.request.body))) {
+        continue;
+      }
+      // Standalone cards can answer a query, never confirm an unlinked switch.
+      if (report.switched && pair.response.inReplyToEventId() == null) continue;
+      if (latest == null ||
+          pair.response.originServerTs.isAfter(latest.sentAt)) {
+        latest = HermesModelRequest(
+          report.modelId,
+          pair.response.originServerTs,
+        );
+      }
+    }
+    return latest;
+  }
+
+  void _recordModelCommandIfNeeded(String message, Future<String?> sent) {
+    final modelId = parseHermesModelCommand(message);
+    if (modelId == null) return;
+    final conversation = hermesConversation;
+    final sentAt = DateTime.now();
+    unawaited(() async {
+      try {
+        if (await sent == null) return;
+        await HermesModelHistory.record(conversation, modelId, sentAt);
+        if (mounted) _scheduleHermesStatusRefresh();
+      } catch (e, s) {
+        Logs().w('Unable to record Hermes model command', e, s);
+      }
+    }());
+  }
+
+  Future<void> openHermesModelPicker() {
+    final conversation = hermesConversation;
+    return showHermesModelPickerPage(
+      context,
+      controller: this,
+      onSelected: (modelId) {
+        if (mounted && hermesConversation == conversation) {
+          sendHermesQuickCommand('/model $modelId', immediate: true);
+        }
+      },
+    );
+  }
+
+  User? get hermesUser => HermesBotHelper.findHermesUser(
+    room,
+    configuredRaw: AppSettings.hermesBotIds.value,
+  );
+
+  bool get hasHermesBot => hermesUser != null;
+
+  bool get isGroupRoomForHermes =>
+      !room.isDirectChat &&
+      (room.summary.mJoinedMemberCount ?? room.getParticipants().length) > 2;
+
+  bool get isHermesTyping {
+    final bot = hermesUser;
+    if (bot == null) return false;
+    return room.typingUsers.any(
+      (user) => user.stateKey == bot.id || user.id == bot.id,
+    );
+  }
+
+  bool get isHermesStreaming =>
+      _lastHermesActivityAt != null &&
+      DateTime.now().difference(_lastHermesActivityAt!) <
+          _hermesStreamingWindow;
+
+  void toggleAutoMentionHermes() =>
+      setState(() => autoMentionHermes = !autoMentionHermes);
+
+  void _markHermesActivity() {
+    final now = DateTime.now();
+    _lastHermesActivityAt = now;
+    _hermesTypingGraceTimer?.cancel();
+    final recentPrompt = _lastPromptToHermesAt;
+    final origin =
+        _hermesActiveRunStartedAt ??
+        (recentPrompt != null &&
+                now.difference(recentPrompt) < const Duration(minutes: 2)
+            ? recentPrompt
+            : null);
+    if (origin != null) {
+      final elapsed = now.difference(origin);
+      if (elapsed > Duration.zero && elapsed < const Duration(hours: 2)) {
+        lastHermesElapsed = elapsed;
+      }
+      _hermesActiveRunStartedAt = origin;
+    }
+    _lastPromptToHermesAt = null;
+    _hermesActivityTimer?.cancel();
+    _hermesActivityTimer = Timer(_hermesStreamingWindow, () {
+      if (!mounted) return;
+      setState(() {
+        _lastHermesActivityAt = null;
+        if (!isHermesTyping) {
+          _hermesActiveRunStartedAt = null;
+        }
+      });
+      _scheduleHermesStatusRefresh();
+    });
+    _scheduleHermesStatusRefresh();
+  }
+
+  void _followStreamingBottomIfNeeded() {
+    if (_scrolledUp || !scrollController.hasClients) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _scrolledUp || !scrollController.hasClients) return;
+      final pos = scrollController.position;
+      if (pos.isScrollingNotifier.value) return;
+      if (pos.pixels > 0 && pos.pixels < 80) {
+        pos.animateTo(
+          0,
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOutCubic,
+        );
+      }
+    });
+  }
+
+  bool _startsWithHermesMention(String message, User bot) {
+    final trimmed = message.trimLeft();
+    if (trimmed.startsWith(bot.mention) || trimmed.startsWith(bot.id)) {
+      return true;
+    }
+    final localpart = bot.id.localpart;
+    if (localpart != null &&
+        localpart.isNotEmpty &&
+        RegExp(
+          '^@${RegExp.escape(localpart)}(?:\\s|:|,|\$)',
+          caseSensitive: false,
+        ).hasMatch(trimmed)) {
+      return true;
+    }
+    final display = bot.displayName?.trim();
+    if (display != null &&
+        display.isNotEmpty &&
+        RegExp(
+          '^@?${RegExp.escape(display)}(?:\\s|:|,|\$)',
+          caseSensitive: false,
+        ).hasMatch(trimmed)) {
+      return true;
+    }
+    return false;
+  }
+
+  Future<void> sendHermesQuickCommand(
+    String command, {
+    bool immediate = true,
+  }) async {
+    final trimmed = command.trim();
+    if (trimmed.isEmpty) return;
+    final base = trimmed.startsWith('/') ? trimmed : '/$trimmed';
+    final bot = hermesUser;
+    final shouldMention =
+        autoMentionHermes && isGroupRoomForHermes && bot != null;
+
+    if (!immediate) {
+      final suffix = base == '/new' ? base : '$base ';
+      final fillText = shouldMention ? '${bot.mention} $suffix' : suffix;
+      sendController.value = TextEditingValue(
+        text: fillText,
+        selection: TextSelection.collapsed(offset: fillText.length),
+      );
+      setState(() {
+        _inputTextIsEmpty = fillText.isEmpty;
+      });
+      inputFocus.requestFocus();
+      return;
+    }
+
+    final proceed = await showTrustUserInRoomDialog(context, room);
+    if (!mounted || !proceed) return;
+
+    final messageToSend = shouldMention ? '${bot.mention} $base' : base;
+    if (base == '/stop') {
+      _hermesActivityTimer?.cancel();
+      _hermesTypingGraceTimer?.cancel();
+      _lastPromptToHermesAt = null;
+      _hermesActiveRunStartedAt = null;
+      if (_lastHermesActivityAt != null) {
+        setState(() => _lastHermesActivityAt = null);
+      }
+    } else if (hasHermesBot) {
+      _lastPromptToHermesAt = DateTime.now();
+    }
+    final sent = room.sendTextEvent(
+      messageToSend,
+      inReplyTo: replyEvent,
+      parseCommands: false,
+      threadRootEventId: activeThreadId,
+    );
+    if (bot != null) _recordModelCommandIfNeeded(messageToSend, sent);
+    if (replyEvent != null) {
+      setState(() => replyEvent = null);
+    }
+  }
 
   Future<void> _insert(int index) async {
     if (index > 0) return;
     final firstEvent = timeline?.events.firstOrNull;
     final eventId = firstEvent?.transactionId ?? firstEvent?.eventId;
-    animateInEventId = eventId;
-    await Future.delayed(FluffyThemes.animationDuration);
-    if (animateInEventId == eventId) animateInEventId = null;
+    if (eventId != null) {
+      animateInEventIds.add(eventId);
+    }
+    final bot = hermesUser;
+    if (bot != null &&
+        firstEvent != null &&
+        firstEvent.senderId == bot.id &&
+        firstEvent.senderId != room.client.userID &&
+        firstEvent.isVisibleInGui) {
+      _markHermesActivity();
+      _followStreamingBottomIfNeeded();
+    }
+    if (_scrolledUp &&
+        firstEvent != null &&
+        firstEvent.isVisibleInGui &&
+        firstEvent.senderId != room.client.userID &&
+        mounted) {
+      setState(() => newMessagesWhileScrolledUp++);
+    }
+    if (eventId != null) {
+      await Future.delayed(const Duration(milliseconds: 400));
+      animateInEventIds.remove(eventId);
+    }
   }
 
   void updateView() {
     if (!mounted) return;
+    final bot = hermesUser;
+    final currentTimeline = timeline;
+    if (bot != null && currentTimeline != null) {
+      final latestHermes = currentTimeline.events
+          .where((e) => e.senderId == bot.id && e.isVisibleInGui)
+          .firstOrNull;
+      if (latestHermes != null) {
+        final sig =
+            '${latestHermes.eventId}:${latestHermes.body.length}:${latestHermes.hasAggregatedEvents(currentTimeline, RelationshipTypes.edit)}';
+        if (_lastHermesBodySignature != null &&
+            _lastHermesBodySignature != sig) {
+          _markHermesActivity();
+          _followStreamingBottomIfNeeded();
+        }
+        _lastHermesBodySignature = sig;
+      }
+    }
     setReadMarker();
     setState(() {});
+    if (bot != null) {
+      hermesStatusRevision.value++;
+      final reportedId = hermesStatusReportFromTimeline()?.report.sessionId;
+      if (reportedId != _lastReportedHermesSessionId) {
+        _lastReportedHermesSessionId = reportedId;
+        _scheduleHermesStatusRefresh();
+      }
+    }
   }
 
   Future<void>? loadTimelineFuture;
@@ -711,6 +1433,13 @@ class ChatController extends State<ChatPageWithRoom>
     timeline?.cancelSubscriptions();
     timeline = null;
     _storeInputTimeoutTimer?.cancel();
+    _hermesActivityTimer?.cancel();
+    _hermesStatusRefreshTimer?.cancel();
+    _hermesTypingGraceTimer?.cancel();
+    _hermesTypingSub?.cancel();
+    hermesGatewayRevision.removeListener(_onHermesGatewayRevisionChanged);
+    _detachHermesMatrixStatusSubscription();
+    hermesStatusRevision.dispose();
     typingCoolDown?.cancel();
     typingTimeout?.cancel();
     sendController.dispose();
@@ -746,6 +1475,7 @@ class ChatController extends State<ChatPageWithRoom>
 
     // then set the new sending client
     setState(() => sendingClient = c);
+    unawaited(refreshHermesStatus());
   }
 
   void setActiveClient(Client c) => setState(() {
@@ -760,20 +1490,65 @@ class ChatController extends State<ChatPageWithRoom>
     final prefs = Matrix.of(context).store;
     prefs.remove('draft_$roomId');
     var parseCommands = true;
+    var messageToSend = sendController.text;
 
-    final commandMatch = RegExp(r'^\/(\w+)').firstMatch(sendController.text);
-    if (commandMatch != null &&
-        !sendingClient.commands.keys.contains(commandMatch[1]!.toLowerCase())) {
+    final commandMatch = RegExp(r'^/(\S+)').firstMatch(messageToSend);
+    final commandName = extractSlashCommandName(messageToSend);
+    final nativeConfiguration = NativeCommandConfiguration.current;
+    final nativeCommand = commandName == null
+        ? null
+        : nativeConfiguration.resolveNativeCommand(
+            commandName,
+            sendingClient.commands.keys,
+          );
+    final isHermesCommand =
+        commandName != null &&
+        nativeCommand == null &&
+        HermesCommand.decode(
+          AppSettings.hermesCommands.value,
+        ).any((command) => command.name == commandName);
+    if (nativeCommand != null &&
+        !nativeConfiguration.isEnabled(nativeCommand)) {
       final l10n = L10n.of(context);
       final dialogResult = await showOkCancelAlertDialog(
         context: context,
-        title: l10n.commandInvalid,
-        message: l10n.commandMissing(commandMatch[0]!),
+        title: l10n.nativeCommandDisabledTitle,
+        message: l10n.nativeCommandDisabledDescription(commandName!),
         okLabel: l10n.sendAsText,
         cancelLabel: l10n.cancel,
       );
-      if (dialogResult == OkCancelResult.cancel) return;
+      if (!mounted || dialogResult == OkCancelResult.cancel) return;
       parseCommands = false;
+    } else if (nativeCommand != null) {
+      messageToSend = replaceSlashCommandName(messageToSend, nativeCommand);
+    } else if (isHermesCommand) {
+      parseCommands = false;
+    } else if (commandName != null && commandMatch != null) {
+      if (AppSettings.hermesPassThroughUnknownCommands.value) {
+        parseCommands = false;
+      } else {
+        final l10n = L10n.of(context);
+        final dialogResult = await showOkCancelAlertDialog(
+          context: context,
+          title: l10n.commandInvalid,
+          message: l10n.commandMissing(commandMatch[0]!),
+          okLabel: l10n.sendAsText,
+          cancelLabel: l10n.cancel,
+        );
+        if (!mounted || dialogResult == OkCancelResult.cancel) return;
+        parseCommands = false;
+      }
+    }
+
+    if (nativeCommand == null &&
+        autoMentionHermes &&
+        isGroupRoomForHermes &&
+        editEvent == null) {
+      final bot = hermesUser;
+      if (bot != null && !_startsWithHermesMention(messageToSend, bot)) {
+        messageToSend = '${bot.mention} $messageToSend';
+        parseCommands = false;
+      }
     }
 
     if (currentlyTyping) {
@@ -782,14 +1557,23 @@ class ChatController extends State<ChatPageWithRoom>
       room.setTyping(false);
     }
 
-    // ignore: unawaited_futures
-    room.sendTextEvent(
-      sendController.text,
+    final targetBot = hermesUser;
+    final addressedToHermes =
+        targetBot != null &&
+        editEvent == null &&
+        _isAddressingHermes(messageToSend, targetBot);
+    if (addressedToHermes) _lastPromptToHermesAt = DateTime.now();
+
+    final sent = room.sendTextEvent(
+      messageToSend,
       inReplyTo: replyEvent,
       editEventId: editEvent?.eventId,
       parseCommands: parseCommands,
       threadRootEventId: activeThreadId,
     );
+    if (addressedToHermes && !parseCommands) {
+      _recordModelCommandIfNeeded(messageToSend, sent);
+    }
     sendController.value = TextEditingValue(
       text: pendingText,
       selection: const TextSelection.collapsed(offset: 0),
@@ -1078,7 +1862,20 @@ class ChatController extends State<ChatPageWithRoom>
   }
 
   void copyEventsAction() {
-    Clipboard.setData(ClipboardData(text: _getSelectedEventString()));
+    final text = _getSelectedEventString();
+    final messenger = ScaffoldMessenger.of(context);
+    final copiedText = L10n.of(context).copiedToClipboard;
+    copyTextToClipboard(text).then((ok) {
+      if (!ok) return;
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            duration: const Duration(milliseconds: 1400),
+            content: Text(copiedText),
+          ),
+        );
+    });
     setState(() {
       showEmojiPicker = false;
       selectedEvents.clear();
@@ -1335,10 +2132,14 @@ class ChatController extends State<ChatPageWithRoom>
   }
 
   Future<void> scrollDown() async {
+    if (newMessagesWhileScrolledUp > 0 && mounted) {
+      setState(() => newMessagesWhileScrolledUp = 0);
+    }
     if (!timeline!.allowNewEvent) {
       setState(() {
         timeline = null;
         _scrolledUp = false;
+        newMessagesWhileScrolledUp = 0;
         loadTimelineFuture = _getTimeline().onError(
           ErrorReporter(
             context,
@@ -1348,7 +2149,17 @@ class ChatController extends State<ChatPageWithRoom>
       });
       await loadTimelineFuture;
     }
-    scrollController.jumpTo(0);
+    if (!scrollController.hasClients) return;
+    if (scrollController.position.pixels > 0 &&
+        scrollController.position.pixels < 4000) {
+      await scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
+      );
+    } else {
+      scrollController.jumpTo(0);
+    }
   }
 
   void onEmojiSelected(_, Emoji? emoji) {
@@ -1535,6 +2346,9 @@ class ChatController extends State<ChatPageWithRoom>
         return;
       case AddPopupMenuActions.location:
         sendLocationAction();
+        return;
+      case AddPopupMenuActions.emoji:
+        emojiPickerAction();
         return;
     }
   }
@@ -1746,4 +2560,5 @@ enum AddPopupMenuActions {
   photoCamera,
   videoCamera,
   location,
+  emoji,
 }

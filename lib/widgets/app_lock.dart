@@ -3,8 +3,9 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/utils/secure_storage.dart';
 import 'package:fluffychat/widgets/lock_screen.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -15,10 +16,12 @@ class AppLockWidget extends StatefulWidget {
     required this.pincode,
     required this.useBiometrics,
     required this.isLoggedIn,
+    this.storageUnavailable = false,
     super.key,
   });
 
   final bool isLoggedIn, useBiometrics;
+  final bool storageUnavailable;
   final String? pincode;
   final Widget child;
 
@@ -32,6 +35,8 @@ class AppLock extends State<AppLockWidget> with WidgetsBindingObserver {
   bool _useBiometrics = false;
   bool _triedAutoBiometrics = false;
   bool _paused = false;
+  bool _storageUnavailable = false;
+  bool _retryingStorage = false;
   bool get isActive =>
       _pincode != null &&
       int.tryParse(_pincode!) != null &&
@@ -43,10 +48,13 @@ class AppLock extends State<AppLockWidget> with WidgetsBindingObserver {
   void initState() {
     _useBiometrics = widget.useBiometrics;
     _pincode = widget.pincode;
+    _storageUnavailable = widget.storageUnavailable;
     _isLocked = isActive;
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    WidgetsBinding.instance.addPostFrameCallback(_checkLoggedIn);
+    if (!_storageUnavailable) {
+      WidgetsBinding.instance.addPostFrameCallback(_checkLoggedIn);
+    }
     if (isActive && useBiometrics) unlockWithBiometrics();
   }
 
@@ -57,6 +65,31 @@ class AppLock extends State<AppLockWidget> with WidgetsBindingObserver {
     setState(() {
       _isLocked = false;
     });
+  }
+
+  Future<void> _retryStorage() async {
+    setState(() => _retryingStorage = true);
+    try {
+      final pin = await secureStorage.read(key: 'chat.fluffy.app_lock');
+      final biometrics =
+          await secureStorage.read(key: 'chat.fluffy.use_biometrics') == 'true';
+      if (!mounted) return;
+      setState(() {
+        _pincode = pin;
+        _useBiometrics = biometrics;
+        _storageUnavailable = false;
+        _isLocked = isActive;
+      });
+      if (!widget.isLoggedIn) {
+        await _checkLoggedIn(null);
+      } else if (isActive && useBiometrics) {
+        await unlockWithBiometrics();
+      }
+    } catch (_) {
+      // Keep the session behind this screen until the lock can be read.
+    } finally {
+      if (mounted) setState(() => _retryingStorage = false);
+    }
   }
 
   @override
@@ -75,7 +108,7 @@ class AppLock extends State<AppLockWidget> with WidgetsBindingObserver {
   bool get isLocked => _isLocked;
 
   Future<void> changeUseBiometrics(bool useBiometrics) async {
-    await const FlutterSecureStorage().write(
+    await secureStorage.write(
       key: 'chat.fluffy.use_biometrics',
       value: useBiometrics.toString(),
     );
@@ -84,10 +117,7 @@ class AppLock extends State<AppLockWidget> with WidgetsBindingObserver {
   }
 
   Future<void> changePincode(String? pincode) async {
-    await const FlutterSecureStorage().write(
-      key: 'chat.fluffy.app_lock',
-      value: pincode,
-    );
+    await secureStorage.write(key: 'chat.fluffy.app_lock', value: pincode);
     _pincode = pincode;
     return;
   }
@@ -138,9 +168,19 @@ class AppLock extends State<AppLockWidget> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) => Provider<AppLock>(
     create: (_) => this,
-    child: Stack(
-      fit: StackFit.expand,
-      children: [widget.child, if (isLocked) const LockScreen()],
-    ),
+    child: _storageUnavailable
+        ? Scaffold(
+            appBar: AppBar(title: Text(L10n.of(context).initAppError)),
+            body: Center(
+              child: FilledButton(
+                onPressed: _retryingStorage ? null : _retryStorage,
+                child: Text(L10n.of(context).tryAgain),
+              ),
+            ),
+          )
+        : Stack(
+            fit: StackFit.expand,
+            children: [widget.child, if (isLocked) const LockScreen()],
+          ),
   );
 }

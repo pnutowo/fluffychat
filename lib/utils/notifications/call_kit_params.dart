@@ -24,7 +24,7 @@ Future<CallKitParams> buildFluffyChatCallKitParams(
     room.client,
     width: notificationAvatarDimension,
     height: notificationAvatarDimension,
-    method: ThumbnailMethod.crop,
+    method: ThumbnailMethod.scale,
   );
 
   return CallKitParams(

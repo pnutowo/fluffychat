@@ -5,6 +5,7 @@
 
 import 'package:badges/badges.dart';
 import 'package:fluffychat/config/app_config.dart';
+import 'package:fluffychat/widgets/grok_widgets.dart';
 import 'package:fluffychat/widgets/hover_builder.dart';
 import 'package:fluffychat/widgets/unread_rooms_badge.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,9 +33,20 @@ class NaviRailItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isGrok = GrokStyle.isActive;
 
     final borderRadius = BorderRadius.circular(AppConfig.borderRadius);
     final icon = isSelected ? selectedIcon ?? this.icon : this.icon;
+    final themedIcon = isGrok
+        ? IconTheme.merge(
+            data: IconThemeData(
+              color: isSelected
+                  ? theme.onGrokSelectedPillColor
+                  : theme.composerIconColor,
+            ),
+            child: icon,
+          )
+        : icon;
     final unreadBadgeFilter = this.unreadBadgeFilter;
     return HoverBuilder(
       builder: (context, hovered) {
@@ -56,7 +68,9 @@ class NaviRailItem extends StatelessWidget {
                   duration: FluffyThemes.animationDuration,
                   curve: FluffyThemes.animationCurve,
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.primary,
+                    color: isGrok
+                        ? theme.grokSelectedPillColor
+                        : theme.colorScheme.primary,
                     borderRadius: const BorderRadius.only(
                       topRight: Radius.circular(90),
                       bottomRight: Radius.circular(90),
@@ -71,23 +85,27 @@ class NaviRailItem extends StatelessWidget {
                   curve: FluffyThemes.animationCurve,
                   child: Material(
                     borderRadius: borderRadius,
-                    color: isSelected
-                        ? theme.colorScheme.secondaryContainer
-                        : theme.colorScheme.surfaceContainerHighest,
+                    color: isGrok
+                        ? (isSelected
+                              ? theme.grokSelectedPillColor
+                              : theme.incomingCardColor)
+                        : (isSelected
+                              ? theme.colorScheme.secondaryContainer
+                              : theme.colorScheme.surfaceContainerHighest),
                     child: Tooltip(
                       message: toolTip,
                       child: InkWell(
                         borderRadius: borderRadius,
                         onTap: onTap,
                         child: unreadBadgeFilter == null
-                            ? icon
+                            ? themedIcon
                             : UnreadRoomsBadge(
                                 filter: unreadBadgeFilter,
                                 badgePosition: BadgePosition.topEnd(
                                   top: -12,
                                   end: -8,
                                 ),
-                                child: icon,
+                                child: themedIcon,
                               ),
                       ),
                     ),

@@ -3,9 +3,9 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/device_settings/device_settings.dart';
+import 'package:fluffychat/widgets/grok_widgets.dart';
 import 'package:fluffychat/widgets/layouts/max_width_body.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,13 +18,11 @@ class DevicesSettingsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: !FluffyThemes.isColumnMode(context),
-        centerTitle: FluffyThemes.isColumnMode(context),
-        title: Text(L10n.of(context).devices),
-      ),
+    return GrokPage(
+      title: L10n.of(context).devices,
+      scrollBehindHeader: true,
       body: MaxWidthBody(
+        scrollBehindGrokHeader: true,
         child: FutureBuilder<bool>(
           future: controller.loadUserDevices(context),
           builder: (BuildContext context, snapshot) {
@@ -45,17 +43,20 @@ class DevicesSettingsView extends StatelessWidget {
                 child: CircularProgressIndicator.adaptive(strokeWidth: 2),
               );
             }
-            return ListView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: controller.notThisDevice.length + 1,
-              itemBuilder: (BuildContext context, int i) {
-                if (i == 0) {
-                  return Column(
-                    mainAxisSize: .min,
-                    children: [
-                      if (controller.chatBackupEnabled == false)
-                        Padding(
+            return GrokColumn(
+              children: [
+                if (controller.chatBackupEnabled == false)
+                  GrokStyle.isActive
+                      ? ListTile(
+                          leading: Icon(
+                            Icons.info_outlined,
+                            color: theme.colorScheme.error,
+                          ),
+                          title: Text(
+                            L10n.of(context).noticeChatBackupDeviceVerification,
+                          ),
+                        )
+                      : Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 8.0),
                           child: ListTile(
                             leading: const CircleAvatar(
@@ -68,79 +69,91 @@ class DevicesSettingsView extends StatelessWidget {
                             ),
                           ),
                         ),
-                      if (controller.thisDevice != null) ...[
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16.0,
-                            vertical: 8.0,
-                          ),
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            L10n.of(context).thisDevice,
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: theme.colorScheme.primary,
-                            ),
-                            textAlign: TextAlign.left,
-                          ),
+                if (GrokStyle.isActive)
+                  GrokSection(title: L10n.of(context).thisDevice),
+                if (controller.thisDevice != null) ...[
+                  if (!GrokStyle.isActive)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16.0,
+                        vertical: 8.0,
+                      ),
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        L10n.of(context).thisDevice,
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: theme.colorScheme.primary,
                         ),
-                        UserDeviceListItem(
-                          controller.thisDevice!,
-                          rename: controller.renameDeviceAction,
-                          remove: (d) => controller.removeDevicesAction([d]),
-                          verify: controller.verifyDeviceAction,
-                          block: controller.blockDeviceAction,
-                          unblock: controller.unblockDeviceAction,
-                        ),
-                      ],
-                      if (controller.notThisDevice.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16.0,
-                            vertical: 8.0,
-                          ),
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: TextButton.icon(
-                              label: Text(
-                                L10n.of(context).removeAllOtherDevices,
-                              ),
-                              style: TextButton.styleFrom(
-                                iconColor: theme.colorScheme.onErrorContainer,
-                                foregroundColor:
-                                    theme.colorScheme.onErrorContainer,
-                                backgroundColor:
-                                    theme.colorScheme.errorContainer,
-                              ),
-                              icon: const Icon(Icons.delete_outline),
-                              onPressed: () => controller.removeDevicesAction(
-                                controller.notThisDevice,
-                              ),
-                            ),
-                          ),
+                        textAlign: TextAlign.left,
+                      ),
+                    ),
+                  UserDeviceListItem(
+                    controller.thisDevice!,
+                    rename: controller.renameDeviceAction,
+                    remove: (d) => controller.removeDevicesAction([d]),
+                    verify: controller.verifyDeviceAction,
+                    block: controller.blockDeviceAction,
+                    unblock: controller.unblockDeviceAction,
+                  ),
+                ],
+                if (!GrokStyle.isActive && controller.notThisDevice.isNotEmpty)
+                  _buildRemoveAllButton(context, theme),
+                if (GrokStyle.isActive &&
+                    controller.notThisDevice.isNotEmpty) ...[
+                  Divider(color: theme.dividerColor),
+                  GrokSection(title: L10n.of(context).otherDevices),
+                ],
+                for (final device in controller.notThisDevice)
+                  UserDeviceListItem(
+                    device,
+                    rename: controller.renameDeviceAction,
+                    remove: (d) => controller.removeDevicesAction([d]),
+                    verify: controller.verifyDeviceAction,
+                    block: controller.blockDeviceAction,
+                    unblock: controller.unblockDeviceAction,
+                  ),
+                if (GrokStyle.isActive && controller.notThisDevice.isNotEmpty)
+                  _buildRemoveAllButton(context, theme),
+                if (controller.notThisDevice.isEmpty)
+                  GrokStyle.isActive
+                      ? ListTile(
+                          title: Text(L10n.of(context).noOtherDevicesFound),
                         )
-                      else
-                        Center(
+                      : Center(
                           child: Padding(
-                            padding: const EdgeInsets.all(16.0),
+                            padding: const EdgeInsets.all(16),
                             child: Text(L10n.of(context).noOtherDevicesFound),
                           ),
                         ),
-                    ],
-                  );
-                }
-                i--;
-                return UserDeviceListItem(
-                  controller.notThisDevice[i],
-                  rename: controller.renameDeviceAction,
-                  remove: (d) => controller.removeDevicesAction([d]),
-                  verify: controller.verifyDeviceAction,
-                  block: controller.blockDeviceAction,
-                  unblock: controller.unblockDeviceAction,
-                );
-              },
+              ],
             );
           },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRemoveAllButton(BuildContext context, ThemeData theme) {
+    return Padding(
+      padding: GrokStyle.isActive
+          ? const EdgeInsetsDirectional.symmetric(
+              horizontal: GrokStyle.rowPadding,
+              vertical: 12,
+            )
+          : const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: SizedBox(
+        width: double.infinity,
+        child: TextButton.icon(
+          label: Text(L10n.of(context).removeAllOtherDevices),
+          style: TextButton.styleFrom(
+            iconColor: theme.colorScheme.onErrorContainer,
+            foregroundColor: theme.colorScheme.onErrorContainer,
+            backgroundColor: theme.colorScheme.errorContainer,
+          ),
+          icon: const Icon(Icons.delete_outline),
+          onPressed: () =>
+              controller.removeDevicesAction(controller.notThisDevice),
         ),
       ),
     );

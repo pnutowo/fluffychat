@@ -6,6 +6,7 @@
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/show_text_input_dialog.dart';
+import 'package:fluffychat/widgets/grok_widgets.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -69,77 +70,94 @@ class _ConfigViewerState extends State<ConfigViewer> {
         })
         .toList(growable: false);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(L10n.of(context).advancedConfigurations),
-        leading: BackButton(onPressed: () => context.go('/')),
-        actions: [
-          TextButton(onPressed: _reset, child: Text(L10n.of(context).reset)),
-        ],
-      ),
-      body: Column(
-        crossAxisAlignment: .stretch,
-        children: [
-          Container(
-            margin: const EdgeInsets.all(16),
-            padding: const EdgeInsets.all(16),
-            color: theme.colorScheme.errorContainer,
-            child: Text(
-              'Changing configs by hand is untested! Use without any warranty!',
-              style: TextStyle(color: theme.colorScheme.onErrorContainer),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: TextField(
-              onChanged: (value) => setState(() => _searchQuery = value),
-              decoration: InputDecoration(
-                hintText: 'Search config key',
-                prefixIcon: const Icon(Icons.search),
-                border: const OutlineInputBorder(),
-                isDense: true,
-                filled: true,
-                fillColor: theme.colorScheme.surfaceContainerHighest.withAlpha(
-                  128,
+    final l10n = L10n.of(context);
+    return GrokPage(
+      title: MediaQuery.sizeOf(context).width < 440
+          ? l10n.advancedConfigShort
+          : l10n.advancedConfigurations,
+      leading: GrokNavChip.back(onTap: () => context.go('/')),
+      actions: [TextButton(onPressed: _reset, child: Text(l10n.reset))],
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                GrokSearchField(
+                  hintText: l10n.configSearchHint,
+                  onChanged: (value) => setState(() => _searchQuery = value),
                 ),
-              ),
+                const SizedBox(height: 8),
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: filteredSettings.length + 1,
+                    itemBuilder: (context, index) {
+                      if (index == 0) {
+                        return Container(
+                          margin: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.error.withValues(
+                              alpha: 0.09,
+                            ),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Row(
+                            spacing: 10,
+                            children: [
+                              Icon(
+                                Icons.warning_amber_rounded,
+                                color: theme.colorScheme.error,
+                              ),
+                              Expanded(
+                                child: Text(
+                                  l10n.manualConfigWarning,
+                                  style: theme.textTheme.bodyMedium,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }
+                      final store = Matrix.of(context).store;
+                      final appSetting = filteredSettings[index - 1];
+                      var value = '';
+                      if (appSetting is AppSettings<String>) {
+                        value = appSetting.value;
+                      }
+                      if (appSetting is AppSettings<int>) {
+                        value = appSetting.value.toString();
+                      }
+                      if (appSetting is AppSettings<bool>) {
+                        return SwitchListTile.adaptive(
+                          title: Text(appSetting.name),
+                          value: appSetting.value,
+                          onChanged: (value) => _changeSetting(
+                            appSetting,
+                            store,
+                            (!value).toString(),
+                          ),
+                        );
+                      }
+                      if (appSetting is AppSettings<double>) {
+                        value = appSetting.value.toString();
+                      }
+                      return ListTile(
+                        title: Text(appSetting.name),
+                        subtitle: Text(value),
+                        onTap: () => _changeSetting(appSetting, store, value),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: ListView.builder(
-              itemCount: filteredSettings.length,
-              itemBuilder: (context, i) {
-                final store = Matrix.of(context).store;
-                final appSetting = filteredSettings[i];
-                var value = '';
-                if (appSetting is AppSettings<String>) {
-                  value = appSetting.value;
-                }
-                if (appSetting is AppSettings<int>) {
-                  value = appSetting.value.toString();
-                }
-                if (appSetting is AppSettings<bool>) {
-                  return SwitchListTile.adaptive(
-                    title: Text(appSetting.name),
-                    subtitle: Text(value),
-                    value: appSetting.value,
-                    onChanged: (value) =>
-                        _changeSetting(appSetting, store, (!value).toString()),
-                  );
-                }
-                if (appSetting is AppSettings<double>) {
-                  value = appSetting.value.toString();
-                }
-                return ListTile(
-                  title: Text(appSetting.name),
-                  subtitle: Text(value),
-                  onTap: () => _changeSetting(appSetting, store, value),
-                );
-              },
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

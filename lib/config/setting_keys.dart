@@ -6,6 +6,8 @@
 import 'dart:convert';
 
 import 'package:async/async.dart';
+import 'package:fluffychat/utils/hermes_commands.dart';
+import 'package:fluffychat/utils/native_commands.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
@@ -43,6 +45,16 @@ enum AppSettings<T> {
   sendTypingNotifications<bool>('chat.fluffy.send_typing_notifications', true),
   sendPublicReadReceipts<bool>('chat.fluffy.send_public_read_receipts', true),
   swipeRightToLeftToReply<bool>('chat.fluffy.swipeRightToLeftToReply', true),
+  predictiveBackAnimation<bool>('chat.fluffy.predictive_back_animation', true),
+
+  /// Fork features that a user may want to switch off again. Every one of them
+  /// is off-switchable so the affected screen falls back to what upstream
+  /// FluffyChat renders.
+  cpaQuotaDashboard<bool>('chat.fluffy.cpa_quota_dashboard', true),
+  pendingSessionsRow<bool>('chat.fluffy.pending_sessions_row', true),
+  errorLogTools<bool>('chat.fluffy.error_log_tools', true),
+  chatPreviewCache<bool>('chat.fluffy.chat_preview_cache', true),
+  secureStorageFallback<bool>('chat.fluffy.secure_storage_fallback', true),
   sendOnEnter<bool>('chat.fluffy.send_on_enter', false),
   displayNavigationRail<bool>('chat.fluffy.display_navigation_rail', false),
   shareKeysWith<String>('chat.fluffy.share_keys_with_2', 'all'),
@@ -51,6 +63,10 @@ enum AppSettings<T> {
     false,
   ),
   displayChatDetailsColumn('chat.fluffy.display_chat_details_column', false),
+
+  /// Message bubble / card style: `grok` (large cards) or `classic`
+  /// (the original FluffyChat corners and compact padding).
+  messageStyle<String>('chat.fluffy.message_style', 'grok'),
   // AppConfig-mirrored settings
   applicationName<String>('chat.fluffy.application_name', 'FluffyChat'),
   defaultHomeserver<String>('chat.fluffy.default_homeserver', 'matrix.org'),
@@ -81,6 +97,83 @@ enum AppSettings<T> {
   benchmarksInLogs<bool>('chat.fluffy.benchmarks_in_logs', false),
   autoSendErrorReports<bool?>('chat.fluffy.auto_send_eror_reports', null),
   knownErrorHashes<List<String>>('chat.fluffy.known_crash_hashes', []),
+  hermesCommands<String>(
+    'chat.fluffy.hermes_commands',
+    '[{"name":"status"},{"name":"new"},{"name":"reset"},{"name":"restart"},{"name":"model"},{"name":"stop"},{"name":"compress"},{"name":"retry"},{"name":"undo"},{"name":"skills"},{"name":"tasks"},{"name":"bg"},{"name":"steer"},{"name":"btw"},{"name":"usage"},{"name":"cron"},{"name":"yolo"},{"name":"context"},{"name":"help"}]',
+  ),
+  hermesCommandsMigrationVersion<int>(
+    'chat.fluffy.hermes_commands_migration_version',
+    0,
+  ),
+  hermesPassThroughUnknownCommands<bool>(
+    'chat.fluffy.hermes_pass_through_unknown_commands',
+    true,
+  ),
+  hermesQuickBarEnabled<bool>('chat.fluffy.hermes_quick_bar_enabled', true),
+  hermesQuickActions<String>(
+    'chat.fluffy.hermes_quick_actions',
+    HermesQuickAction.defaultEncoded,
+  ),
+  hermesBotIds<String>('chat.fluffy.hermes_bot_ids', ''),
+  hermesApiBaseUrl<String>('chat.fluffy.hermes_api_base_url', ''),
+  hermesApiLocalUrl<String>('chat.fluffy.hermes_api_local_url', ''),
+  hermesApiRemoteUrl<String>('chat.fluffy.hermes_api_remote_url', ''),
+  hermesApiEndpointMode<String>('chat.fluffy.hermes_api_endpoint_mode', 'auto'),
+  hermesGatewayProfiles<String>('chat.fluffy.hermes_gateway_profiles', '[]'),
+  hermesRoomProfileBindings<String>(
+    'chat.fluffy.hermes_room_profile_bindings',
+    '{}',
+  ),
+  hermesRealtimeStatusEnabled<bool>(
+    'chat.fluffy.hermes_realtime_status_enabled',
+    true,
+  ),
+  hermesLiveThinkingIndicatorEnabled<bool>(
+    'chat.fluffy.hermes_live_thinking_indicator_enabled',
+    true,
+  ),
+  hermesModelSwitchConfirmEnabled<bool>(
+    'chat.fluffy.hermes_model_switch_confirm_enabled',
+    true,
+  ),
+  hermesGatewayModelCatalogEnabled<bool>(
+    'chat.fluffy.hermes_gateway_model_catalog_enabled',
+    true,
+  ),
+  hermesCpaModelCatalogEnabled<bool>(
+    'chat.fluffy.hermes_cpa_model_catalog_enabled',
+    true,
+  ),
+  hermesFavoriteModels<String>('chat.fluffy.hermes_favorite_models', '[]'),
+  hermesRecentModels<String>('chat.fluffy.hermes_recent_models', '[]'),
+  hermesDismissedRecentModels<String>(
+    'chat.fluffy.hermes_dismissed_recent_models',
+    '[]',
+  ), // Legacy unscoped history; kept here for settings reset only.
+  hermesRoomModelHistory<String>('chat.fluffy.hermes_room_model_history', '{}'),
+  nativeCommandSettings<String>(
+    'chat.fluffy.native_command_settings',
+    '{"disabled":[],"hidden":[],"aliases":{}}',
+  ),
+  cpaDashboardUrl<String>('chat.fluffy.cpa_dashboard_url', ''),
+  cpaManagementBaseUrl<String>(
+    'chat.fluffy.cpa_management_base_url',
+    'http://127.0.0.1:8317',
+  ),
+  voiceDictationBackend<String>('chat.fluffy.voice_dictation.backend', 'android'),
+  voiceDictationAndroidService<String>(
+    'chat.fluffy.voice_dictation.android_service',
+    '',
+  ),
+  voiceDictationLanguage<String>('chat.fluffy.voice_dictation.language', ''),
+  voiceDictationSttBaseUrl<String>(
+    'chat.fluffy.voice_dictation.stt_base_url',
+    '',
+  ),
+  voiceDictationSttModel<String>(
+    'chat.fluffy.voice_dictation.stt_model',
+    'whisper-1',
+  ),
   checkForUpdates<bool>('chat.fluffy.check_for_updates', true),
   lastUpdateCheckDate<String>('chat.fluffy.last_update_check_date', ''),
   fallbackLiveKitInstance<String>('chat.fluffy.fallback_live_kit_instance', '');
@@ -154,7 +247,67 @@ enum AppSettings<T> {
       }
     }
 
+    await migrateHermesCommands(store);
     return store;
+  }
+
+  /// Versioned so that a later user deletion is never undone at startup.
+  @visibleForTesting
+  static Future<void> migrateHermesCommands(SharedPreferences store) async {
+    final currentVersion =
+        store.getInt(hermesCommandsMigrationVersion.key) ?? 0;
+    if (currentVersion >= HermesCommand.currentMigrationVersion) return;
+    final storedResult = Result(() => store.getString(hermesCommands.key));
+    if (storedResult.isError) return;
+    final stored = storedResult.asValue?.value;
+    final nativeResult = Result(
+      () => store.getString(nativeCommandSettings.key),
+    );
+    if (nativeResult.isError) return;
+    final nativeEncoded =
+        nativeResult.asValue?.value ?? nativeCommandSettings.defaultValue;
+    try {
+      final parsed = jsonDecode(nativeEncoded);
+      if (parsed is! Map ||
+          (parsed['aliases'] != null && parsed['aliases'] is! Map)) {
+        return;
+      }
+    } catch (_) {
+      return;
+    }
+    final aliases = NativeCommandConfiguration.decode(
+      nativeEncoded,
+    ).aliases.keys.toSet();
+    if (stored != null) {
+      final migrated = HermesCommand.migrate(
+        stored,
+        aliases,
+        fromVersion: currentVersion,
+      );
+      if (migrated == null) return;
+      if (migrated != stored) {
+        if (!await store.setString(hermesCommands.key, migrated)) return;
+      }
+    } else if (_platformConfiguration?[hermesCommands.name] == null &&
+        aliases.any(
+          (alias) => HermesCommand.defaults.any((c) => c.name == alias),
+        )) {
+      // Avoid shadowing an existing alias even when commands were never saved.
+      final configured = hermesCommands.defaultValue;
+      final commands = HermesCommand.decode(
+        configured,
+      ).where((command) => !aliases.contains(command.name));
+      if (!await store.setString(
+        hermesCommands.key,
+        HermesCommand.encode(commands),
+      )) {
+        return;
+      }
+    }
+    await store.setInt(
+      hermesCommandsMigrationVersion.key,
+      HermesCommand.currentMigrationVersion,
+    );
   }
 }
 

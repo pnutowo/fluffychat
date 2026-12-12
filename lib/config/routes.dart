@@ -16,22 +16,29 @@ import 'package:fluffychat/pages/chat_list/chat_list.dart';
 import 'package:fluffychat/pages/chat_members/chat_members.dart';
 import 'package:fluffychat/pages/chat_permissions_settings/chat_permissions_settings.dart';
 import 'package:fluffychat/pages/chat_search/chat_search_page.dart';
+import 'package:fluffychat/pages/cpa_dashboard/cpa_dashboard_page.dart';
 import 'package:fluffychat/pages/device_settings/device_settings.dart';
 import 'package:fluffychat/pages/intro/intro_page_presenter.dart';
 import 'package:fluffychat/pages/invitation_selection/invitation_selection.dart';
 import 'package:fluffychat/pages/login/login.dart';
 import 'package:fluffychat/pages/new_group/new_group.dart';
 import 'package:fluffychat/pages/new_private_chat/new_private_chat.dart';
+import 'package:fluffychat/pages/settings/pending_sessions_page.dart';
 import 'package:fluffychat/pages/settings/settings.dart';
 import 'package:fluffychat/pages/settings_3pid/settings_3pid.dart';
 import 'package:fluffychat/pages/settings_chat/settings_chat.dart';
+import 'package:fluffychat/pages/settings_chat_commands/settings_chat_commands.dart';
 import 'package:fluffychat/pages/settings_emotes/settings_emotes.dart';
+import 'package:fluffychat/pages/settings_endpoint_pool/settings_endpoint_pool_page.dart';
+import 'package:fluffychat/pages/settings_features/settings_features_view.dart';
+import 'package:fluffychat/pages/settings_hermes/settings_hermes_page.dart';
 import 'package:fluffychat/pages/settings_homeserver/settings_homeserver.dart';
 import 'package:fluffychat/pages/settings_ignore_list/settings_ignore_list.dart';
 import 'package:fluffychat/pages/settings_notifications/settings_notifications.dart';
 import 'package:fluffychat/pages/settings_password/settings_password.dart';
 import 'package:fluffychat/pages/settings_security/settings_security.dart';
 import 'package:fluffychat/pages/settings_style/settings_style.dart';
+import 'package:fluffychat/pages/settings_voice_dictation/settings_voice_dictation_page.dart';
 import 'package:fluffychat/pages/sign_in/sign_in_page.dart';
 import 'package:fluffychat/widgets/config_viewer.dart';
 import 'package:fluffychat/widgets/layouts/empty_page.dart';
@@ -152,6 +159,11 @@ abstract class AppRoutes {
           ),
           routes: [
             GoRoute(
+              path: 'cpa',
+              pageBuilder: (context, state) =>
+                  defaultPageBuilder(context, state, const CpaDashboardPage()),
+            ),
+            GoRoute(
               path: 'archive',
               pageBuilder: (context, state) =>
                   defaultPageBuilder(context, state, const Archive()),
@@ -226,7 +238,7 @@ abstract class AppRoutes {
                     context,
                     state,
                     FluffyThemes.isColumnMode(context)
-                        ? const EmptyPage()
+                        ? const EmptyPage(isSettings: true)
                         : const Settings(),
                   ),
                   routes: [
@@ -266,6 +278,21 @@ abstract class AppRoutes {
                       ),
                       routes: [
                         GoRoute(
+                          path: 'hermes',
+                          pageBuilder: (context, state) => defaultPageBuilder(
+                            context,
+                            state,
+                            const SettingsHermesPage(),
+                          ),
+                          redirect: loggedOutRedirect,
+                        ),
+                        GoRoute(
+                          path: 'commands',
+                          redirect: (context, state) =>
+                              loggedOutRedirect(context, state) ??
+                              '/rooms/settings/features/commands',
+                        ),
+                        GoRoute(
                           path: 'emotes',
                           pageBuilder: (context, state) => defaultPageBuilder(
                             context,
@@ -276,6 +303,71 @@ abstract class AppRoutes {
                           ),
                         ),
                       ],
+                      redirect: loggedOutRedirect,
+                    ),
+                    GoRoute(
+                      path: 'features',
+                      pageBuilder: (context, state) => defaultPageBuilder(
+                        context,
+                        state,
+                        const SettingsFeaturesView(),
+                      ),
+                      routes: [
+                        GoRoute(
+                          path: 'hermes',
+                          pageBuilder: (context, state) => defaultPageBuilder(
+                            context,
+                            state,
+                            const SettingsHermesPage(),
+                          ),
+                          redirect: loggedOutRedirect,
+                        ),
+                        GoRoute(
+                          path: 'commands',
+                          pageBuilder: (context, state) => defaultPageBuilder(
+                            context,
+                            state,
+                            const SettingsChatCommands(),
+                          ),
+                          redirect: loggedOutRedirect,
+                        ),
+                        GoRoute(
+                          path: 'endpoints',
+                          pageBuilder: (context, state) => defaultPageBuilder(
+                            context,
+                            state,
+                            const SettingsEndpointPoolPage(),
+                          ),
+                          redirect: loggedOutRedirect,
+                        ),
+                        GoRoute(
+                          path: 'voice',
+                          pageBuilder: (context, state) => defaultPageBuilder(
+                            context,
+                            state,
+                            const SettingsVoiceDictationPage(),
+                          ),
+                          redirect: loggedOutRedirect,
+                        ),
+                      ],
+                      redirect: loggedOutRedirect,
+                    ),
+                    GoRoute(
+                      path: 'cpa',
+                      pageBuilder: (context, state) => defaultPageBuilder(
+                        context,
+                        state,
+                        const CpaDashboardPage(inSettings: true),
+                      ),
+                      redirect: loggedOutRedirect,
+                    ),
+                    GoRoute(
+                      path: 'pending',
+                      pageBuilder: (context, state) => defaultPageBuilder(
+                        context,
+                        state,
+                        PendingSessionsPage(store: Matrix.of(context).store),
+                      ),
                       redirect: loggedOutRedirect,
                     ),
                     GoRoute(
@@ -326,6 +418,12 @@ abstract class AppRoutes {
                         );
                       },
                       redirect: loggedOutRedirect,
+                    ),
+                    GoRoute(
+                      path: 'endpoints',
+                      redirect: (context, state) =>
+                          loggedOutRedirect(context, state) ??
+                          '/rooms/settings/features/endpoints',
                     ),
                     GoRoute(
                       path: 'security',

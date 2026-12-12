@@ -7,6 +7,46 @@ import 'package:flutter/widgets.dart';
 
 const hightlightTextColor = Color(0xffabb2bf);
 const atomOneBackgroundColor = Color(0xff282c34);
+
+/// VS Code Light style token colors, used by the Grok message style in light
+/// mode where the code block sits on a light background.
+const atomOneLightTextColor = Color(0xff000000);
+const atomOneLightTheme = {
+  'root': TextStyle(color: atomOneLightTextColor),
+  'comment': TextStyle(color: Color(0xff008000), fontStyle: FontStyle.italic),
+  'quote': TextStyle(color: Color(0xff008000), fontStyle: FontStyle.italic),
+  'doctag': TextStyle(color: Color(0xff0000ff)),
+  'keyword': TextStyle(color: Color(0xff0000ff)),
+  'formula': TextStyle(color: Color(0xff0000ff)),
+  'section': TextStyle(color: Color(0xffa31515)),
+  'name': TextStyle(color: Color(0xffa31515)),
+  'selector-tag': TextStyle(color: Color(0xffa31515)),
+  'deletion': TextStyle(color: Color(0xffa31515)),
+  'subst': TextStyle(color: Color(0xffa31515)),
+  'literal': TextStyle(color: Color(0xff0000ff)),
+  'string': TextStyle(color: Color(0xffa31515)),
+  'regexp': TextStyle(color: Color(0xffa31515)),
+  'addition': TextStyle(color: Color(0xff098658)),
+  'attribute': TextStyle(color: Color(0xffa31515)),
+  'meta-string': TextStyle(color: Color(0xffa31515)),
+  'built_in': TextStyle(color: Color(0xff795e26)),
+  'attr': TextStyle(color: Color(0xffe50000)),
+  'variable': TextStyle(color: Color(0xff001080)),
+  'template-variable': TextStyle(color: Color(0xff001080)),
+  'type': TextStyle(color: Color(0xff267f99)),
+  'selector-class': TextStyle(color: Color(0xff267f99)),
+  'selector-attr': TextStyle(color: Color(0xff800000)),
+  'selector-pseudo': TextStyle(color: Color(0xff800000)),
+  'number': TextStyle(color: Color(0xff098658)),
+  'symbol': TextStyle(color: Color(0xff0000ff)),
+  'bullet': TextStyle(color: Color(0xff0000ff)),
+  'link': TextStyle(color: Color(0xff0000ff)),
+  'meta': TextStyle(color: Color(0xff795e26)),
+  'selector-id': TextStyle(color: Color(0xff795e26)),
+  'title': TextStyle(color: Color(0xff795e26)),
+  'emphasis': TextStyle(fontStyle: FontStyle.italic),
+  'strong': TextStyle(fontWeight: FontWeight.bold),
+};
 const atomOneDarkTheme = {
   'root': TextStyle(color: hightlightTextColor),
   'comment': TextStyle(color: Color(0xff5c6370), fontStyle: FontStyle.italic),

@@ -8,11 +8,11 @@ import 'dart:convert';
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/utils/clipboard_utils.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/adaptive_dialog_action.dart';
 import 'package:fluffychat/widgets/fluffy_chat_app.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
@@ -34,10 +34,9 @@ class ErrorReporter {
   };
 
   static void onFlutterError(Object error, [StackTrace? stackTrace]) {
+    Logs().e('Flutter error', error, stackTrace);
     if (AppSettings.autoSendErrorReports.value != true) {
       debugPrint('Exception caught but auto send crash reports is disabled.');
-      debugPrint(error.toString());
-      debugPrintStack(stackTrace: stackTrace);
       return;
     }
     final hash = (stackTrace ?? error).hashCode.toString();
@@ -46,12 +45,20 @@ class ErrorReporter {
       ...AppSettings.knownErrorHashes.value,
       hash,
     ]);
-    ErrorReporter(null, 'Flutter error').onErrorCallback(error, stackTrace);
+    if (ingoredTypes.contains(error.runtimeType.toString())) return;
+    const ErrorReporter(
+      null,
+      'Flutter error',
+    )._scheduleDialog(error, stackTrace);
   }
 
   Future<void> onErrorCallback(Object error, [StackTrace? stackTrace]) async {
     if (ingoredTypes.contains(error.runtimeType.toString())) return;
     Logs().e(message ?? 'Error caught', error, stackTrace);
+    _scheduleDialog(error, stackTrace);
+  }
+
+  void _scheduleDialog(Object error, StackTrace? stackTrace) {
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _onErrorCallback(error, stackTrace),
     );
@@ -89,7 +96,7 @@ class ErrorReporter {
             child: Text(L10n.of(context).close),
           ),
           AdaptiveDialogAction(
-            onPressed: () => Clipboard.setData(ClipboardData(text: text)),
+            onPressed: () => copyTextToClipboard(text),
             child: Text(L10n.of(context).copy),
           ),
           AdaptiveDialogAction(

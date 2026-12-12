@@ -8,6 +8,7 @@ import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat/sticker_picker_dialog.dart';
 import 'package:fluffychat/pages/chat/trust_user_key_dialog.dart';
+import 'package:fluffychat/widgets/grok_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
@@ -49,8 +50,9 @@ class ChatEmojiPicker extends StatelessWidget {
                             locale: Localizations.localeOf(context),
                             emojiViewConfig: EmojiViewConfig(
                               noRecents: const NoRecent(),
-                              backgroundColor:
-                                  theme.colorScheme.onInverseSurface,
+                              backgroundColor: GrokStyle.isActive
+                                  ? theme.grokBackgroundColor
+                                  : theme.colorScheme.onInverseSurface,
                             ),
                             bottomActionBarConfig: const BottomActionBarConfig(
                               enabled: false,
@@ -62,7 +64,9 @@ class ChatEmojiPicker extends StatelessWidget {
                               ),
                               iconColorSelected: theme.colorScheme.primary,
                               indicatorColor: theme.colorScheme.primary,
-                              backgroundColor: theme.colorScheme.surface,
+                              backgroundColor: GrokStyle.isActive
+                                  ? theme.grokBackgroundColor
+                                  : theme.colorScheme.surface,
                             ),
                             skinToneConfig: SkinToneConfig(
                               dialogBackgroundColor: Color.lerp(

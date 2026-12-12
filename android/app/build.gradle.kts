@@ -1,5 +1,8 @@
-import java.util.Properties
+import java.io.File
 import java.io.FileInputStream
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Properties
 
 plugins {
     id("com.android.application")
@@ -33,7 +36,7 @@ configurations.all {
 
 
 android {
-    namespace = "chat.fluffy.fluffychat"
+    namespace = "chat.fluffy.fluffychat.nutuwu"
     // Workaround for https://github.com/juliansteenbakker/flutter_secure_storage/issues/1224
     compileSdk = 37 //flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
@@ -66,11 +69,12 @@ android {
     }
 
     defaultConfig {
-        applicationId = "chat.fluffy.fluffychat"
+        applicationId = "chat.fluffy.fluffychat.nutuwu"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
-        versionName = flutter.versionName
+        // Keep a valid Dart SemVer while displaying the fork revision on Android (e.g. 2.11.5-r1.0).
+        versionName = flutter.versionName.replace("-fork.", "-r")
         ndk { // Workaround for https://github.com/flutter/flutter/issues/162153#issuecomment-2612443642
             abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86_64", "x86")
         }
@@ -95,4 +99,36 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+val localProperties = Properties()
+val localPropertiesFile = rootProject.file("local.properties")
+if (localPropertiesFile.exists()) {
+    FileInputStream(localPropertiesFile).use { localProperties.load(it) }
+}
+val apkBackupDirPath = localProperties.getProperty("apk.backup.dir")?.trim().orEmpty()
+if (apkBackupDirPath.isNotEmpty()) {
+    val releaseVersionName = flutter.versionName.replace("-fork.", "-r")
+    val releaseApkFile = layout.buildDirectory.file("outputs/apk/release/app-release.apk")
+    tasks.matching { it.name == "assembleRelease" }.configureEach {
+        doLast {
+            val sourceApk = releaseApkFile.get().asFile
+            val backupDir = File(apkBackupDirPath)
+            if (!sourceApk.exists()) {
+                logger.lifecycle("APK backup skipped: ${sourceApk.absolutePath} not found.")
+                return@doLast
+            }
+            if (!backupDir.exists() && !backupDir.mkdirs()) {
+                logger.warn("APK backup skipped: cannot access ${backupDir.absolutePath}.")
+                return@doLast
+            }
+            val dateStamp = LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE)
+            val targetApk = File(
+                backupDir,
+                "app-release-$releaseVersionName-$dateStamp.apk",
+            )
+            sourceApk.copyTo(targetApk, overwrite = true)
+            logger.lifecycle("Backed up release APK to ${targetApk.absolutePath}")
+        }
+    }
 }

@@ -177,7 +177,11 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
       _onCallEncryptionKeys,
     );
 
-    await WakelockPlus.enable();
+    try {
+      await WakelockPlus.enable();
+    } catch (_) {
+      // Screen Wake Lock is unavailable on non-secure HTTP Web origins.
+    }
     await lk.LiveKitClient.initialize();
 
     // kHKDF matches the key derivation used by element-web's LiveKit JS SDK
@@ -473,7 +477,7 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
       room.leaveMatrixRtcCall();
     }
     _audioPlayer.dispose();
-    WakelockPlus.disable();
+    WakelockPlus.disable().catchError((_) {});
     super.dispose();
   }
 

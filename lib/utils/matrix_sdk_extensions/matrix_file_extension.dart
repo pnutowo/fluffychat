@@ -6,6 +6,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/size_string.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 import 'package:share_plus/share_plus.dart';
@@ -42,14 +43,24 @@ extension MatrixFileExtension on MatrixFile {
     // https://github.com/fluttercommunity/plus_plugins/tree/main/packages/share_plus/share_plus#ipad
     final box = context.findRenderObject() as RenderBox?;
 
-    await SharePlus.instance.share(
-      ShareParams(
-        files: [XFile.fromData(bytes, name: name, mimeType: mimeType)],
-        sharePositionOrigin: box == null
-            ? null
-            : box.localToGlobal(Offset.zero) & box.size,
-      ),
-    );
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile.fromData(bytes, name: name, mimeType: mimeType)],
+          sharePositionOrigin: box == null
+              ? null
+              : box.localToGlobal(Offset.zero) & box.size,
+        ),
+      );
+    } catch (_) {
+      // On non-HTTPS Web origins, navigator.share is unavailable; fall back to
+      // triggering a browser file download.
+      if (kIsWeb && context.mounted) {
+        await save(context);
+      } else {
+        rethrow;
+      }
+    }
     return;
   }
 

@@ -239,7 +239,7 @@ class BackgroundPush {
           pushkey: token,
           appId: thisAppId,
           appDisplayName: appDisplayName,
-          deviceDisplayName: PlatformInfos.appDisplayName,
+          deviceDisplayName: PlatformInfos.deviceDisplayName,
           lang: 'en',
           data: PusherData(
             url: Uri.parse(gatewayUrl),

@@ -3,16 +3,22 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:async';
+
 import 'package:collection/collection.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:fluffychat/config/message_style.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/utils/clipboard_utils.dart';
 import 'package:fluffychat/utils/code_highlight_theme.dart';
 import 'package:fluffychat/utils/event_checkbox_extension.dart';
 import 'package:fluffychat/widgets/avatar.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
 import 'package:fluffychat/widgets/mxc_image.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_linkify/flutter_linkify.dart';
 import 'package:highlight/highlight.dart' show highlight;
 import 'package:html/dom.dart' as dom;
@@ -120,7 +126,7 @@ class HtmlMessage extends StatelessWidget {
 
   /// Adding line breaks before block elements.
   List<InlineSpan> _renderWithLineBreaks(
-    dom.NodeList nodes,
+    List<dom.Node> nodes,
     BuildContext context, {
     int depth = 1,
   }) {
@@ -142,22 +148,27 @@ class HtmlMessage extends StatelessWidget {
     ];
   }
 
-  InlineSpan _renderCodeBlockNode(dom.Node node) {
+  InlineSpan _renderCodeBlockNode(
+    dom.Node node, [
+    Map<String, TextStyle> tokenTheme = atomOneDarkTheme,
+  ]) {
     if (node is! dom.Element) {
       return TextSpan(text: node.text);
     }
     final style =
-        atomOneDarkTheme[node.className.split('-').last] ??
-        atomOneDarkTheme['root'];
+        tokenTheme[node.className.split('-').last] ?? tokenTheme['root'];
 
     return TextSpan(
-      children: node.nodes.map(_renderCodeBlockNode).toList(),
+      children: node.nodes
+          .map((child) => _renderCodeBlockNode(child, tokenTheme))
+          .toList(),
       style: style,
     );
   }
 
   /// Transforms a Node to an InlineSpan.
   InlineSpan _renderHtml(dom.Node node, BuildContext context, {int depth = 1}) {
+    final theme = Theme.of(context);
     // We must not render elements nested more than 100 elements deep:
     if (depth >= 100) return const TextSpan();
 
@@ -320,12 +331,20 @@ class HtmlMessage extends StatelessWidget {
           ),
         );
       case 'blockquote':
+        final isGrok = MessageStyle.current.isGrok;
         return WidgetSpan(
           child: Container(
-            padding: const EdgeInsetsDirectional.only(start: 8.0),
+            padding: EdgeInsetsDirectional.only(start: isGrok ? 12.0 : 8.0),
             decoration: BoxDecoration(
               border: BorderDirectional(
-                start: BorderSide(color: textColor, width: 5),
+                start: BorderSide(
+                  color: isGrok
+                      ? theme.brightness == Brightness.light
+                            ? const Color(0xFFBBBBBC)
+                            : const Color(0xFF515151)
+                      : textColor,
+                  width: isGrok ? 3 : 5,
+                ),
               ),
             ),
             child: Text.rich(
@@ -337,7 +356,7 @@ class HtmlMessage extends StatelessWidget {
                 ),
               ),
               style: TextStyle(
-                fontStyle: FontStyle.italic,
+                fontStyle: isGrok ? FontStyle.normal : FontStyle.italic,
                 fontSize: fontSize,
                 color: textColor,
               ),
@@ -346,6 +365,8 @@ class HtmlMessage extends StatelessWidget {
         );
       case 'code':
         final isInline = node.parent?.localName != 'pre';
+        final isGrok = MessageStyle.current.isGrok;
+        final isLight = theme.brightness == Brightness.light;
         final lang =
             node.className
                 .split(' ')
@@ -363,9 +384,63 @@ class HtmlMessage extends StatelessWidget {
           return const TextSpan(text: 'Unable to render code block!');
         }
 
+        // Grok draws no chip behind inline code: plain monospace text only.
+        if (isInline && isGrok) {
+          return TextSpan(
+            text: node.text,
+            style: TextStyle(
+              fontFamily: 'monospace',
+              fontSize: fontSize * 0.95,
+              color: textColor,
+            ),
+          );
+        }
+
+        final tokenTheme = isGrok && isLight
+            ? atomOneLightTheme
+            : atomOneDarkTheme;
+        final codeBackground = isGrok
+            ? (isLight ? const Color(0xFFE6E6E6) : const Color(0xFF212020))
+            : atomOneBackgroundColor;
+
+        final codeText = Text.rich(
+          TextSpan(children: [_renderCodeBlockNode(element, tokenTheme)]),
+          selectionColor: hightlightTextColor.withAlpha(128),
+        );
+
+        if (isGrok) {
+          return WidgetSpan(
+            child: Container(
+              margin: const EdgeInsets.symmetric(vertical: 4),
+              decoration: BoxDecoration(
+                color: codeBackground,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Stack(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 14, 44, 14),
+                    child: codeText,
+                  ),
+                  Positioned(
+                    top: 6,
+                    right: 6,
+                    child: SelectionContainer.disabled(
+                      child: _CodeBlockCopyButton(
+                        text: node.text,
+                        color: textColor.withAlpha(160),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+
         return WidgetSpan(
           child: Material(
-            color: atomOneBackgroundColor,
+            color: codeBackground,
             shape: RoundedRectangleBorder(
               side: const BorderSide(color: hightlightTextColor),
               borderRadius: BorderRadius.circular(4),
@@ -374,10 +449,7 @@ class HtmlMessage extends StatelessWidget {
               padding: isInline
                   ? const EdgeInsets.symmetric(horizontal: 4.0)
                   : const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
-              child: Text.rich(
-                TextSpan(children: [_renderCodeBlockNode(element)]),
-                selectionColor: hightlightTextColor.withAlpha(128),
-              ),
+              child: codeText,
             ),
           ),
         );
@@ -406,60 +478,83 @@ class HtmlMessage extends StatelessWidget {
           ),
         );
       case 'table':
+        final isGrok = MessageStyle.current.isGrok;
+        // Grok draws only horizontal row separators inside a standalone card.
+        // The card is tinted from the text color so it stays readable on any
+        // bubble color instead of hard-coding a light surface.
+        final ruleColor = isGrok
+            ? textColor.withAlpha(48)
+            : textColor.withAlpha(100);
         return WidgetSpan(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Table(
-              defaultColumnWidth: const IntrinsicColumnWidth(),
-              border: TableBorder.all(color: textColor.withAlpha(100)),
-              children: node.nodes
-                  .whereType<dom.Element>()
-                  .expand(
-                    (e) =>
-                        e.localName == 'thead' ||
-                            e.localName == 'tbody' ||
-                            e.localName == 'tfoot'
-                        ? e.nodes.whereType<dom.Element>()
-                        : [e],
+          child: Container(
+            margin: isGrok ? const EdgeInsets.symmetric(vertical: 4) : null,
+            decoration: isGrok
+                ? BoxDecoration(
+                    color: textColor.withAlpha(16),
+                    borderRadius: BorderRadius.circular(16),
                   )
-                  .where((e) => e.localName == 'tr')
-                  .map(
-                    (tr) => TableRow(
-                      children: tr.nodes
-                          .whereType<dom.Element>()
-                          .where(
-                            (e) => e.localName == 'td' || e.localName == 'th',
-                          )
-                          .map(
-                            (cell) => Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 3,
-                              ),
-                              child: Text.rich(
-                                TextSpan(
-                                  children: _renderWithLineBreaks(
-                                    cell.nodes,
-                                    context,
-                                    depth: depth,
+                : null,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Table(
+                defaultColumnWidth: const IntrinsicColumnWidth(),
+                border: isGrok
+                    ? TableBorder(
+                        horizontalInside: BorderSide(
+                          color: ruleColor,
+                          width: 1,
+                        ),
+                      )
+                    : TableBorder.all(color: ruleColor),
+                children: node.nodes
+                    .whereType<dom.Element>()
+                    .expand(
+                      (e) =>
+                          e.localName == 'thead' ||
+                              e.localName == 'tbody' ||
+                              e.localName == 'tfoot'
+                          ? e.nodes.whereType<dom.Element>()
+                          : [e],
+                    )
+                    .where((e) => e.localName == 'tr')
+                    .map(
+                      (tr) => TableRow(
+                        children: tr.nodes
+                            .whereType<dom.Element>()
+                            .where(
+                              (e) => e.localName == 'td' || e.localName == 'th',
+                            )
+                            .map(
+                              (cell) => Padding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: isGrok ? 12 : 6,
+                                  vertical: isGrok ? 10 : 3,
+                                ),
+                                child: Text.rich(
+                                  TextSpan(
+                                    children: _renderWithLineBreaks(
+                                      cell.nodes,
+                                      context,
+                                      depth: depth,
+                                    ),
+                                    style: cell.localName == 'th'
+                                        ? const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                          )
+                                        : null,
                                   ),
-                                  style: cell.localName == 'th'
-                                      ? const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                        )
-                                      : null,
-                                ),
-                                style: TextStyle(
-                                  fontSize: fontSize,
-                                  color: textColor,
+                                  style: TextStyle(
+                                    fontSize: fontSize,
+                                    color: textColor,
+                                  ),
                                 ),
                               ),
-                            ),
-                          )
-                          .toList(),
-                    ),
-                  )
-                  .toList(),
+                            )
+                            .toList(),
+                      ),
+                    )
+                    .toList(),
+              ),
             ),
           ),
         );
@@ -476,47 +571,50 @@ class HtmlMessage extends StatelessWidget {
           children: _renderWithLineBreaks(node.nodes, context, depth: depth),
         );
       case 'hr':
-        return const WidgetSpan(child: Divider());
-      case 'details':
-        var obscure = true;
+        if (!MessageStyle.current.isGrok) {
+          return const WidgetSpan(child: Divider());
+        }
         return WidgetSpan(
-          child: StatefulBuilder(
-            builder: (context, setState) => InkWell(
-              splashColor: Colors.transparent,
-              onTap: () => setState(() {
-                obscure = !obscure;
-              }),
-              child: Text.rich(
-                TextSpan(
-                  children: [
-                    WidgetSpan(
-                      child: Icon(
-                        obscure ? Icons.arrow_right : Icons.arrow_drop_down,
-                        size: fontSize * 1.2,
-                        color: textColor,
-                      ),
-                    ),
-                    if (obscure)
-                      ...node.nodes
-                          .where(
-                            (node) =>
-                                node is dom.Element &&
-                                node.localName == 'summary',
-                          )
-                          .map(
-                            (node) => _renderHtml(node, context, depth: depth),
-                          )
-                    else
-                      ..._renderWithLineBreaks(
-                        node.nodes,
-                        context,
-                        depth: depth,
-                      ),
-                  ],
-                ),
-                style: TextStyle(fontSize: fontSize, color: textColor),
-              ),
-            ),
+          child: Divider(
+            height: 24,
+            thickness: 1,
+            color: theme.brightness == Brightness.light
+                ? const Color(0xFFDDDDDD)
+                : const Color(0xFF3A3A3A),
+          ),
+        );
+      case 'details':
+        final summaryElements = node.nodes
+            .where(
+              (child) => child is dom.Element && child.localName == 'summary',
+            )
+            .toList();
+        final bodyNodes = node.nodes
+            .where(
+              (child) =>
+                  !(child is dom.Element && child.localName == 'summary'),
+            )
+            .toList();
+        final hasSummary =
+            summaryElements.isNotEmpty &&
+            summaryElements.any((e) => (e.text ?? '').trim().isNotEmpty);
+        final summarySpan = hasSummary
+            ? TextSpan(
+                children: summaryElements
+                    .map((n) => _renderHtml(n, context, depth: depth))
+                    .toList(),
+              )
+            : TextSpan(text: L10n.of(context).detailsFallbackTitle);
+        final bodySpan = TextSpan(
+          children: _renderWithLineBreaks(bodyNodes, context, depth: depth),
+        );
+        return WidgetSpan(
+          child: _GrokDetailsBlock(
+            summarySpan: summarySpan,
+            bodySpan: bodySpan,
+            fontSize: fontSize,
+            textColor: textColor,
+            initiallyOpen: node.attributes.containsKey('open'),
           ),
         );
       case 'span':
@@ -560,12 +658,36 @@ class HtmlMessage extends StatelessWidget {
               decoration: TextDecoration.lineThrough,
             ),
             'u' => const TextStyle(decoration: TextDecoration.underline),
-            'h1' => TextStyle(fontSize: fontSize * 1.6, height: 2),
-            'h2' => TextStyle(fontSize: fontSize * 1.5, height: 2),
-            'h3' => TextStyle(fontSize: fontSize * 1.4, height: 2),
-            'h4' => TextStyle(fontSize: fontSize * 1.3, height: 1.75),
-            'h5' => TextStyle(fontSize: fontSize * 1.2, height: 1.75),
-            'h6' => TextStyle(fontSize: fontSize * 1.1, height: 1.5),
+            'h1' => TextStyle(
+              fontSize: fontSize * (MessageStyle.current.isGrok ? 1.18 : 1.6),
+              height: 2,
+              fontWeight: MessageStyle.current.isGrok ? FontWeight.bold : null,
+            ),
+            'h2' => TextStyle(
+              fontSize: fontSize * (MessageStyle.current.isGrok ? 1.18 : 1.5),
+              height: 2,
+              fontWeight: MessageStyle.current.isGrok ? FontWeight.bold : null,
+            ),
+            'h3' => TextStyle(
+              fontSize: fontSize * (MessageStyle.current.isGrok ? 1.18 : 1.4),
+              height: 2,
+              fontWeight: MessageStyle.current.isGrok ? FontWeight.bold : null,
+            ),
+            'h4' => TextStyle(
+              fontSize: fontSize * (MessageStyle.current.isGrok ? 1.12 : 1.3),
+              height: 1.75,
+              fontWeight: MessageStyle.current.isGrok ? FontWeight.bold : null,
+            ),
+            'h5' => TextStyle(
+              fontSize: fontSize * (MessageStyle.current.isGrok ? 1.12 : 1.2),
+              height: 1.75,
+              fontWeight: MessageStyle.current.isGrok ? FontWeight.bold : null,
+            ),
+            'h6' => TextStyle(
+              fontSize: fontSize * (MessageStyle.current.isGrok ? 1.12 : 1.1),
+              height: 1.5,
+              fontWeight: MessageStyle.current.isGrok ? FontWeight.bold : null,
+            ),
             'span' => TextStyle(
               color:
                   node.attributes['color']?.hexToColor ??
@@ -625,6 +747,203 @@ class HtmlMessage extends StatelessWidget {
   }
 }
 
+/// Keeps the top edge of an expanding widget pinned in place inside a reversed
+/// (`AxisDirection.up`) chat timeline so tapping "Show more" or expanding a
+/// `<details>` card unfolds content downward instead of jumping to the bottom.
+mixin _ReverseScrollTopAnchorMixin<T extends StatefulWidget> on State<T> {
+  int _anchorToken = 0;
+
+  void anchorTopDuringExpand(Duration duration) {
+    final scrollable = Scrollable.maybeOf(context);
+    if (scrollable == null || scrollable.axisDirection != AxisDirection.up) {
+      return;
+    }
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final anchorTopY = box.localToGlobal(Offset.zero).dy;
+    final startTime = DateTime.now();
+    final endTime = startTime.add(duration + const Duration(milliseconds: 120));
+    final token = ++_anchorToken;
+    var expectedPixels = scrollable.position.hasPixels
+        ? scrollable.position.pixels
+        : null;
+
+    void compensate(Duration _) {
+      if (!mounted || token != _anchorToken) return;
+      final currentScrollable = Scrollable.maybeOf(context);
+      final pos = currentScrollable?.position;
+      if (pos == null || !pos.hasPixels) return;
+      if (expectedPixels != null &&
+          pos.userScrollDirection != ScrollDirection.idle &&
+          (pos.pixels - expectedPixels!).abs() > 2.0) {
+        return;
+      }
+      final currentBox = context.findRenderObject() as RenderBox?;
+      var compensated = false;
+      if (currentBox != null && currentBox.hasSize) {
+        final currentTopY = currentBox.localToGlobal(Offset.zero).dy;
+        final drift = anchorTopY - currentTopY;
+        if (drift.abs() > 0.5) {
+          final target = (pos.pixels + drift).clamp(
+            pos.minScrollExtent,
+            pos.maxScrollExtent,
+          );
+          if ((target - pos.pixels).abs() > 0.5) {
+            pos.jumpTo(target);
+            compensated = true;
+          }
+        }
+      }
+      expectedPixels = pos.pixels;
+      final now = DateTime.now();
+      if (now.isBefore(endTime) &&
+          (compensated || now.difference(startTime) <= duration)) {
+        WidgetsBinding.instance.addPostFrameCallback(compensate);
+      }
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback(compensate);
+  }
+
+  void cancelTopAnchor() {
+    _anchorToken++;
+  }
+
+  @override
+  void dispose() {
+    _anchorToken++;
+    super.dispose();
+  }
+}
+
+class _GrokDetailsBlock extends StatefulWidget {
+  final InlineSpan summarySpan;
+  final InlineSpan bodySpan;
+  final double fontSize;
+  final Color textColor;
+  final bool initiallyOpen;
+
+  const _GrokDetailsBlock({
+    required this.summarySpan,
+    required this.bodySpan,
+    required this.fontSize,
+    required this.textColor,
+    this.initiallyOpen = false,
+  });
+
+  @override
+  State<_GrokDetailsBlock> createState() => _GrokDetailsBlockState();
+}
+
+class _GrokDetailsBlockState extends State<_GrokDetailsBlock>
+    with _ReverseScrollTopAnchorMixin {
+  late bool _expanded = widget.initiallyOpen;
+
+  void _toggle() {
+    HapticFeedback.selectionClick();
+    final expanding = !_expanded;
+    if (expanding) {
+      anchorTopDuringExpand(FluffyThemes.animationDuration);
+    } else {
+      cancelTopAnchor();
+    }
+    setState(() => _expanded = expanding);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isGrok = MessageStyle.current.isGrok;
+    final isDark = theme.brightness == Brightness.dark;
+    final radius = BorderRadius.circular(isGrok ? 12 : 8);
+    final bgColor = isDark
+        ? Colors.white.withAlpha(isGrok ? 12 : 10)
+        : Colors.black.withAlpha(isGrok ? 8 : 6);
+    final borderColor = widget.textColor.withAlpha(isDark ? 36 : 28);
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: radius,
+        border: Border.all(color: borderColor, width: 1),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: _toggle,
+              borderRadius: radius,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    AnimatedRotation(
+                      turns: _expanded ? 0.25 : 0,
+                      duration: const Duration(milliseconds: 200),
+                      curve: Curves.easeOutCubic,
+                      child: Icon(
+                        Icons.chevron_right_rounded,
+                        size: widget.fontSize * 1.25,
+                        color: widget.textColor.withAlpha(190),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text.rich(
+                        widget.summarySpan,
+                        style: TextStyle(
+                          fontSize: widget.fontSize * 0.94,
+                          fontWeight: FontWeight.w600,
+                          color: widget.textColor,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          AnimatedSize(
+            duration: FluffyThemes.animationDuration,
+            curve: Curves.easeOutCubic,
+            alignment: AlignmentDirectional.topStart,
+            child: _expanded
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Divider(height: 1, thickness: 1, color: borderColor),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+                        child: Text.rich(
+                          widget.bodySpan,
+                          style: TextStyle(
+                            fontSize: widget.fontSize * 0.94,
+                            color: widget.textColor.withAlpha(230),
+                          ),
+                          selectionColor: widget.textColor.withAlpha(128),
+                        ),
+                      ),
+                    ],
+                  )
+                : const SizedBox(width: double.infinity, height: 0),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _CollapsibleText extends StatefulWidget {
   final InlineSpan span;
   final TextStyle style;
@@ -646,8 +965,19 @@ class _CollapsibleText extends StatefulWidget {
   State<_CollapsibleText> createState() => _CollapsibleTextState();
 }
 
-class _CollapsibleTextState extends State<_CollapsibleText> {
+class _CollapsibleTextState extends State<_CollapsibleText>
+    with _ReverseScrollTopAnchorMixin {
   bool _expanded = false;
+
+  void _toggleExpanded() {
+    final expanding = !_expanded;
+    if (expanding) {
+      anchorTopDuringExpand(FluffyThemes.animationDuration);
+    } else {
+      cancelTopAnchor();
+    }
+    setState(() => _expanded = expanding);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -670,7 +1000,7 @@ class _CollapsibleTextState extends State<_CollapsibleText> {
         ),
         Center(
           child: TextButton.icon(
-            onPressed: () => setState(() => _expanded = !_expanded),
+            onPressed: _toggleExpanded,
             style: TextButton.styleFrom(foregroundColor: widget.linkColor),
             icon: Icon(_expanded ? Icons.arrow_drop_up : Icons.arrow_drop_down),
             label: Text(_expanded ? l10n.showLess : l10n.showMore),
@@ -742,4 +1072,61 @@ extension on String {
 
 extension on dom.Element {
   dom.Element get rootElement => parent?.rootElement ?? this;
+}
+
+class _CodeBlockCopyButton extends StatefulWidget {
+  final String text;
+  final Color color;
+
+  const _CodeBlockCopyButton({required this.text, required this.color});
+
+  @override
+  State<_CodeBlockCopyButton> createState() => _CodeBlockCopyButtonState();
+}
+
+class _CodeBlockCopyButtonState extends State<_CodeBlockCopyButton> {
+  bool _copied = false;
+  Timer? _resetTimer;
+
+  @override
+  void dispose() {
+    _resetTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _handleCopy() async {
+    final ok = await copyTextToClipboard(widget.text);
+    if (!mounted) return;
+    if (ok) {
+      _resetTimer?.cancel();
+      setState(() => _copied = true);
+      _resetTimer = Timer(const Duration(milliseconds: 1500), () {
+        if (mounted) setState(() => _copied = false);
+      });
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            duration: const Duration(milliseconds: 1400),
+            content: Text(L10n.of(context).copiedToClipboard),
+          ),
+        );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      type: MaterialType.transparency,
+      child: IconButton(
+        iconSize: 18,
+        padding: EdgeInsets.zero,
+        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+        tooltip: L10n.of(context).copyToClipboard,
+        color: _copied ? Colors.green : widget.color,
+        icon: Icon(_copied ? Icons.check_rounded : Icons.copy_rounded),
+        onPressed: _handleCopy,
+      ),
+    );
+  }
 }

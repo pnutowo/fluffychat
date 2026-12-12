@@ -121,7 +121,14 @@ class ChatEventList extends StatelessWidget {
         ),
         child: ListView.custom(
           padding: EdgeInsets.only(
-            top: 8 + MediaQuery.paddingOf(context).top,
+            // The Grok header floats over the timeline, so the first message
+            // needs room to clear the chips instead of stopping behind them.
+            top:
+                8 +
+                MediaQuery.paddingOf(context).top +
+                (FluffyThemes.isGrokHeader(context)
+                    ? FluffyThemes.headerChipHeight + FluffyThemes.headerChipGap
+                    : 0),
             bottom:
                 8 +
                 (controller.inputBarHeight ??
@@ -197,9 +204,9 @@ class ChatEventList extends StatelessWidget {
 
               // The message at this index:
               final event = events[i];
-              final animateIn =
-                  (event.transactionId ?? event.eventId) ==
-                  controller.animateInEventId;
+              final animateIn = controller.animateInEventIds.contains(
+                event.transactionId ?? event.eventId,
+              );
 
               final nextEvent = i + 1 < events.length ? events[i + 1] : null;
               final previousEvent = i > 0 ? events[i - 1] : null;
@@ -236,9 +243,11 @@ class ChatEventList extends StatelessWidget {
                               borderRadius: BorderRadius.circular(
                                 AppConfig.borderRadius * 2,
                               ),
-                              color: theme.colorScheme.inverseSurface.withAlpha(
-                                200,
-                              ),
+                              color: FluffyThemes.isGrokComposer
+                                  ? theme.headerChipColor
+                                  : theme.colorScheme.inverseSurface.withAlpha(
+                                      200,
+                                    ),
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 8.0,
@@ -247,8 +256,12 @@ class ChatEventList extends StatelessWidget {
                                 child: Text(
                                   event.originServerTs.localizedDate(context),
                                   style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    color: theme.colorScheme.onInverseSurface,
+                                    fontWeight: FluffyThemes.isGrokComposer
+                                        ? FontWeight.w500
+                                        : FontWeight.bold,
+                                    color: FluffyThemes.isGrokComposer
+                                        ? theme.grokSubtitleColor
+                                        : theme.colorScheme.onInverseSurface,
                                   ),
                                 ),
                               ),

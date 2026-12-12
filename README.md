@@ -1,103 +1,65 @@
 <!--
 SPDX-FileCopyrightText: 2019-Present Christian Kußowski
 SPDX-FileCopyrightText: 2019-Present Contributors to FluffyChat
+SPDX-FileCopyrightText: 2026 pnutowo
 
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-<img src="https://raw.githubusercontent.com/krille-chan/fluffychat/refs/heads/main/assets/logo/img/banner.png">
+<img alt="FluffyChat Banner" src="https://raw.githubusercontent.com/krille-chan/fluffychat/refs/heads/main/assets/logo/img/banner.png">
 
-[FluffyChat](https://fluffychat.im) is an open source, nonprofit and cute [[matrix](https://matrix.org)] client written in [Flutter](https://flutter.dev). The goal of the app is to create an easy to use instant messenger which is open source and accessible for everyone.
+# FluffyChat (Grok Edition)
 
-### Links:
+A community fork of [FluffyChat](https://github.com/krille-chan/fluffychat) — the open source, nonprofit [[matrix](https://matrix.org)] client built with [Flutter](https://flutter.dev).
 
-- 🌐 [[Weblate] Translate FluffyChat into your language](https://hosted.weblate.org/projects/fluffychat/)
-- 🌍 [[m] Join the community](https://matrix.to/#/#fluffy-space:matrix.org)
-- 📰 [[Mastodon] Get updates on social media](https://troet.cafe/@krille)
-- 💝 [[Liberapay] Support FluffyChat development](https://de.liberapay.com/KrilleChritzelius)
+Built on upstream FluffyChat (`v2.11.6`), this fork remains a full standard Matrix client while adding an optional **Grok-inspired interface style** and power-user extensions. All added UI styles and integrations are optional — you can switch between the classic FluffyChat look and the Grok style at any time.
 
-<a href='https://ko-fi.com/krille' target='_blank'><img height='36' style='border:0px;height:36px;' src='https://storage.ko-fi.com/cdn/kofi5.png?v=3' border='0' alt='Buy Me a Coffee at ko-fi.com' /></a>
+## What's Added
 
-### Screenshots:
+- **Switchable Grok UI Style**: Floating headers, rounded surfaces, full-width assistant cards, unified multi-select actions, refined thread/topic views, and responsive desktop/mobile Web layouts.
+- **Hermes Agent Integration** *(optional)*: Multi-profile gateway management with local/remote failover, live Matrix status via SSE, quick action bar, model picker, and a structured session message viewer with collapsible tool calls, filters, and search.
+- **CPA Quota Dashboard** *(optional)*: Built-in quota tracking for Codex, Claude, Antigravity, Kimi, and xAI accounts, with desktop two-column layout and encrypted management key storage.
+- **Multi-Endpoint Homeserver Pool**: Configure multiple homeserver URLs per account with automatic failover, per-endpoint TLS certificate pinning on native platforms, and safer startup/backup recovery flows.
+- **Voice-to-Text Dictation (Android)**: Supports Android native `SpeechRecognizer` and OpenAI-compatible STT providers.
+- **UnifiedPush Diagnostics (Android)**: Element-inspired 6-step diagnostic screen under *Extensions* covering permissions, distributor/endpoint status, push gateway checks, homeserver pusher sync, end-to-end loopback tests, and masked report export.
+- **Web & LAN Improvements**: Clipboard fallback over LAN HTTP, persistent Web credential encryption, and compact/desktop layout refinements.
 
-<img src="https://github.com/krille-chan/fluffychat-website/blob/main/public/img/screenshot_mobile.png?raw=true" height="300">
-<img src="https://github.com/krille-chan/fluffychat-website/blob/main/public/img/screenshot_desktop.png?raw=true" height="300">
+## Upstream FluffyChat Features
 
-# Features
+- End-to-end encryption, encrypted chat backup, emoji verification & cross-signing
+- Direct chats, group chats, Spaces, threads, polls, voice messages & Matrix RTC calls
+- Custom emotes & stickers, UnifiedPush notifications, Material You theming
 
-- 📩 Send all kinds of messages, images and files
-- 🤙 Video calls with Matrix RTC
-- 🎙️ Voice messages
-- 📍 Location sharing
-- 🔔 Push notifications
-- 💬 Unlimited private and public group chats
-- 📣 Public channels with thousands of participants
-- 🛠️ Feature rich group moderation including all matrix features
-- 🔍 Discover and join public groups
-- 🎨 Material You design
-- 😄 Custom emotes and stickers
-- 🌌 Spaces
-- 🔐 End to end encryption
-- 🔒 Encrypted chat backup
-- 😀 Emoji verification & cross signing
-... and much more.
+## Building from Source
 
+1. Install [Flutter](https://flutter.dev) (version pinned in `.fvmrc`, currently `3.47.9`) and [Rust](https://www.rust-lang.org/tools/install).
+2. Fetch dependencies and generate localizations:
+   ```sh
+   flutter pub get
+   flutter gen-l10n
+   ```
+3. Build for your target platform:
+   - **Web**:
+     ```sh
+     ./scripts/prepare-web.sh # Install Vodozemac WASM bindings (once)
+     flutter build web --release
+     ```
+     Or on Windows PowerShell: `.\scripts\build_and_backup_web.ps1`
+   - **Android (ARM64 Release)**:
+     Configure signing credentials in `android/key.properties` (gitignored), then run:
+     ```sh
+     flutter build apk --release --target-platform android-arm64
+     ```
+     Or on Windows PowerShell: `.\scripts\build_and_backup_apk.ps1`
+     - Optional environment variables `FLUFFYCHAT_BACKUP_DIR` and `FLUFFYCHAT_FALLBACK_BACKUP_DIR` archive build outputs automatically.
+     - Android uses `chat.fluffy.fluffychat.nutuwu` as its `applicationId` to allow side-by-side installation with official FluffyChat (editable in `android/app/build.gradle.kts` and `lib/config/app_config.dart`).
 
-# Installation
+## Upstream & Credits
 
-Please visit the website for installation instructions:
+- [FluffyChat Website](https://fluffychat.im) · [Upstream Repository](https://github.com/krille-chan/fluffychat) · [Weblate Translations](https://hosted.weblate.org/projects/fluffychat/) · [Support Upstream on Liberapay](https://de.liberapay.com/KrilleChritzelius)
+- Created by [Christian Kußowski (krille-chan)](https://github.com/krille-chan) and all [FluffyChat contributors](https://github.com/krille-chan/fluffychat/graphs/contributors).
+- Logo & banner by [Fabiyamada](https://github.com/fabiyamada); emoji translations by the Matrix Foundation (Apache 2.0).
 
-- https://fluffychat.im
+## License
 
-# Configuration and Mobile Device Management (MDM)
-
-FluffyChat supports configuration via MDM on Android&iOS (since v2.10.0) and via a config.json file on web. You can see the populated configuration for MDM on Android in this file under `/android/app/src/main/res/xml/app_restrictions.xml`.
-An example configuration can be found in the `config.sample.json` file.
-
-# How to build
-
-1. To build FluffyChat you need [Flutter](https://flutter.dev) and [Rust](https://www.rust-lang.org/tools/install)
-
-2. Clone the repo:
-```
-git clone https://github.com/krille-chan/fluffychat.git
-cd fluffychat
-```
-3. Debug on your platform with: `flutter run`
-
-### Web
-
-* Execute once before run or build:
-```bash
-./scripts/prepare-web.sh # To install Vodozemac
-```
-
-* Optionally configure by serving a `config.json` at the same path as fluffychat.
-  An example can be found at `config.sample.json`. All values there are optional.
-  **Please only the values, you really need**. If you e.g. only want
-  to change the default homeserver, then only modify the `defaultHomeserver` key.
-
-## How to run integration tests
-
-You need to have docker installed locally! Run the preparation script before every test run:
-
-```sh
-./scripts/prepare_integration_test.sh
-```
-
-Then run all tests with:
-
-```sh
-flutter test integration_test/mobile_test.dart
-```
-
-
-# Special thanks
-
-* <a href="https://github.com/fabiyamada">Fabiyamada</a> is a graphics designer and has made the fluffychat logo and the banner. Big thanks for her great designs.
-
-* Also thanks to all translators and testers! With your help, fluffychat is now available in more than 12 languages.
-
-* The Matrix Foundation for making and maintaining the [emoji translations](https://github.com/matrix-org/matrix-spec/blob/main/data-definitions/sas-emoji.json) used for emoji verification, licensed Apache 2.0
-
-* Special thanks to MTRNord, Sorunome and Advocatux.
+Licensed under [AGPL-3.0-or-later](LICENSE), following upstream FluffyChat.

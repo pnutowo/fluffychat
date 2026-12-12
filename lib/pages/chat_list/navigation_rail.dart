@@ -11,6 +11,7 @@ import 'package:fluffychat/pages/chat_list/start_chat_fab.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
 import 'package:fluffychat/utils/stream_extension.dart';
 import 'package:fluffychat/widgets/avatar.dart';
+import 'package:fluffychat/widgets/grok_widgets.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,8 +34,11 @@ class SpacesNavigationRail extends StatelessWidget {
     final client = Matrix.of(context).client;
     final coloredMode = !FluffyThemes.isColumnMode(context);
     final theme = Theme.of(context);
+    final isGrok = GrokStyle.isActive;
     return Material(
-      color: coloredMode ? theme.colorScheme.surfaceContainer : null,
+      color: isGrok
+          ? theme.chatRootColor
+          : (coloredMode ? theme.colorScheme.surfaceContainer : null),
       child: SafeArea(
         child: StreamBuilder(
           key: ValueKey(client.userID.toString()),

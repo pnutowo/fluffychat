@@ -10,6 +10,7 @@ import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/show_ok_cancel_alert_dialog.dart';
 import 'package:fluffychat/widgets/avatar.dart';
+import 'package:fluffychat/widgets/grok_widgets.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -93,6 +94,87 @@ class _ShareScaffoldDialogState extends State<ShareScaffoldDialog> {
         )
         .toList();
     final filter = _filterController.text.trim().toLowerCase();
+    if (GrokStyle.isActive) {
+      // The forward screen is the same room picker as the invite screen, so it
+      // takes the same cards, search pill and full width action button.
+      final visibleRooms = rooms.where((room) {
+        if (selectedRoomId == room.id) return true;
+        return room
+            .getLocalizedDisplayname(MatrixLocals(L10n.of(context)))
+            .toLowerCase()
+            .contains(filter);
+      }).toList();
+      return GrokPage(
+        title: L10n.of(context).share,
+        scrollBehindHeader: true,
+        leading: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            GrokNavChip.close(
+              tooltip: MaterialLocalizations.of(context).closeButtonLabel,
+              onTap: context.pop,
+            ),
+            const SizedBox(width: GrokStyle.gap),
+            Text(
+              L10n.of(context).share,
+              style: TextStyle(fontSize: 17, color: theme.headerIconColor),
+            ),
+          ],
+        ),
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.only(
+                  top: GrokStyle.floatingHeaderExtent,
+                ),
+                children: [
+                  GrokSearchField(
+                    controller: _filterController,
+                    onChanged: (_) => setState(() {}),
+                    textInputAction: TextInputAction.search,
+                    hintText: L10n.of(context).search,
+                  ),
+                  if (visibleRooms.isEmpty)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(top: 32),
+                      child: GrokEmptyState(
+                        icon: Icons.forum_outlined,
+                        title: L10n.of(context).nothingFound,
+                      ),
+                    )
+                  else
+                    GrokColumn(
+                      children: [
+                        for (final room in visibleRooms) _roomTile(room),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+            if (selectedRoomId != null)
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    GrokStyle.cardMargin,
+                    8,
+                    GrokStyle.cardMargin,
+                    12,
+                  ),
+                  child: GrokButton(
+                    label: L10n.of(context).forward,
+                    onPressed: _forwardAction,
+                  ),
+                ),
+              )
+            else
+              SizedBox(height: MediaQuery.paddingOf(context).bottom),
+          ],
+        ),
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         leading: Center(child: CloseButton(onPressed: context.pop)),
@@ -209,6 +291,37 @@ class _ShareScaffoldDialogState extends State<ShareScaffoldDialog> {
                   ),
                 ),
               ),
+      ),
+    );
+  }
+
+  /// One room of the Grok style picker: the avatar row of the other list cards
+  /// with a round checkbox at its trailing edge.
+  Widget _roomTile(Room room) {
+    final l10n = L10n.of(context);
+    final displayname = room.getLocalizedDisplayname(MatrixLocals(l10n));
+    return FutureBuilder(
+      future: room.loadHeroUsers(),
+      builder: (context, _) => CheckboxListTile(
+        value: selectedRoomId == room.id,
+        onChanged: (_) => _toggleRoom(room.id),
+        controlAffinity: ListTileControlAffinity.trailing,
+        checkboxShape: const CircleBorder(),
+        secondary: Avatar(
+          mxContent: room.avatar,
+          name: displayname,
+          size: Avatar.defaultSize * 0.75,
+        ),
+        title: Text(displayname, maxLines: 1, overflow: TextOverflow.ellipsis),
+        subtitle: Text(
+          room.directChatMatrixID ??
+              l10n.countParticipants(
+                (room.summary.mJoinedMemberCount ?? 0) +
+                    (room.summary.mInvitedMemberCount ?? 0),
+              ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
       ),
     );
   }

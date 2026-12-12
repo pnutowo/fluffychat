@@ -7,15 +7,18 @@ import 'dart:ui' as ui;
 
 import 'package:collection/collection.dart';
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
+import 'package:fluffychat/config/message_style.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/adaptive_bottom_sheet.dart';
+import 'package:fluffychat/utils/clipboard_utils.dart';
 import 'package:fluffychat/utils/date_time_extension.dart';
 import 'package:fluffychat/utils/file_description.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
 import 'package:fluffychat/utils/string_color.dart';
 import 'package:fluffychat/widgets/avatar.dart';
+import 'package:fluffychat/widgets/grok_widgets.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:fluffychat/widgets/member_actions_popup_menu_button.dart';
 import 'package:flutter/services.dart';
@@ -128,8 +131,16 @@ class Message extends StatelessWidget {
         previousEvent!.senderId == event.senderId &&
         previousEvent!.originServerTs.sameEnvironment(event.originServerTs);
 
-    final textColor = ownMessage
+    final displayEvent = event.getDisplayEvent(timeline);
+    final isGrokStyle = MessageStyle.current.isGrok;
+    final textColor = isGrokStyle && ownMessage && displayEvent.status.isError
+        ? theme.colorScheme.onErrorContainer
+        : ownMessage
         ? theme.onBubbleColor
+        : isGrokStyle
+        ? (theme.brightness == Brightness.light
+              ? const Color(0xFF000000)
+              : const Color(0xFFFFFFFF))
         : theme.colorScheme.onSurface;
 
     final linkColor = ownMessage
@@ -142,18 +153,28 @@ class Message extends StatelessWidget {
         ? MainAxisAlignment.end
         : MainAxisAlignment.start;
 
-    final displayEvent = event.getDisplayEvent(timeline);
     const hardCorner = Radius.circular(3);
     const roundedCorner = Radius.circular(AppConfig.borderRadius);
-    final borderRadius = BorderRadius.only(
-      topLeft: !ownMessage ? hardCorner : roundedCorner,
-      topRight: ownMessage && nextEventSameSender ? hardCorner : roundedCorner,
-      bottomLeft: !ownMessage && previousEventSameSender
-          ? hardCorner
-          : roundedCorner,
-      bottomRight: ownMessage ? hardCorner : roundedCorner,
-    );
+    final borderRadius = isGrokStyle
+        ? BorderRadius.circular(FluffyThemes.messageRadius)
+        : BorderRadius.only(
+            topLeft: !ownMessage ? hardCorner : roundedCorner,
+            topRight: ownMessage && nextEventSameSender
+                ? hardCorner
+                : roundedCorner,
+            bottomLeft: !ownMessage && previousEventSameSender
+                ? hardCorner
+                : roundedCorner,
+            bottomRight: ownMessage ? hardCorner : roundedCorner,
+          );
     const avatarSize = Avatar.defaultSize;
+    // Avatars and sender labels exist to tell senders apart. Grok never shows
+    // them in a two-party conversation, whether it is a direct chat or a
+    // group chat that happens to have only two members.
+    final joinedMemberCount =
+        event.room.summary.mJoinedMemberCount ??
+        event.room.getParticipants().length;
+    final showSenderIdentity = !isGrokStyle || joinedMemberCount > 2;
     final noBubble =
         ({
           MessageTypes.Video,
@@ -165,12 +186,14 @@ class Message extends StatelessWidget {
 
     if (ownMessage) {
       color = displayEvent.status.isError
-          ? Colors.redAccent
+          ? (isGrokStyle ? theme.colorScheme.errorContainer : Colors.redAccent)
           : theme.bubbleColor;
+    } else if (!wallpaperMode) {
+      color = theme.incomingCardColor;
     }
 
     final sentReactions = <String>{};
-    if (singleSelected) {
+    if (singleSelected || isGrokStyle) {
       sentReactions.addAll(
         event
             .aggregatedEvents(timeline, RelationshipTypes.reaction)
@@ -203,9 +226,27 @@ class Message extends StatelessWidget {
     );
 
     final showReactionPicker =
-        singleSelected && event.room.canSendDefaultMessages;
+        singleSelected &&
+        event.room.canSendDefaultMessages &&
+        (!isGrokStyle || displayEvent.status.isSent);
 
     final enterThread = this.enterThread;
+    String threadPreview() {
+      final l10n = L10n.of(context);
+      final reply = isGrokStyle
+          ? threadChildren.reduce(
+              (a, b) => a.originServerTs.isAfter(b.originServerTs) ? a : b,
+            )
+          : threadChildren.first;
+      final sender = reply.senderId == event.room.client.userID
+          ? l10n.you
+          : reply.senderFromMemoryOrFallback.calcDisplayname();
+      final body = (isGrokStyle ? reply.getDisplayEvent(timeline) : reply)
+          .calcLocalizedBody(MatrixLocals(l10n), hideReply: isGrokStyle);
+      final separator = isGrokStyle ? ' · ' : ' | ';
+      return '${l10n.countReplies(threadChildren.length)}$separator${l10n.senderMessage(sender, body)}';
+    }
+
     final sender = event.senderFromMemoryOrFallback;
 
     final wallpaperTextShadow = !wallpaperMode
@@ -217,7 +258,11 @@ class Message extends StatelessWidget {
               color: theme.colorScheme.surface,
             ),
           ];
-    final eventStateTextColor = theme.colorScheme.onSurface;
+    final eventStateTextColor = isGrokStyle
+        ? theme.brightness == Brightness.light
+              ? const Color(0xFF636363)
+              : const Color(0xFF909090)
+        : theme.colorScheme.onSurface;
 
     return Center(
       child: SwipeToReply(
@@ -229,12 +274,18 @@ class Message extends StatelessWidget {
             maxWidth: FluffyThemes.maxTimelineWidth,
           ),
           padding: EdgeInsets.only(
-            left: 8.0,
-            right: 8.0,
-            top: nextEventSameSender ? 1.0 : 8.0,
-            bottom: previousEventSameSender || previousEvent == null
-                ? 1.0
+            left: isGrokStyle
+                ? (ownMessage
+                      ? (showSenderIdentity ? 48.0 : 12.0)
+                      : (showSenderIdentity ? 16.0 : 12.0))
                 : 8.0,
+            right: isGrokStyle ? (showSenderIdentity ? 16.0 : 12.0) : 8.0,
+            top: isGrokStyle
+                ? (nextEventSameSender ? 2.0 : 10.0)
+                : (nextEventSameSender ? 1.0 : 8.0),
+            bottom: previousEventSameSender || previousEvent == null
+                ? (isGrokStyle ? 2.0 : 1.0)
+                : (isGrokStyle ? 10.0 : 8.0),
           ),
           child: Column(
             mainAxisSize: .min,
@@ -255,15 +306,23 @@ class Message extends StatelessWidget {
                       borderRadius: BorderRadius.circular(
                         AppConfig.borderRadius / 2,
                       ),
-                      child: Material(
-                        borderRadius: BorderRadius.circular(
-                          AppConfig.borderRadius / 2,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 260),
+                        curve: Curves.easeOutCubic,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(
+                            AppConfig.borderRadius / 2,
+                          ),
+                          color: isGrokStyle && selected
+                              ? theme.colorScheme.primary.withValues(
+                                  alpha: 0.10,
+                                )
+                              : selected || highlightMarker
+                              ? theme.colorScheme.secondaryContainer.withAlpha(
+                                  128,
+                                )
+                              : Colors.transparent,
                         ),
-                        color: selected || highlightMarker
-                            ? theme.colorScheme.secondaryContainer.withAlpha(
-                                128,
-                              )
-                            : Colors.transparent,
                       ),
                     ),
                   ),
@@ -278,6 +337,12 @@ class Message extends StatelessWidget {
                           child: IconButton(
                             padding: EdgeInsets.zero,
                             tooltip: L10n.of(context).select,
+                            isSelected: isGrokStyle ? selected : null,
+                            color: isGrokStyle
+                                ? (selected
+                                      ? theme.colorScheme.primary
+                                      : theme.grokSubtitleColor)
+                                : null,
                             icon: Icon(
                               selected
                                   ? Icons.check_circle
@@ -286,9 +351,9 @@ class Message extends StatelessWidget {
                             onPressed: () => onSelect(event),
                           ),
                         )
-                      else if (nextEventSameSender || ownMessage)
-                        SizedBox(width: avatarSize)
-                      else
+                      else if (showSenderIdentity &&
+                          !ownMessage &&
+                          !nextEventSameSender)
                         FutureBuilder<User?>(
                           future: event.fetchSenderUser(),
                           builder: (context, snapshot) {
@@ -305,86 +370,104 @@ class Message extends StatelessWidget {
                               presenceUserId: user.stateKey,
                               presenceBackgroundColor: wallpaperMode
                                   ? Colors.transparent
+                                  : isGrokStyle
+                                  ? theme.chatRootColor
                                   : null,
                             );
                           },
-                        ),
+                        )
+                      else if (showSenderIdentity &&
+                          (isGrokStyle
+                              ? !ownMessage
+                              : (nextEventSameSender || ownMessage)))
+                        SizedBox(width: avatarSize),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: .start,
                           mainAxisSize: .min,
                           children: [
-                            Padding(
-                              padding: EdgeInsets.only(left: 8.0),
-                              child: Row(
-                                mainAxisAlignment: ownMessage ? .end : .start,
-                                children: [
-                                  if (sender.powerLevel.role !=
-                                          PowerLevelRole.user &&
-                                      !nextEventSameSender &&
-                                      !ownMessage &&
-                                      !event.room.isDirectChat)
-                                    Padding(
-                                      padding: const EdgeInsets.only(
-                                        right: 2.0,
+                            if (showSenderIdentity)
+                              Padding(
+                                padding: EdgeInsets.only(left: 8.0),
+                                child: Row(
+                                  mainAxisAlignment: ownMessage ? .end : .start,
+                                  children: [
+                                    if (sender.powerLevel.role !=
+                                            PowerLevelRole.user &&
+                                        !nextEventSameSender &&
+                                        !ownMessage &&
+                                        !event.room.isDirectChat)
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          right: 2.0,
+                                        ),
+                                        child: Icon(
+                                          sender.powerLevel.role ==
+                                                  PowerLevelRole.moderator
+                                              ? Icons.add_moderator_outlined
+                                              : Icons.admin_panel_settings,
+                                          size: 14,
+                                          color: theme
+                                              .colorScheme
+                                              .onPrimaryContainer,
+                                        ),
                                       ),
-                                      child: Icon(
-                                        sender.powerLevel.role ==
-                                                PowerLevelRole.moderator
-                                            ? Icons.add_moderator_outlined
-                                            : Icons.admin_panel_settings,
-                                        size: 14,
-                                        color: theme
-                                            .colorScheme
-                                            .onPrimaryContainer,
-                                      ),
-                                    ),
-                                  if ((!nextEventSameSender) && !ownMessage)
-                                    FutureBuilder<User?>(
-                                      future: event.fetchSenderUser(),
-                                      builder: (context, snapshot) {
-                                        final displayname =
-                                            snapshot.data?.calcDisplayname() ??
-                                            sender.calcDisplayname();
-                                        return ConstrainedBox(
-                                          constraints: BoxConstraints(
-                                            maxWidth: 200,
-                                          ),
-                                          child: Text(
-                                            displayname,
-                                            style: TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                              color: event.room.isDirectChat
-                                                  ? Colors.transparent
-                                                  : (theme.brightness ==
-                                                            Brightness.light
-                                                        ? displayname
-                                                              .colorScheme
-                                                              .primary
-                                                        : displayname
-                                                              .colorScheme
-                                                              .primaryContainer),
-                                              fontSize: 11,
-                                              shadows: event.room.isDirectChat
-                                                  ? null
-                                                  : wallpaperTextShadow,
+                                    if ((!nextEventSameSender) && !ownMessage)
+                                      FutureBuilder<User?>(
+                                        future: event.fetchSenderUser(),
+                                        builder: (context, snapshot) {
+                                          final displayname =
+                                              snapshot.data
+                                                  ?.calcDisplayname() ??
+                                              sender.calcDisplayname();
+                                          return ConstrainedBox(
+                                            constraints: BoxConstraints(
+                                              maxWidth: 200,
                                             ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                ],
+                                            child: Text(
+                                              displayname,
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                color: event.room.isDirectChat
+                                                    ? Colors.transparent
+                                                    : (theme.brightness ==
+                                                              Brightness.light
+                                                          ? displayname
+                                                                .colorScheme
+                                                                .primary
+                                                          : displayname
+                                                                .colorScheme
+                                                                .primaryContainer),
+                                                fontSize: 11,
+                                                shadows: event.room.isDirectChat
+                                                    ? null
+                                                    : wallpaperTextShadow,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                  ],
+                                ),
                               ),
-                            ),
 
                             Container(
                               alignment: alignment,
-                              padding: const EdgeInsets.only(left: 8),
+                              padding: isGrokStyle
+                                  ? null
+                                  : const EdgeInsets.only(left: 8),
                               child: GestureDetector(
+                                onTap:
+                                    isGrokStyle &&
+                                        longPressSelect &&
+                                        !event.redacted
+                                    ? () => onSelect(event)
+                                    : null,
                                 onDoubleTap:
-                                    AppSettings.doubleTapToReact.value &&
+                                    !(isGrokStyle && longPressSelect) &&
+                                        AppSettings.doubleTapToReact.value &&
                                         event.room.canSendDefaultMessages
                                     ? () {
                                         HapticFeedback.lightImpact();
@@ -426,7 +509,212 @@ class Message extends StatelessWidget {
                                     ? null
                                     : () {
                                         HapticFeedback.heavyImpact();
-                                        onSelect(event);
+                                        if (!isGrokStyle || event.redacted) {
+                                          onSelect(event);
+                                          return;
+                                        }
+                                        showModalBottomSheet<void>(
+                                          context: context,
+                                          isScrollControlled: true,
+                                          backgroundColor: Colors.transparent,
+                                          builder: (sheetContext) => GrokActionSheet(
+                                            child: SingleChildScrollView(
+                                              child: Padding(
+                                                padding: const EdgeInsets.only(
+                                                  bottom: 16,
+                                                ),
+                                                child: Column(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: [
+                                                    if (event
+                                                        .room
+                                                        .canSendDefaultMessages) ...[
+                                                      Padding(
+                                                        padding:
+                                                            const EdgeInsets.symmetric(
+                                                              horizontal: 17,
+                                                            ),
+                                                        child: LayoutBuilder(
+                                                          builder: (context, constraints) => Wrap(
+                                                            children: [
+                                                              for (final emoji
+                                                                  in const [
+                                                                    '👍',
+                                                                    '❤️',
+                                                                    '😂',
+                                                                    '😮',
+                                                                    '😢',
+                                                                    '🙏',
+                                                                    '🔥',
+                                                                    '🎉',
+                                                                    '🤔',
+                                                                    '👏',
+                                                                    '😍',
+                                                                    '👎',
+                                                                  ])
+                                                                SizedBox(
+                                                                  width:
+                                                                      constraints
+                                                                          .maxWidth /
+                                                                      6,
+                                                                  height: 48,
+                                                                  child: IconButton(
+                                                                    tooltip:
+                                                                        emoji,
+                                                                    onPressed:
+                                                                        sentReactions.contains(
+                                                                          emoji,
+                                                                        )
+                                                                        ? null
+                                                                        : () {
+                                                                            Navigator.of(
+                                                                              sheetContext,
+                                                                            ).pop();
+                                                                            event.room.sendReaction(
+                                                                              event.eventId,
+                                                                              emoji,
+                                                                            );
+                                                                          },
+                                                                    icon: Opacity(
+                                                                      opacity:
+                                                                          sentReactions.contains(
+                                                                            emoji,
+                                                                          )
+                                                                          ? 0.33
+                                                                          : 1,
+                                                                      child: Text(
+                                                                        emoji,
+                                                                        style: const TextStyle(
+                                                                          fontSize:
+                                                                              23,
+                                                                        ),
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                            ],
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      const SizedBox(
+                                                        height: 16,
+                                                      ),
+                                                    ],
+                                                    GrokCard(
+                                                      muted: true,
+                                                      children: [
+                                                        if (event
+                                                                .room
+                                                                .canSendDefaultMessages &&
+                                                            displayEvent
+                                                                .status
+                                                                .isSent)
+                                                          GrokRow(
+                                                            icon: Icons
+                                                                .reply_outlined,
+                                                            title: L10n.of(
+                                                              context,
+                                                            ).reply,
+                                                            chevron: false,
+                                                            onTap: () {
+                                                              Navigator.of(
+                                                                sheetContext,
+                                                              ).pop();
+                                                              onSwipe();
+                                                            },
+                                                          ),
+                                                        if (enterThread !=
+                                                                null &&
+                                                            event
+                                                                .room
+                                                                .canSendDefaultMessages &&
+                                                            displayEvent
+                                                                .status
+                                                                .isSent)
+                                                          GrokRow(
+                                                            icon: Icons
+                                                                .forum_outlined,
+                                                            title: L10n.of(
+                                                              context,
+                                                            ).replyInThread,
+                                                            chevron: false,
+                                                            onTap: () {
+                                                              Navigator.of(
+                                                                sheetContext,
+                                                              ).pop();
+                                                              enterThread(
+                                                                event.eventId,
+                                                              );
+                                                            },
+                                                          ),
+                                                        GrokRow(
+                                                          icon: Icons
+                                                              .copy_outlined,
+                                                          title: L10n.of(
+                                                            context,
+                                                          ).copyToClipboard,
+                                                          chevron: false,
+                                                          onTap: () {
+                                                            Navigator.of(
+                                                              sheetContext,
+                                                            ).pop();
+                                                            final messenger =
+                                                                ScaffoldMessenger.of(
+                                                                  context,
+                                                                );
+                                                            final copiedText =
+                                                                L10n.of(
+                                                                  context,
+                                                                ).copiedToClipboard;
+                                                            copyTextToClipboard(
+                                                              displayEvent.body,
+                                                            ).then((ok) {
+                                                              if (!ok) return;
+                                                              messenger
+                                                                ..hideCurrentSnackBar()
+                                                                ..showSnackBar(
+                                                                  SnackBar(
+                                                                    duration: const Duration(
+                                                                      milliseconds:
+                                                                          1400,
+                                                                    ),
+                                                                    content: Text(
+                                                                      copiedText,
+                                                                    ),
+                                                                  ),
+                                                                );
+                                                            });
+                                                          },
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    const SizedBox(height: 12),
+                                                    GrokCard(
+                                                      muted: true,
+                                                      children: [
+                                                        GrokRow(
+                                                          icon: Icons
+                                                              .checklist_outlined,
+                                                          title: L10n.of(
+                                                            context,
+                                                          ).select,
+                                                          chevron: false,
+                                                          onTap: () {
+                                                            Navigator.of(
+                                                              sheetContext,
+                                                            ).pop();
+                                                            onSelect(event);
+                                                          },
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        );
                                       },
                                 child: _AnimateIn(
                                   key: ValueKey(
@@ -450,94 +738,118 @@ class Message extends StatelessWidget {
                                       scrollController: scrollController,
                                       child: Container(
                                         decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(
-                                            AppConfig.borderRadius,
-                                          ),
+                                          borderRadius: borderRadius,
                                         ),
-                                        constraints: const BoxConstraints(
+                                        constraints: BoxConstraints(
                                           maxWidth:
-                                              FluffyThemes.columnWidth * 1.5,
-                                        ),
-                                        child: Column(
-                                          mainAxisSize: .min,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: <Widget>[
-                                            if (event.inReplyToEventId(
-                                                  includingFallback: false,
-                                                ) !=
-                                                null)
-                                              FutureBuilder<Event?>(
-                                                future: event.getReplyEvent(
-                                                  timeline,
-                                                ),
-                                                builder: (BuildContext context, snapshot) {
-                                                  final replyEvent =
-                                                      snapshot.hasData
-                                                      ? snapshot.data!
-                                                      : Event(
-                                                          eventId:
-                                                              event
-                                                                  .inReplyToEventId() ??
-                                                              '\$fake_event_id',
-                                                          content: {
-                                                            'msgtype': 'm.text',
-                                                            'body': '...',
-                                                          },
-                                                          senderId:
-                                                              event.senderId,
-                                                          type:
-                                                              'm.room.message',
-                                                          room: event.room,
-                                                          status:
-                                                              EventStatus.sent,
-                                                          originServerTs:
-                                                              DateTime.now(),
-                                                        );
-                                                  return Padding(
-                                                    padding:
-                                                        const EdgeInsets.only(
-                                                          left: 16,
-                                                          right: 16,
-                                                          top: 8,
-                                                        ),
-                                                    child: Material(
-                                                      color: Colors.transparent,
-                                                      borderRadius: ReplyContent
-                                                          .borderRadius,
-                                                      child: InkWell(
-                                                        borderRadius:
-                                                            ReplyContent
-                                                                .borderRadius,
-                                                        onTap: () =>
-                                                            scrollToEventId(
-                                                              replyEvent
-                                                                  .eventId,
-                                                            ),
-                                                        child: AbsorbPointer(
-                                                          child: ReplyContent(
-                                                            replyEvent,
-                                                            ownMessage:
-                                                                ownMessage,
-                                                            timeline: timeline,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  );
-                                                },
+                                              FluffyThemes.maxMessageWidthFor(
+                                                context,
+                                                ownMessage: ownMessage,
                                               ),
-                                            MessageContent(
-                                              displayEvent,
-                                              textColor: textColor,
-                                              linkColor: linkColor,
-                                              onInfoTab: onInfoTab,
-                                              borderRadius: borderRadius,
-                                              timeline: timeline,
-                                              selected: selected,
-                                              bigEmojis: bigEmojis,
-                                            ),
-                                          ],
+                                        ),
+                                        child: AnimatedSize(
+                                          duration: const Duration(
+                                            milliseconds: 200,
+                                          ),
+                                          curve: Curves.easeOutCubic,
+                                          alignment: ownMessage
+                                              ? Alignment.topRight
+                                              : Alignment.topLeft,
+                                          child: Column(
+                                            mainAxisSize: .min,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: <Widget>[
+                                              if (event.inReplyToEventId(
+                                                    includingFallback: false,
+                                                  ) !=
+                                                  null)
+                                                FutureBuilder<Event?>(
+                                                  future: event.getReplyEvent(
+                                                    timeline,
+                                                  ),
+                                                  builder:
+                                                      (
+                                                        BuildContext context,
+                                                        snapshot,
+                                                      ) {
+                                                        final replyEvent =
+                                                            snapshot.hasData
+                                                            ? snapshot.data!
+                                                            : Event(
+                                                                eventId:
+                                                                    event
+                                                                        .inReplyToEventId() ??
+                                                                    '\$fake_event_id',
+                                                                content: {
+                                                                  'msgtype':
+                                                                      'm.text',
+                                                                  'body': '...',
+                                                                },
+                                                                senderId: event
+                                                                    .senderId,
+                                                                type:
+                                                                    'm.room.message',
+                                                                room:
+                                                                    event.room,
+                                                                status:
+                                                                    EventStatus
+                                                                        .sent,
+                                                                originServerTs:
+                                                                    DateTime.now(),
+                                                              );
+                                                        return Padding(
+                                                          padding:
+                                                              const EdgeInsets.only(
+                                                                left: 16,
+                                                                right: 16,
+                                                                top: 8,
+                                                              ),
+                                                          child: Material(
+                                                            color: Colors
+                                                                .transparent,
+                                                            borderRadius:
+                                                                ReplyContent
+                                                                    .borderRadius,
+                                                            child: InkWell(
+                                                              borderRadius:
+                                                                  ReplyContent
+                                                                      .borderRadius,
+                                                              onTap: () =>
+                                                                  scrollToEventId(
+                                                                    replyEvent
+                                                                        .eventId,
+                                                                  ),
+                                                              child: AbsorbPointer(
+                                                                child: ReplyContent(
+                                                                  replyEvent,
+                                                                  ownMessage:
+                                                                      ownMessage,
+                                                                  timeline:
+                                                                      timeline,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        );
+                                                      },
+                                                ),
+                                              // Update message content in place
+                                              // so streaming m.replace edits do
+                                              // not crossfade/flash the entire
+                                              // bubble on every update.
+                                              MessageContent(
+                                                displayEvent,
+                                                textColor: textColor,
+                                                linkColor: linkColor,
+                                                onInfoTab: onInfoTab,
+                                                borderRadius: borderRadius,
+                                                timeline: timeline,
+                                                selected: selected,
+                                                bigEmojis: bigEmojis,
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     ),
@@ -545,7 +857,6 @@ class Message extends StatelessWidget {
                                 ),
                               ),
                             ),
-
                             AnimatedSize(
                               duration: FluffyThemes.animationDuration,
                               curve: FluffyThemes.animationCurve,
@@ -649,9 +960,14 @@ class Message extends StatelessWidget {
                                     ? Padding(
                                         padding: const EdgeInsets.all(4.0),
                                         child: Material(
-                                          elevation: 4,
+                                          elevation: isGrokStyle ? 0 : 4,
+                                          color: isGrokStyle
+                                              ? theme.headerChipColor
+                                              : null,
                                           borderRadius: BorderRadius.circular(
-                                            AppConfig.borderRadius,
+                                            isGrokStyle
+                                                ? 28
+                                                : AppConfig.borderRadius,
                                           ),
                                           shadowColor: theme.colorScheme.surface
                                               .withAlpha(128),
@@ -662,6 +978,20 @@ class Message extends StatelessWidget {
                                               children: [
                                                 ...AppConfig.defaultReactions.map(
                                                   (emoji) => IconButton(
+                                                    style: isGrokStyle
+                                                        ? IconButton.styleFrom(
+                                                            tapTargetSize:
+                                                                MaterialTapTargetSize
+                                                                    .shrinkWrap,
+                                                            fixedSize:
+                                                                const Size(
+                                                                  38,
+                                                                  44,
+                                                                ),
+                                                            minimumSize:
+                                                                Size.zero,
+                                                          )
+                                                        : null,
                                                     padding: EdgeInsets.zero,
                                                     icon: Center(
                                                       child: Opacity(
@@ -706,20 +1036,10 @@ class Message extends StatelessWidget {
                                                   onPressed: () async {
                                                     final emoji = await showAdaptiveBottomSheet<String>(
                                                       context: context,
-                                                      builder: (context) => Scaffold(
-                                                        appBar: AppBar(
-                                                          title: Text(
-                                                            L10n.of(
-                                                              context,
-                                                            ).customReaction,
-                                                          ),
-                                                          leading: CloseButton(
-                                                            onPressed: () =>
-                                                                Navigator.of(
-                                                                  context,
-                                                                ).pop(null),
-                                                          ),
-                                                        ),
+                                                      builder: (context) => GrokSheet(
+                                                        title: L10n.of(
+                                                          context,
+                                                        ).customReaction,
                                                         body: SizedBox(
                                                           height:
                                                               double.infinity,
@@ -849,7 +1169,7 @@ class Message extends StatelessWidget {
                   ),
                 ],
               ),
-              if (enterThread != null)
+              if (enterThread != null && !(isGrokStyle && longPressSelect))
                 AnimatedSize(
                   duration: FluffyThemes.animationDuration,
                   curve: FluffyThemes.animationCurve,
@@ -857,10 +1177,12 @@ class Message extends StatelessWidget {
                   child: threadChildren.isEmpty
                       ? const SizedBox.shrink()
                       : Padding(
-                          padding: const EdgeInsets.only(
+                          padding: EdgeInsets.only(
                             top: 2.0,
                             bottom: 8.0,
-                            left: avatarSize + 8,
+                            left: isGrokStyle && !showSenderIdentity
+                                ? 8
+                                : avatarSize + 8,
                           ),
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(
@@ -868,18 +1190,24 @@ class Message extends StatelessWidget {
                             ),
                             child: TextButton.icon(
                               style: TextButton.styleFrom(
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                                foregroundColor:
-                                    theme.colorScheme.onSecondaryContainer,
-                                backgroundColor:
-                                    theme.colorScheme.secondaryContainer,
+                                shape: isGrokStyle
+                                    ? const StadiumBorder()
+                                    : RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(4),
+                                      ),
+                                foregroundColor: isGrokStyle
+                                    ? theme.headerIconColor
+                                    : theme.colorScheme.onSecondaryContainer,
+                                backgroundColor: isGrokStyle
+                                    ? theme.headerChipColor
+                                    : theme.colorScheme.secondaryContainer,
                               ),
                               onPressed: () => enterThread(event.eventId),
-                              icon: const Icon(Icons.message),
+                              icon: isGrokStyle
+                                  ? const Icon(Icons.forum_outlined, size: 17)
+                                  : const Icon(Icons.message),
                               label: Text(
-                                '${L10n.of(context).countReplies(threadChildren.length)} | ${L10n.of(context).senderMessage(threadChildren.first.senderId == event.room.client.userID ? L10n.of(context).you : threadChildren.first.senderFromMemoryOrFallback.calcDisplayname(), threadChildren.first.calcLocalizedBody(MatrixLocals(L10n.of(context))))}',
+                                threadPreview(),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -908,7 +1236,9 @@ class Message extends StatelessWidget {
                         borderRadius: BorderRadius.circular(
                           AppConfig.borderRadius / 3,
                         ),
-                        color: theme.colorScheme.surface.withAlpha(128),
+                        color: isGrokStyle
+                            ? theme.headerChipColor
+                            : theme.colorScheme.surface.withAlpha(128),
                       ),
                       child: Text(
                         L10n.of(context).readUpToHere,
@@ -1018,6 +1348,7 @@ class __AnimateInState extends State<_AnimateIn> {
     if (!widget.animateIn) return widget.child;
     if (!_animationFinished) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
         setState(() {
           _animationFinished = true;
         });
@@ -1026,8 +1357,24 @@ class __AnimateInState extends State<_AnimateIn> {
 
     return AnimatedSize(
       duration: FluffyThemes.animationDuration,
-      curve: FluffyThemes.animationCurve,
-      child: _animationFinished ? widget.child : const SizedBox.shrink(),
+      curve: Curves.easeOutCubic,
+      alignment: Alignment.topCenter,
+      child: AnimatedOpacity(
+        opacity: _animationFinished ? 1.0 : 0.0,
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+        child: AnimatedSlide(
+          offset: _animationFinished ? Offset.zero : const Offset(0, 0.12),
+          duration: const Duration(milliseconds: 240),
+          curve: Curves.easeOutCubic,
+          child: AnimatedScale(
+            scale: _animationFinished ? 1.0 : 0.96,
+            duration: const Duration(milliseconds: 240),
+            curve: Curves.easeOutCubic,
+            child: _animationFinished ? widget.child : const SizedBox.shrink(),
+          ),
+        ),
+      ),
     );
   }
 }

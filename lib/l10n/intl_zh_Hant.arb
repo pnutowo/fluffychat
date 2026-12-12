@@ -1,4 +1,460 @@
 {
+    "voiceDictation": "語音轉文字",
+    "voiceDictationListening": "正在聆聽…",
+    "voiceDictationFinishing": "正在辨識…",
+    "voiceDictationUnavailable": "目前裝置未偵測到可用的 Android 語音辨識服務。",
+    "voiceDictationNoMatch": "未辨識到語音內容。",
+    "voiceDictationFailed": "語音辨識失敗（{reason}）。",
+    "@voiceDictationFailed": {
+        "type": "String",
+        "placeholders": {
+            "reason": {
+                "type": "String"
+            }
+        }
+    },
+    "voiceDictationStop": "完成語音輸入",
+    "chatSectionDisplay": "訊息顯示",
+    "chatSectionInput": "輸入與手勢",
+    "chatSectionSpacesAndEmotes": "空間與表情",
+    "otherDevices": "其他裝置",
+    "advancedConfigShort": "進階設定",
+    "configSearchHint": "搜尋設定項目",
+    "manualConfigWarning": "手動修改設定未經測試，可能導致應用程式異常。",
+    "logCritical": "嚴重",
+    "logError": "錯誤",
+    "logWarning": "警告",
+    "logInfo": "資訊",
+    "logDebug": "偵錯",
+    "logVerbose": "詳細",
+    "chatSelectionCount": "已選取 {count} 則",
+    "thread": "話題",
+    "replyInThread": "在話題中回覆",
+    "countReplies": "{count} 則回覆",
+    "copyRecentLogs": "複製近期日誌",
+    "voiceDictationSettingsDescription": "選擇語音辨識引擎、語言或自訂 Whisper 介面",
+    "voiceDictationSectionBackend": "辨識後端",
+    "voiceDictationBackendAndroid": "Android 系統語音辨識",
+    "voiceDictationBackendAndroidDescription": "使用系統語音辨識服務，失敗時自動切換備用引擎",
+    "voiceDictationBackendCustomStt": "自訂 STT 介面（Whisper / OpenAI）",
+    "voiceDictationBackendCustomSttDescription": "將錄音傳送至相容 /v1/audio/transcriptions 的語音轉文字服務",
+    "voiceDictationWebSttOnlyHint": "目前平台使用下方設定的自訂 Whisper / OpenAI STT 介面",
+    "voiceDictationSectionLanguage": "辨識語言",
+    "voiceDictationLanguageLabel": "辨識語言",
+    "voiceDictationLanguageAuto": "跟隨系統語言",
+    "voiceDictationSectionAndroidEngine": "Android 語音辨識引擎",
+    "voiceDictationEngineAuto": "自動選擇（智慧回退）",
+    "voiceDictationEngineAutoDescription": "自動嘗試系統預設及已安裝引擎，不可用時自動切換",
+    "voiceDictationEngineDefaultBadge": "系統預設",
+    "voiceDictationRefreshEngines": "重新整理引擎列表",
+    "voiceDictationNoEnginesFound": "未偵測到可用的 Android 語音辨識服務",
+    "voiceDictationSectionCustomStt": "自訂 STT 介面",
+    "voiceDictationSttUrlLabel": "介面網址",
+    "voiceDictationSttUrlHint": "如 https://api.openai.com/v1 或 http://192.168.x.x:8000",
+    "voiceDictationSttUrlInvalid": "請輸入有效的 http:// 或 https:// 網址",
+    "voiceDictationSttNotConfigured": "尚未設定",
+    "voiceDictationSttModelLabel": "模型名稱",
+    "voiceDictationSttApiKeyLabel": "API Key（選填）",
+    "voiceDictationSttApiKeyConfigured": "已設定 · 點擊修改或留空清除",
+    "voiceDictationSttApiKeyNotSet": "未設定（無驗證的本機服務可留空）",
+    "voiceDictationSectionTest": "測試語音辨識",
+    "voiceDictationTestStart": "開始測試",
+    "voiceDictationTestStop": "停止測試",
+    "voiceDictationTestIdleHint": "點擊驗證麥克風權限與目前語音辨識引擎",
+    "voiceDictationTestEngineActive": "目前引擎：{engine}",
+    "@voiceDictationTestEngineActive": {
+        "type": "String",
+        "placeholders": {
+            "engine": {
+                "type": "String"
+            }
+        }
+    },
+    "voiceDictationSectionCurrentStatus": "目前狀態",
+    "voiceDictationStatusNeedPresetOrUrl": "請選擇下方預設或填寫 STT 介面網址",
+    "voiceDictationStatusNeedApiKey": "已選定介面 · 填寫 API Key 後即可使用",
+    "voiceDictationSttPresetLabel": "服務商預設",
+    "voiceDictationSttPresetHint": "一鍵套用免費與常用 STT 介面（矽基流動 / Groq / 小米 MiMo / 智譜等）",
+    "voiceDictationPresetApplied": "已套用預設：{preset}",
+    "@voiceDictationPresetApplied": {
+        "type": "String",
+        "placeholders": {
+            "preset": {
+                "type": "String"
+            }
+        }
+    },
+    "voiceDictationSttApiKeyDialogHint": "將加密儲存於本機；留空並確定可清除已儲存的金鑰。",
+    "voiceDictationOpenKeyPortal": "取得 {provider} API Key",
+    "@voiceDictationOpenKeyPortal": {
+        "type": "String",
+        "placeholders": {
+            "provider": {
+                "type": "String"
+            }
+        }
+    },
+    "voiceDictationAndroidFallbackTip": "提示：若目前系統語音引擎受限，可切換至上方自訂 STT 預設（如矽基流動 / Groq / 小米 MiMo）。",
+    "voiceDictationSttCustomOption": "自訂",
+    "voiceDictationApiKeySavedInline": "已為目前服務商加密儲存，切換服務商互不覆蓋",
+    "voiceDictationApiKeySaved": "API Key 已加密儲存",
+    "voiceDictationApiKeyCleared": "已清除目前服務商的 API Key",
+    "voiceDictationClipboardEmpty": "剪貼簿為空",
+    "voiceDictationPaste": "貼上",
+    "voiceDictationShowKey": "顯示金鑰",
+    "voiceDictationHideKey": "隱藏金鑰",
+    "voiceDictationAdvancedShow": "進階參數（模型：{model}）",
+    "@voiceDictationAdvancedShow": {
+        "type": "String",
+        "placeholders": {
+            "model": {
+                "type": "String"
+            }
+        }
+    },
+    "voiceDictationAdvancedHide": "收合進階參數",
+    "voiceDictationSaveEndpoint": "儲存網址與模型",
+    "voiceDictationEndpointSaved": "STT 網址與模型已儲存",
+    "voiceDictationStatusReady": "已就緒",
+    "voiceDictationStatusAlmostReady": "待填金鑰",
+    "cpaSaveAndConnect": "儲存並連線",
+    "cpaWebMixedContentWarning": "目前頁面透過 HTTPS 開啟，瀏覽器會攔截對區域網路 HTTP CPA 的請求。請為 CPA 設定 HTTPS 反向代理，或透過內網 HTTP 開啟本應用程式。",
+    "cpaWebLoopbackHint": "127.0.0.1 / localhost 在 Web 端指向你目前瀏覽器所在的本機，而非遠端伺服器；若 CPA 部署在伺服器上，請填寫可存取的伺服器網址。",
+    "cpaWebCorsDiagnostic": "瀏覽器存取 CPA 會觸發跨來源預檢，請確認 CPA 或反向代理已允許目前來源（Access-Control-Allow-Origin 與 Access-Control-Allow-Headers: Authorization, Content-Type），或直接點擊「開啟管理頁面」。",
+    "hermesCommands": "Hermes 指令",
+    "hermesCommandsDescription": "設定以純文字傳送給 Hermes 的斜線指令。",
+    "hermesCommandEmpty": "尚未設定 Hermes 指令。",
+    "addHermesCommand": "新增 Hermes 指令",
+    "editHermesCommand": "編輯 Hermes 指令",
+    "deleteHermesCommand": "刪除 Hermes 指令",
+    "hermesCommandName": "指令名稱",
+    "hermesCommandNameHint": "status",
+    "hermesCommandDescription": "說明",
+    "hermesCommandDescriptionHint": "顯示於建議中的選填說明",
+    "hermesCommandInvalidName": "只能使用字母、數字和底線。",
+    "hermesCommandConflictsWithBuiltIn": "此名稱已被 Matrix 指令使用。",
+    "hermesCommandConflictsWithNativeAlias": "此名稱已被內建指令別名使用。",
+    "hermesCommandAlreadyExists": "此指令已設定。",
+    "hermesCommandGenericDescription": "將此指令以純文字傳送給 Hermes。",
+    "hermesCommandStatusDescription": "顯示 Hermes 目前的狀態。",
+    "hermesCommandNewDescription": "開始新的 Hermes 對話。",
+    "hermesCommandResetDescription": "開始新的 Hermes 工作階段（/new 的別名）。",
+    "hermesCommandRestartDescription": "等待執行中的工作結束後重新啟動 Hermes 閘道。",
+    "hermesCommandHelpDescription": "列出目前可用的 Hermes 指令。",
+    "hermesCommandModelDescription": "檢視或切換目前使用的模型。",
+    "hermesCommandStopDescription": "立即中斷正在執行或產生的工作。",
+    "hermesCommandCompressDescription": "手動壓縮上下文以釋放視窗空間。",
+    "hermesCommandRetryDescription": "重新產生上一則回覆。",
+    "hermesCommandUndoDescription": "復原上一輪對話。",
+    "hermesCommandSkillsDescription": "檢視已安裝的 Hermes Skills。",
+    "hermesCommandTasksDescription": "檢視背景執行中的工作。",
+    "hermesCommandBgDescription": "在背景執行一項工作。",
+    "hermesCommandSteerDescription": "向正在執行的 Agent 傳送引導指令。",
+    "hermesCommandBtwDescription": "不中斷目前工作傳送補充說明。",
+    "hermesCommandUsageDescription": "檢視本次工作階段的 Token 與費用統計。",
+    "hermesCommandCronDescription": "管理 Hermes 排程工作。",
+    "hermesCommandYoloDescription": "切換自動核准工具執行模式。",
+    "hermesCommandContextDescription": "檢視上下文視窗各項 Token 佔用明細。",
+    "hermesPassThroughUnknownCommands": "未知 / 指令直接傳送",
+    "hermesPassThroughUnknownCommandsDescription": "未登記的斜線指令不再跳出確認視窗，直接以文字送出，新裝 Hermes Skill 立即可用。",
+    "hermesQuickBar": "Hermes 快捷指令列",
+    "hermesQuickBarDescription": "在包含 Hermes 的聊天室顯示一鍵快捷指令。",
+    "hermesQuickActionsManage": "自訂快捷列命令",
+    "hermesQuickActionsCount": "{count} 個指令",
+    "@hermesQuickActionsCount": {
+        "type": "String",
+        "placeholders": {
+            "count": { "type": "int" }
+        }
+    },
+    "hermesQuickActionAdd": "新增快捷指令",
+    "hermesQuickActionImmediate": "點擊直接傳送",
+    "hermesQuickActionImmediateDescription": "關閉後點擊僅填入輸入框，方便補充參數或二次確認。",
+    "hermesQuickActionSendDirect": "直接傳送",
+    "hermesQuickActionFillInput": "填入輸入框",
+    "hermesQuickActionsReset": "恢復預設",
+    "hermesQuickActionsEmpty": "暫無快捷指令，點擊下方新增。",
+    "hermesQuickBarActiveZone": "目前快捷列",
+    "hermesQuickBarActiveHint": "輕點切換直傳/填入 · 長按拖曳排序 · 點 × 移除",
+    "hermesQuickBarLibraryZone": "指令倉庫（點擊快速增刪）",
+    "hermesQuickActionCustomAdd": "自訂",
+    "hermesModelPickerTitle": "切換 Hermes 模型",
+    "hermesModelSearchHint": "搜尋已有模型或輸入模型名…",
+    "hermesModelCheckCurrent": "檢視目前模型 (/model)",
+    "hermesModelFavorites": "常用收藏",
+    "hermesModelRecent": "本對話最近使用",
+    "hermesModelClearRecent": "清空",
+    "hermesModelFromSessions": "工作階段模型",
+    "hermesModelFromCpa": "CPA 可用模型",
+    "hermesModelFilterAll": "全部",
+    "hermesModelReasoning": "推理",
+    "hermesModelAddCustom": "新增常用模型",
+    "hermesModelIdLabel": "模型 ID",
+    "hermesModelNoRecent": "尚無最近使用的模型",
+    "hermesModelCpaNotConfigured": "尚未設定 CPA 管理金鑰。點此開啟配額面板設定。",
+    "hermesModelNoRemoteModels": "已連線，但未取得模型。",
+    "hermesModelConversationRecorded": "目前模型",
+    "hermesModelReportedByBot": "目前模型",
+    "hermesModelLastRequested": "已請求切換",
+    "hermesModelUseInput": "使用「{model}」",
+    "@hermesModelUseInput": {
+        "type": "String",
+        "placeholders": {
+            "model": { "type": "String" }
+        }
+    },
+    "hermesApiSettingsTitle": "Hermes 閘道 API",
+    "hermesApiSettingsSubtitle": "檢視閘道狀態、上下文與工作階段統計",
+    "hermesApiNotConfigured": "未設定",
+    "hermesApiUrlLabel": "閘道網址",
+    "hermesApiUrlHint": "http://127.0.0.1:8642",
+    "hermesApiKeyLabel": "API 金鑰（API_SERVER_KEY）",
+    "hermesApiKeyHint": "選填 Bearer Token",
+    "hermesApiTestConnection": "測試連線",
+    "hermesApiConnected": "已連線",
+    "hermesApiConnectionFailed": "連線失敗：{error}",
+    "@hermesApiConnectionFailed": {
+        "type": "String",
+        "placeholders": {
+            "error": { "type": "String" }
+        }
+    },
+    "hermesApiSetupHint": "在 ~/.hermes/.env 中開啟 API_SERVER_ENABLED=true 並設定網址與金鑰。",
+    "hermesStatusTitle": "Hermes 執行狀態",
+    "hermesStatusContext": "上下文佔用",
+    "hermesStatusTokens": "Token 消耗",
+    "hermesStatusInputTokens": "輸入",
+    "hermesStatusOutputTokens": "輸出",
+    "hermesStatusCacheTokens": "快取命中",
+    "hermesStatusCacheRate": "快取率",
+    "hermesStatusReasoningTokens": "推理",
+    "hermesStatusElapsed": "最近耗時",
+    "hermesStatusCost": "預估費用",
+    "hermesModelSwitchConfirmTitle": "切換模型？",
+    "hermesModelSwitchConfirmBody": "將向目前對話傳送 /model {model}，確認切換嗎？",
+    "@hermesModelSwitchConfirmBody": {
+        "type": "String",
+        "placeholders": {
+            "model": { "type": "String" }
+        }
+    },
+    "hermesSessionId": "工作階段 ID",
+    "hermesSessionMessages": "工作階段訊息",
+    "hermesLoadEarlier": "載入更早訊息",
+    "hermesSessionMessagesEmpty": "尚無工作階段訊息",
+    "hermesSessionFilterAll": "全部",
+    "hermesSessionFilterChatOnly": "僅對話",
+    "hermesSessionFilterToolsOnly": "僅工具",
+    "hermesSessionSearchHint": "搜尋工作階段訊息…",
+    "hermesSessionSearchMatches": "{count} 筆相符",
+    "@hermesSessionSearchMatches": {
+        "type": "String",
+        "placeholders": {
+            "count": { "type": "int" }
+        }
+    },
+    "hermesSessionSearchEmpty": "找不到相符的訊息",
+    "hermesSessionToolOutput": "工具輸出",
+    "hermesSessionReasoning": "思考過程",
+    "hermesSessionScrollToBottom": "回到最底",
+    "hermesSessionScrollToTop": "回到頂部",
+    "hermesSessionLineCount": "{count} 行",
+    "@hermesSessionLineCount": {
+        "type": "String",
+        "placeholders": {
+            "count": { "type": "int" }
+        }
+    },
+    "hermesSessionExpandAll": "展開全部",
+    "hermesSessionCollapse": "收合",
+    "hermesGatewayConnected": "閘道已連線",
+    "hermesGatewayUnavailable": "暫時無法讀取閘道狀態",
+    "hermesSessionReported": "暫未讀取到 API 資料",
+    "hermesQuerySession": "同步工作階段 (/status)",
+    "hermesStatusNoSession": "尚未綁定工作階段，點擊下方傳送 /status 同步。",
+    "hermesStatusConfigureApi": "設定閘道 API",
+    "hermesStatusRefresh": "重新整理",
+    "hermesStatusSwitchModel": "切換",
+    "hermesStatusNextModel": "下一輪模型",
+    "hermesStatusExecutingModel": "執行中模型",
+    "hermesStatusCurrentRunTokens": "本輪消耗",
+    "hermesStatusSessionTokens": "工作階段累計",
+    "hermesStatusContextWaiting": "等待測量",
+    "hermesStatusCostUnknown": "未知",
+    "hermesStatusLive": "即時連線",
+    "hermesStatusStale": "重新連線中…",
+    "hermesStatusUnbound": "尚未建立工作階段",
+    "hermesStatusPhaseWaitingModel": "等待模型",
+    "hermesStatusPhaseReasoning": "思考中",
+    "hermesStatusPhaseGenerating": "生成中",
+    "hermesStatusPhaseTool": "呼叫工具",
+    "hermesStatusPhaseCompressing": "壓縮上下文",
+    "hermesStatusPhasePreparing": "準備中",
+    "hermesStatusPhaseWaitingApproval": "等待核准",
+    "hermesStatusPhaseWaitingUser": "等待輸入",
+    "hermesStatusPhaseRetry": "重試中",
+    "hermesStatusQueued": "排隊中 ({count})",
+    "@hermesStatusQueued": {
+        "type": "String",
+        "placeholders": {
+            "count": { "type": "int" }
+        }
+    },
+    "hermesStatusActiveTools": "執行中工具",
+    "hermesStatusCompressions": "已壓縮 {count} 次",
+    "@hermesStatusCompressions": {
+        "type": "String",
+        "placeholders": {
+            "count": { "type": "int" }
+        }
+    },
+    "hermesStatusPendingUsage": "等待用量結算",
+    "hermesStatusRunningElapsed": "本次耗時",
+    "hermesApiLocalUrlLabel": "本機網址",
+    "hermesApiLocalUrlHint": "http://192.168.1.10:8642",
+    "hermesApiRemoteUrlLabel": "遠端網址",
+    "hermesApiRemoteUrlHint": "https://hermes.example.com",
+    "hermesApiEndpointModeLabel": "連線模式",
+    "hermesApiModeAuto": "自動（優先本機）",
+    "hermesApiModeLocal": "僅本機",
+    "hermesApiModeRemote": "僅遠端",
+    "hermesApiProbeReachable": "可連線 ({ms} ms)",
+    "@hermesApiProbeReachable": {
+        "type": "String",
+        "placeholders": {
+            "ms": { "type": "int" }
+        }
+    },
+    "hermesApiProbeFailed": "無法連線",
+    "hermesRealtimeStatus": "房間即時狀態流 (SSE)",
+    "hermesRealtimeStatusDescription": "進入房間時保持 SSE 長連線，即時同步模型、上下文、Token 與執行階段；關閉後僅手動重新整理。",
+    "hermesLiveThinkingIndicator": "執行階段與計時提示列",
+    "hermesLiveThinkingIndicatorDescription": "在輸入框上方顯示伺服器真實階段、工具名與跳秒計時；關閉後僅顯示原生輸入中動畫。",
+    "hermesModelSwitchConfirmSetting": "切換模型前二次確認",
+    "hermesModelSwitchConfirmSettingDescription": "在模型選擇頁點選模型時先彈窗確認；關閉後點選立即傳送切換指令。",
+    "hermesGatewayModelCatalogSetting": "Hermes 閘道模型目錄",
+    "hermesGatewayModelCatalogSettingDescription": "在模型選擇頁拉取並顯示閘道按渠道分組的模型目錄。",
+    "hermesCpaModelCatalogSetting": "CPA 模型目錄",
+    "hermesCpaModelCatalogSettingDescription": "在模型選擇頁拉取並顯示 CPA 管理介面之可用模型。",
+    "hermesClearModelCache": "清除模型快取與歷史紀錄",
+    "hermesClearModelCacheDescription": "清空記憶體中的閘道/CPA 模型目錄快取，以及各房間的最近使用模型紀錄。",
+    "hermesClearModelCacheDone": "已清除模型快取與歷史紀錄",
+    "hermesProfilesTitle": "Hermes 閘道管理",
+    "hermesProfileAdd": "新增閘道",
+    "hermesProfileEdit": "編輯閘道",
+    "hermesProfileNameLabel": "執行個體名稱",
+    "hermesProfileNameHint": "如 primary / 主節點",
+    "hermesProfileBotIdsLabel": "關聯機器人 Matrix ID（選填）",
+    "hermesProfileBotIdsHint": "@bot01:example.com",
+    "hermesProfileDefaultBadge": "預設",
+    "hermesProfileSetDefault": "設為預設",
+    "hermesProfileAutoMatch": "依機器人自動配對",
+    "hermesProfileRoomBinding": "本房閘道",
+    "hermesProfileCount": "已設定 {count} 個閘道",
+    "@hermesProfileCount": {
+        "type": "String",
+        "placeholders": {
+            "count": { "type": "int" }
+        }
+    },
+    "hermesProfileEmpty": "尚未設定 Hermes 閘道，點擊右上角 + 新增。",
+    "hermesSettingsTitle": "Hermes 助手",
+    "hermesSettingsDescription": "多閘道設定、即時狀態流、快捷列與模型目錄。",
+    "hermesSectionGateway": "閘道與機器人",
+    "hermesSectionRealtime": "即時狀態與快捷列",
+    "hermesSectionModels": "模型與目錄",
+    "hermesBotIds": "Hermes 機器人 Matrix ID",
+    "hermesBotIdsHint": "@hermes:example.com",
+    "hermesBotIdsDescription": "選填，多個 ID 以逗號或換行分隔；留空時自動識別名為 hermes 的成員。",
+    "hermesBotIdsAuto": "自動識別名為 hermes 的成員",
+    "hermesThinking": "{name} 正在思考…",
+    "@hermesThinking": {
+        "type": "String",
+        "placeholders": {
+            "name": { "type": "String" }
+        }
+    },
+    "detailsFallbackTitle": "詳情",
+    "hermesCommandDeleteConfirmation": "要從 Hermes 指令中移除 /{command} 嗎？",
+    "@hermesCommandDeleteConfirmation": { "type": "String", "placeholders": { "command": { "type": "String" } } },
+    "nativeCommands": "內建指令",
+    "nativeCommandsDescription": "啟用、隱藏內建 Matrix 指令，並為其新增別名。",
+    "nativeCommandEnabled": "已啟用",
+    "nativeCommandDisabledLabel": "已停用",
+    "nativeCommandHiddenLabel": "已從建議中隱藏",
+    "showNativeCommand": "在指令建議中顯示",
+    "hideNativeCommand": "從指令建議中隱藏",
+    "nativeCommandRequired": "正常傳送訊息需要此指令。",
+    "nativeCommandDangerous": "此指令可能變更聊天室或帳號狀態。",
+    "nativeCommandDisabledTitle": "內建指令已停用",
+    "nativeCommandDisabledDescription": "指令 /{command} 已停用。要以純文字傳送嗎？",
+    "@nativeCommandDisabledDescription": { "type": "String", "placeholders": { "command": { "type": "String" } } },
+    "nativeCommandAliases": "內建指令別名",
+    "nativeCommandAliasesDescription": "將自訂斜線指令對應至現有的 Matrix 指令。",
+    "nativeCommandAliasEmpty": "尚未設定內建指令別名。",
+    "addNativeCommandAlias": "新增內建指令別名",
+    "editNativeCommandAlias": "編輯內建指令別名",
+    "deleteNativeCommandAlias": "刪除內建指令別名",
+    "nativeCommandAliasName": "別名名稱",
+    "nativeCommandAliasNameHint": "shrug",
+    "nativeCommandAliasTarget": "內建指令",
+    "nativeCommandAliasTargetHint": "me",
+    "nativeCommandAliasInvalidName": "只能使用字母、數字和底線。",
+    "nativeCommandAliasReserved": "此名稱已被內建 Matrix 指令使用。",
+    "nativeCommandAliasInvalidTarget": "請選擇現有的內建 Matrix 指令。",
+    "nativeCommandAliasAlreadyExists": "此別名已設定。",
+    "nativeCommandAliasConflictsWithHermes": "此名稱已被 Hermes 指令使用。",
+    "nativeCommandAliasDeleteConfirmation": "要移除內建指令別名 /{alias} 嗎？",
+    "@nativeCommandAliasDeleteConfirmation": { "type": "String", "placeholders": { "alias": { "type": "String" } } },
+    "nativeCommandAliasMapping": "/{alias} → /{target}",
+    "@nativeCommandAliasMapping": { "type": "String", "placeholders": { "alias": { "type": "String" }, "target": { "type": "String" } } },
+    "commandHint_logout": "登出目前的裝置",
+    "commandHint_logoutall": "登出所有使用中的裝置",
+    "chatCommandsSettings": "聊天指令",
+    "chatCommandsSettingsDescription": "管理內建指令、別名與 Hermes 指令。",
+    "chatPreviewCache": "聊天列表預覽快取",
+    "chatPreviewCacheDescription": "快取聊天列表的訊息預覽轉換；關閉後每次重新轉換（與上游一致）。",
+    "errorLogTools": "錯誤日誌工具",
+    "errorLogToolsDescription": "顯示日誌匯出按鈕和持續記錄開關；關閉後立即停止背景寫入。",
+    "featuresSettings": "擴充功能",
+    "featuresSettingsDescription": "管理此版本的擴充設定、語音轉文字與診斷功能。",
+    "featuresSettingsHint": "設定此版本的擴充功能與開關。",
+    "featuresSectionNavigation": "導覽",
+    "featuresSectionEntries": "附加入口",
+    "featuresSectionDiagnostics": "診斷與行為",
+    "featuresSectionConfiguration": "擴充設定",
+    "cpaQuotaDashboardDescription": "在設定和帳號選單中顯示 CPA 配額面板入口。",
+    "pendingSessionsRowDescription": "在設定中顯示待復原工作階段入口；關閉不會刪除已保留的本機工作階段。",
+    "secureStorageFallback": "安全儲存兜底頁",
+    "secureStorageFallbackDescription": "讀取不到 PIN 時顯示錯誤頁，而不是無鎖啟動（下次啟動生效）。",
+    "predictiveBackAnimation": "預測性返回動畫",
+    "predictiveBackAnimationDescription": "側滑返回時預覽應用程式內的上一頁。若開啟選單後返回頁面異常，可嘗試關閉；Android 系統動畫可能仍會顯示。",
+    "exportErrorLogs": "匯出已儲存的錯誤日誌",
+    "persistentErrorLogs": "儲存本機錯誤日誌",
+    "persistentErrorLogsDescription": "最多保留 50 MiB。關閉後仍可匯出已有日誌。",
+    "persistentErrorLogsUpdateFailed": "無法更新錯誤日誌設定。",
+    "noSavedErrorLogs": "尚未儲存任何錯誤日誌。",
+    "errorLogsExportFailed": "無法匯出已儲存的錯誤日誌。",
+    "sessionRecoveryBackupMissing": "本機加密帳戶和安全工作階段備份均不存在。",
+    "sessionRecoveryBackupMissingKeys": "安全工作階段備份中沒有加密帳戶資料。",
+    "sessionRecoveryBackupMismatch": "安全備份的使用者或裝置與此工作階段不一致，無法用於復原。",
+    "sessionRecoveryReasonUnknown": "先前已標記為待復原；重試後可檢查具體原因。現有本機資料仍保留。",
+    "pendingSessions": "待復原工作階段",
+    "pendingSessionsHelp": "這些工作階段的資料仍然保留，但不會自動重試或阻擋正常帳號。你可以允許應用程式下次啟動時再次嘗試復原，不會刪除任何帳號資料。",
+    "noPendingSessions": "沒有待復原工作階段。",
+    "sessionRecoveryMissingKeys": "本機復原資料缺少加密帳戶。",
+    "sessionRecoveryRetryNextStart": "下次啟動重試",
+    "sessionRecoveryRetryScheduled": "已允許重試。請關閉並重新開啟應用程式；目前的工作階段不會被更改。",
+    "sessionStartupPreserved": "部分帳號初始化失敗，本機資料已保留。你可以重試，或使用其他帳號、重新登入。若加密資料缺失，請透過復原金鑰或其他已驗證裝置復原訊息金鑰。繼續不會刪除失敗的帳號。",
+    "sessionStartupContinue": "使用其他工作階段繼續",
+    "endpointSwitchDnsFailure": "無法解析此位址的網域名稱，請檢查網路和 DNS 設定。",
+    "endpointSwitchTimeout": "位址檢查逾時，請在網路穩定後重試。",
+    "endpointSwitchTlsFailure": "無法建立安全連線，請檢查伺服器憑證。",
+    "endpointSwitchCredentialsExpired": "登入憑證缺失或已過期，請等待工作階段更新後重試。",
+    "endpointSwitchServerRejected": "伺服器拒絕了位址檢查，請檢查存取權限和代理設定。",
+    "endpointSwitchInvalidResponse": "此位址未回傳有效的 Matrix 回應，請檢查伺服器位址和代理設定。",
+    "endpointSwitchSessionChanged": "切換期間登入工作階段已變更，請重試。",
+    "endpointSwitchStorageFailure": "無法在本機儲存位址切換，請重試；若持續失敗，請查看日誌。",
     "@@last_modified": "2021-08-14 12:41:09.708353",
     "about": "關於",
     "@about": {
@@ -1548,6 +2004,253 @@
         "placeholder": {}
     },
     "sendOnEnter": "按 Enter 鍵傳送",
+    "cpaQuotaDashboard": "CPA 配額面板",
+    "cpaQuotaDashboardUrl": "CPA 管理頁面網址",
+    "cpaQuotaDashboardNotConfigured": "尚未設定。點擊設定面板網址。",
+    "cpaManagementPageUrlHint": "https://…",
+    "cpaManagementPageUrlDescription": "可選的完整 CPA 管理頁面。留空則開啟此 CPA 伺服器的 /management.html。",
+    "cpaManagementPageUrlDefault": "使用此 CPA 伺服器的 /management.html",
+    "cpaManagementConnection": "CPA 連線",
+    "cpaManagementServerUrl": "CPA 伺服器網址",
+    "cpaManagementServerUrlHint": "http://127.0.0.1:8317",
+    "cpaManagementKey": "CPA 管理密鑰",
+    "cpaManagementKeyStored": "管理密鑰已安全儲存在此裝置上。",
+    "cpaManagementKeyNotStored": "尚未設定管理密鑰。",
+    "cpaManagementKeyWebWarning": "在 Web 端，密鑰會加密儲存在目前瀏覽器中（HTTPS/localhost 使用 WebCrypto，內網 HTTP 綁定目前 Matrix 登入態加密）。請仍勿在公共或共用裝置上儲存。",
+    "cpaNativeKeyStorage": "原生版本使用系統安全儲存。Web 版本會將密鑰儲存在目前瀏覽器的本機儲存空間中。",
+    "cpaWebCorsWarning": "Web 版本需要 CPA 允許來自此應用程式來源的請求。如果連線遭到阻擋，請使用完整的 CPA 管理頁面。",
+    "cpaConfigureKey": "設定密鑰",
+    "cpaOpenManagementPage": "開啟 CPA 管理頁面",
+    "cpaStaleData": "重新整理失敗，部分額度仍顯示上次成功取得的資料。",
+    "cpaRefresh": "重新整理",
+    "cpaAccounts": "帳號",
+    "cpaQuotaOverviewTitle": "配額概覽",
+    "cpaQuotaOverview": "{accounts} 個帳號 · 已載入 {loaded} 項配額 · 需留意 {attention} 個",
+    "@cpaQuotaOverview": {
+        "type": "String",
+        "placeholders": {
+            "accounts": { "type": "int" },
+            "loaded": { "type": "int" },
+            "attention": { "type": "int" }
+        }
+    },
+    "cpaAllProviders": "所有提供者",
+    "cpaNoMatchingAccounts": "沒有這個提供者的帳號。",
+    "cpaNoAccounts": "找不到 CPA 帳號。",
+    "cpaQuotaDetailsUnavailable": "支援的帳號會在下方載入對應提供者的配額。重新整理會查詢每個帳號的唯讀配額；不支援的帳號可在完整 CPA 管理頁面中查看。",
+    "cpaQuota": "配額",
+    "cpaQuotaUnsupported": "內嵌配額檢視目前不支援此提供者。",
+    "cpaQuotaUnavailable": "此帳號無法使用，或沒有可用的 auth index。",
+    "cpaQuotaFetchFailed": "無法載入此帳號的配額。",
+    "cpaQuotaNoData": "提供者沒有回傳配額資料。",
+    "cpaQuotaNoPercentage": "未回傳百分比",
+    "cpaQuotaWindowFiveHour": "5 小時限額",
+    "cpaQuotaWindowWeekly": "週限額",
+    "cpaQuotaWindowMonthly": "月限額",
+    "cpaQuotaAmount": "用量：{amount}",
+    "@cpaQuotaAmount": {
+        "type": "String",
+        "placeholders": {
+            "amount": { "type": "String" }
+        }
+    },
+    "cpaQuotaUsage": "已使用 {used}% · 剩餘 {remaining}%",
+    "@cpaQuotaUsage": {
+        "type": "String",
+        "placeholders": {
+            "used": {},
+            "remaining": {}
+        }
+    },
+    "cpaQuotaResetsAt": "重設時間：{time}",
+    "@cpaQuotaResetsAt": {
+        "type": "String",
+        "placeholders": {
+            "time": {}
+        }
+    },
+    "cpaAccountStatus": "狀態",
+    "cpaStatusUnavailable": "無法使用",
+    "cpaStatusUnknown": "未知",
+    "cpaInvalidManagementUrl": "公網伺服器必須使用 HTTPS。本機及內網位址允許使用 HTTP。",
+    "cpaInvalidManagementKey": "CPA 拒絕了管理密鑰。",
+    "cpaManagementApiUnavailable": "此網址找不到 CPA 管理 API。",
+    "cpaConnectionError": "無法連線到 CPA。",
+    "cpaInvalidResponse": "CPA 回傳了無效回應。",
+    "cpaSecureStorageError": "無法安全儲存管理密鑰。",
+    "cpaRemoveManagementKey": "移除管理密鑰",
+    "cpaRemoveManagementKeyConfirmation": "要從此裝置移除 CPA 管理密鑰嗎？",
+    "cpaLastRefresh": "上次重新整理：{time}",
+    "@cpaLastRefresh": {
+        "type": "String",
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "cpaRequestStats": "請求：成功 {success} 次 · 失敗 {failed} 次",
+    "@cpaRequestStats": {
+        "type": "String",
+        "placeholders": {
+            "success": {
+                "type": "int"
+            },
+            "failed": {
+                "type": "int"
+            }
+        }
+    },
+    "cpaRefreshQuota": "重新整理額度",
+    "cpaResetQuota": "重設額度",
+    "cpaResetQuotaConfirmTitle": "重設 Codex 額度？",
+    "cpaResetQuotaConfirmMessage": "將消耗 {account} 的 1 次主動重設次數以立即重設速率限制。",
+    "@cpaResetQuotaConfirmMessage": {
+        "type": "String",
+        "placeholders": {
+            "account": { "type": "String" }
+        }
+    },
+    "cpaResetQuotaSuccess": "額度已重設。",
+    "cpaResetQuotaFailed": "重設額度失敗：{error}",
+    "@cpaResetQuotaFailed": {
+        "type": "String",
+        "placeholders": {
+            "error": { "type": "String" }
+        }
+    },
+    "cpaPlanLabel": "方案",
+    "cpaRenewalTimeLabel": "續期時間",
+    "cpaCreditBalanceLabel": "Credit 餘額",
+    "cpaCreditUnlimited": "無限",
+    "cpaActiveResetsLabel": "主動重設次數",
+    "cpaActiveResetExpiryTitle": "主動重設過期時間 ({tz})",
+    "@cpaActiveResetExpiryTitle": {
+        "type": "String",
+        "placeholders": {
+            "tz": { "type": "String" }
+        }
+    },
+    "cpaActiveResetNth": "第 {index} 次",
+    "@cpaActiveResetNth": {
+        "type": "String",
+        "placeholders": {
+            "index": { "type": "int" }
+        }
+    },
+    "cpaCreditOverageLabel": "額度用盡後使用 Credit",
+    "cpaCreditOverageUnknown": "未知",
+    "cpaCreditOverageAllowed": "已允許",
+    "cpaCreditOverageBlocked": "已停用",
+    "cpaCreditOverageSaving": "儲存中…",
+    "cpaCreditOverageUnconfirmed": "待確認",
+    "cpaCreditOverageManage": "設定",
+    "cpaCreditOverageDialogMessage": "設定 {account} 在方案額度用盡後是否允許消耗個人 Credit。此選項為唯寫介面，僅於本次工作階段寫入後可確認狀態。",
+    "@cpaCreditOverageDialogMessage": {
+        "type": "String",
+        "placeholders": {
+            "account": { "type": "String" }
+        }
+    },
+    "cpaCreditOverageAllowAction": "允許使用 Credit",
+    "cpaCreditOverageBlockAction": "禁止使用 Credit",
+    "cpaCreditOverageUpdated": "已更新 Credit 扣費設定。",
+    "cpaCreditOverageFailed": "更新設定失敗：{error}",
+    "@cpaCreditOverageFailed": {
+        "type": "String",
+        "placeholders": {
+            "error": { "type": "String" }
+        }
+    },
+    "cpaQuotaRemaining": "剩餘 {percent}%",
+    "@cpaQuotaRemaining": {
+        "type": "String",
+        "placeholders": {
+            "percent": { "type": "String" }
+        }
+    },
+    "cpaQuotaAvailable": "額度可用",
+    "cpaQuotaWindowDaily": "日限額",
+    "cpaAntigravityGroupGemini": "GEMINI 模型",
+    "cpaAntigravityGroupClaudeGpt": "CLAUDE 與 GPT 模型",
+    "cpaAntigravityModelsTitle": "此分組包含的模型",
+    "cpaAntigravityRefreshIn": "{duration} 後重新整理",
+    "@cpaAntigravityRefreshIn": {
+        "type": "String",
+        "placeholders": {
+            "duration": { "type": "String" }
+        }
+    },
+    "cpaXaiPayAsYouGoLabel": "按量付費",
+    "cpaXaiPayAsYouGoDisabled": "未啟用",
+    "cpaXaiResetPrefix": "重設",
+    "cpaXaiPrepaidBalanceLabel": "預付餘額",
+    "cpaXaiSharedBreakdownTitle": "用量明細（共享配額）",
+    "cpaXaiProductUsed": "{product} 使用：{value}",
+    "@cpaXaiProductUsed": {
+        "type": "String",
+        "placeholders": {
+            "product": { "type": "String" },
+            "value": { "type": "String" }
+        }
+    },
+    "cpaXaiTemporarilyUnavailable": "xAI 暫時無法使用",
+    "cpaXaiMonthlyCredits": "月度積分",
+    "cpaXaiPaidActive": "付費 API 可用",
+    "cpaClaudeExtraUsageLabel": "額外用量",
+    "cpaClaudeExtraUsageEnabled": "已啟用",
+    "cpaClaudeExtraUsageDisabled": "未啟用",
+    "cpaTimeInDays": "{count}天後",
+    "@cpaTimeInDays": {
+        "type": "String",
+        "placeholders": { "count": { "type": "int" } }
+    },
+    "cpaTimeInHours": "{count}小時後",
+    "@cpaTimeInHours": {
+        "type": "String",
+        "placeholders": { "count": { "type": "int" } }
+    },
+    "cpaTimeInMinutes": "{count}分鐘後",
+    "@cpaTimeInMinutes": {
+        "type": "String",
+        "placeholders": { "count": { "type": "int" } }
+    },
+    "cpaTimeDaysAgo": "{count}天前",
+    "@cpaTimeDaysAgo": {
+        "type": "String",
+        "placeholders": { "count": { "type": "int" } }
+    },
+    "cpaTimeHoursAgo": "{count}小時前",
+    "@cpaTimeHoursAgo": {
+        "type": "String",
+        "placeholders": { "count": { "type": "int" } }
+    },
+    "cpaTimeMinutesAgo": "{count}分鐘前",
+    "@cpaTimeMinutesAgo": {
+        "type": "String",
+        "placeholders": { "count": { "type": "int" } }
+    },
+    "cpaDurationDaysHours": "{days} 天 {hours} 小時",
+    "@cpaDurationDaysHours": {
+        "type": "String",
+        "placeholders": {
+            "days": { "type": "int" },
+            "hours": { "type": "int" }
+        }
+    },
+    "cpaDurationHoursMinutes": "{hours} 小時 {minutes} 分鐘",
+    "@cpaDurationHoursMinutes": {
+        "type": "String",
+        "placeholders": {
+            "hours": { "type": "int" },
+            "minutes": { "type": "int" }
+        }
+    },
+    "cpaDurationMinutesOnly": "{minutes} 分鐘",
+    "@cpaDurationMinutesOnly": {
+        "type": "String",
+        "placeholders": { "minutes": { "type": "int" } }
+    },
     "changeYourAvatar": "更改您的大頭貼",
     "@changeYourAvatar": {
         "type": "String",
@@ -1777,7 +2480,7 @@
     "jump": "跳轉",
     "commandHint_unignore": "取消無視已提供的 Matrix ID",
     "commandHint_markasgroup": "標示為群組",
-    "commandHint_me": "描述自己",
+    "commandHint_me": "以動作訊息描述自己的行為",
     "@commandHint_me": {
         "type": "String",
         "description": "Usage hint for the command /me"
@@ -1811,6 +2514,13 @@
     "hideRedactedMessages": "隱藏被刪除的訊息",
     "hideInvalidOrUnknownMessageFormats": "隱藏無效或未知的訊息格式",
     "messagesStyle": "訊息樣式：",
+    "grokMessageStyle": "Grok 風格",
+    "classicMessageStyle": "經典",
+    "interfaceStyle": "介面風格",
+    "interfaceStyleHint": "改變聊天、設定和選單的外觀。",
+  "interfaceStyleDescription": "Grok：大圓角卡片和膠囊輸入列；經典：FluffyChat 原有外觀。切換後整個介面立即重繪。",
+    "appearanceTheme": "主題",
+    "chatAppearance": "聊天外觀",
     "shareInviteLink": "分享邀請網址",
     "scanQrCode": "掃描 QR 碼",
     "oneClientLoggedOut": "您的一個客戶端已登出",
@@ -2259,6 +2969,41 @@
     "notificationRuleInviteForMeDescription": "當用户被邀請到聊天室時，通知他們。",
     "commandHint_roomupgrade": "升級此聊天室至指定版本",
     "serverInformation": "伺服器資訊 ：",
+    "homeserverEndpointPool": "Matrix 存取位址池",
+    "homeserverEndpointPoolDescription": "為同一個 Matrix 伺服器儲存多個受信任的存取位址。當目前位址無法使用時，可改用其他位址。",
+    "homeserverEndpointAutoFailover": "位址無法使用時自動切換",
+    "homeserverEndpointAutoFailoverDescription": "應用程式啟動和回到前景時會檢查已儲存的位址。",
+    "homeserverEndpointTestAll": "測試所有位址",
+    "homeserverEndpointAdd": "新增位址",
+    "homeserverEndpointUrl": "Matrix 存取位址",
+    "homeserverEndpointUrlHint": "https://matrix.example.com",
+    "homeserverEndpointInvalid": "請輸入 HTTPS 位址，或使用 HTTP 的內網 IP / localhost 位址。",
+    "homeserverEndpointTrustWarning": "僅新增你信任的位址；驗證時會傳送目前帳號的登入權杖。HTTP 不加密傳輸，請僅用於可信內網。",
+    "homeserverEndpointCurrent": "目前使用中",
+    "homeserverEndpointReachable": "可存取",
+    "homeserverEndpointUnavailable": "無法存取",
+    "homeserverEndpointTest": "測試位址",
+    "homeserverEndpointSwitch": "使用此位址",
+    "homeserverEndpointSwitchConfirmation": "應用程式會將目前的 Matrix access token 傳送給此位址，以確認它屬於目前帳號。僅使用你信任的位址。",
+    "homeserverEndpointSwitched": "已切換到此位址",
+    "homeserverEndpointWrongAccount": "此位址不屬於目前的 Matrix 帳號。",
+    "homeserverEndpointSwitchFailed": "無法切換到此位址。",
+    "homeserverEndpointCannotRemoveCurrent": "請先切換到其他位址，再移除目前位址。",
+    "homeserverEndpointMoveUp": "上移",
+    "homeserverEndpointMoveDown": "下移",
+    "homeserverEndpointTlsSettings": "TLS 憑證信任",
+    "homeserverEndpointTlsStrict": "嚴格驗證（預設）",
+    "homeserverEndpointTlsPinned": "已固定憑證指紋",
+    "homeserverEndpointTlsInsecure": "已略過憑證驗證",
+    "homeserverEndpointTlsMismatch": "憑證不相符",
+    "homeserverEndpointTlsInspecting": "正在讀取伺服器憑證...",
+    "homeserverEndpointTlsInspectFailed": "無法讀取伺服器憑證，請檢查網路連線。",
+    "homeserverEndpointTlsTrustedBySystem": "目前憑證已受系統信任，無需放行。",
+    "homeserverEndpointTlsPinAction": "固定並信任此憑證（推薦）",
+    "homeserverEndpointTlsPinDescription": "僅允許此位址使用目前 SHA-256 指紋的憑證；伺服器續期換證後會再次攔截提醒。",
+    "homeserverEndpointTlsInsecureAction": "僅此位址略過憑證驗證",
+    "homeserverEndpointTlsInsecureWarning": "僅對該位址的網域和連接埠略過憑證驗證（適合憑證自動續期且網域不一致的自建反代），但會降低防中間人攻擊能力。",
+    "homeserverEndpointTlsRestoreStrict": "恢復嚴格驗證",
     "name": "名稱",
     "website": "網站",
     "compress": "壓縮",

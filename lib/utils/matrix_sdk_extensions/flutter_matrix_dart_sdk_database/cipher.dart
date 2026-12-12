@@ -6,86 +6,54 @@
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:fluffychat/config/setting_keys.dart';
-import 'package:fluffychat/l10n/l10n.dart';
-import 'package:fluffychat/utils/client_manager.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
+import 'package:fluffychat/utils/secure_storage.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:matrix/matrix.dart';
+import 'package:synchronized/synchronized.dart';
 
 const _passwordStorageKey = 'database_password';
 
-const iosOptions = IOSOptions(
-  groupId: 'group.im.fluffychat.app',
-  accessibility: .first_unlock,
-);
+final _cipherLock = Lock();
 
-Future<String?> getDatabaseCipher() async {
-  String? password;
+Future<String> getDatabaseCipher({
+  required Future<bool> Function() canCreatePassword,
+  @visibleForTesting bool? isIOS,
+}) => _cipherLock.synchronized(() async {
+  const storage = sharedDatabaseSecureStorage;
+  var password = await storage.read(key: _passwordStorageKey);
+  if (password != null) return password;
 
-  try {
-    password = await FlutterSecureStorage(
-      iOptions: iosOptions,
-    ).read(key: _passwordStorageKey, iOptions: iosOptions);
-    if (password != null) return password;
-
-    if (PlatformInfos.isIOS) {
-      final legacyPassword = await FlutterSecureStorage().read(
-        key: _passwordStorageKey,
-      );
-      if (legacyPassword != null) {
-        Logs().i('Migrate database key location on iOS...');
-        await FlutterSecureStorage().delete(key: _passwordStorageKey);
-        await FlutterSecureStorage(iOptions: iosOptions).write(
-          key: _passwordStorageKey,
-          value: legacyPassword,
-          iOptions: iosOptions,
-        );
-        return legacyPassword;
+  if (isIOS ?? PlatformInfos.isIOS) {
+    const legacyStorage = secureStorage;
+    final legacyPassword = await legacyStorage.read(key: _passwordStorageKey);
+    if (legacyPassword != null) {
+      Logs().i('Migrate database key location on iOS...');
+      await storage.write(key: _passwordStorageKey, value: legacyPassword);
+      if (await storage.read(key: _passwordStorageKey) != legacyPassword) {
+        throw StateError('Unable to verify the migrated database key');
       }
+      try {
+        await legacyStorage.delete(key: _passwordStorageKey);
+      } catch (error, stack) {
+        Logs().w('Unable to remove the old database key', error, stack);
+      }
+      return legacyPassword;
     }
-
-    final rng = Random.secure();
-    final list = Uint8List(32);
-    list.setAll(0, Iterable.generate(list.length, (i) => rng.nextInt(256)));
-    final newPassword = base64UrlEncode(list);
-    await FlutterSecureStorage(
-      iOptions: iosOptions,
-    ).write(key: _passwordStorageKey, value: newPassword, iOptions: iosOptions);
-    // workaround for if we just wrote to the key and it still doesn't exist
-    password = await FlutterSecureStorage(
-      iOptions: iosOptions,
-    ).read(key: _passwordStorageKey, iOptions: iosOptions);
-    if (password == null) throw MissingPluginException();
-    return password;
-  } on MissingPluginException catch (e) {
-    FlutterSecureStorage(
-      iOptions: iosOptions,
-    ).delete(key: _passwordStorageKey, iOptions: iosOptions).catchError((_) {});
-    Logs().w('Database encryption is not supported on this platform', e);
-    _sendNoEncryptionWarning(e);
-  } catch (e, s) {
-    FlutterSecureStorage(
-      iOptions: iosOptions,
-    ).delete(key: _passwordStorageKey, iOptions: iosOptions).catchError((_) {});
-    Logs().w('Unable to init database encryption', e, s);
-    _sendNoEncryptionWarning(e);
   }
-  return null;
-}
 
-Future<void> _sendNoEncryptionWarning(Object exception) async {
-  final isStored = AppSettings.noEncryptionWarningShown.value;
-
-  if (isStored == true) return;
-
-  final l10n = await lookupL10n(PlatformDispatcher.instance.locale);
-  ClientManager.sendInitNotification(
-    l10n.noDatabaseEncryption,
-    exception.toString(),
-  );
-
-  await AppSettings.noEncryptionWarningShown.setItem(true);
-}
+  if (await storage.containsKey(key: _passwordStorageKey) ||
+      !await canCreatePassword()) {
+    throw StateError('Database encryption key is unavailable');
+  }
+  final rng = Random.secure();
+  final list = Uint8List(32);
+  list.setAll(0, Iterable.generate(list.length, (i) => rng.nextInt(256)));
+  final newPassword = base64UrlEncode(list);
+  await storage.write(key: _passwordStorageKey, value: newPassword);
+  password = await storage.read(key: _passwordStorageKey);
+  if (password != newPassword) {
+    throw StateError('Unable to verify the new database key');
+  }
+  return newPassword;
+});

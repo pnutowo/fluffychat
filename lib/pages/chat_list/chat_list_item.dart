@@ -4,12 +4,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:fluffychat/config/app_config.dart';
+import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat_list/active_call_indicator.dart';
+import 'package:fluffychat/pages/chat_list/chat_preview_cache.dart';
 import 'package:fluffychat/pages/chat_list/unread_bubble.dart';
 import 'package:fluffychat/utils/matrix_live_kit_calls/matrix_live_kit_call.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
 import 'package:fluffychat/utils/room_status_extension.dart';
+import 'package:fluffychat/widgets/grok_widgets.dart';
 import 'package:fluffychat/widgets/hover_builder.dart';
 import 'package:fluffychat/widgets/typing_animation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,6 +23,10 @@ import '../../utils/date_time_extension.dart';
 import '../../widgets/avatar.dart';
 
 class ChatListItem extends StatelessWidget {
+  // Keep each account's message previews separate, without retaining clients
+  // (and their cached message text) after they are disposed.
+  static final _previewCaches = Expando<ChatPreviewCache>();
+
   final Room room;
   final Room? space;
   final bool activeChat;
@@ -50,8 +57,11 @@ class ChatListItem extends StatelessWidget {
     final directChatMatrixId = room.directChatMatrixID;
     final isDirectChat = directChatMatrixId != null;
     final hasNotifications = room.notificationCount > 0;
+    final isGrok = GrokStyle.isActive;
     final backgroundColor = activeChat
-        ? theme.colorScheme.secondaryContainer
+        ? (isGrok
+              ? theme.grokSelectedRowColor
+              : theme.colorScheme.secondaryContainer)
         : null;
     final displayname = room.getLocalizedDisplayname(
       MatrixLocals(L10n.of(context)),
@@ -65,18 +75,28 @@ class ChatListItem extends StatelessWidget {
         lastEvent != null &&
         room.getState(EventTypes.RoomMember, lastEvent.senderId) == null;
     final space = this.space;
+    // The Grok list draws a slightly smaller avatar and gives each row a little
+    // more breathing room, so the list reads as spaced cards rather than a
+    // dense table.
+    final avatarSize = isGrok ? GrokStyle.listAvatarSize : Avatar.defaultSize;
+    final avatarBorderColor =
+        backgroundColor ??
+        (isGrok ? theme.chatRootColor : theme.colorScheme.surface);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Material(
         borderRadius: BorderRadius.circular(AppConfig.borderRadius),
         clipBehavior: Clip.hardEdge,
-        color: backgroundColor,
+        // A null colour would fall back to the theme's canvas colour, which is
+        // a shade off the page and turns every row into a floating card. The
+        // Grok list is flat, so the row has to stay transparent.
+        color: backgroundColor ?? (isGrok ? Colors.transparent : null),
         child: FutureBuilder(
           future: room.name.isEmpty ? room.loadHeroUsers() : null,
           builder: (context, _) => HoverBuilder(
             builder: (context, listTileHovered) => ListTile(
-              minVerticalPadding: 16,
+              minVerticalPadding: isGrok ? 18 : 16,
               contentPadding: const EdgeInsets.symmetric(horizontal: 8),
               onLongPress: () => onLongPress?.call(context),
               leading: HoverBuilder(
@@ -85,8 +105,8 @@ class ChatListItem extends StatelessWidget {
                   curve: FluffyThemes.animationCurve,
                   scale: hovered ? 1.1 : 1.0,
                   child: SizedBox(
-                    width: Avatar.defaultSize,
-                    height: Avatar.defaultSize,
+                    width: avatarSize,
+                    height: avatarSize,
                     child: Stack(
                       children: [
                         if (space != null)
@@ -97,9 +117,7 @@ class ChatListItem extends StatelessWidget {
                               shapeBorder: RoundedSuperellipseBorder(
                                 side: BorderSide(
                                   width: 2,
-                                  color:
-                                      backgroundColor ??
-                                      theme.colorScheme.surface,
+                                  color: avatarBorderColor,
                                 ),
                                 borderRadius: BorderRadius.circular(
                                   AppConfig.spaceBorderRadius * 0.75,
@@ -109,7 +127,7 @@ class ChatListItem extends StatelessWidget {
                                 AppConfig.spaceBorderRadius * 0.75,
                               ),
                               mxContent: space.avatar,
-                              size: Avatar.defaultSize * 0.75,
+                              size: avatarSize * 0.75,
                               name: space.getLocalizedDisplayname(),
                               onTap: () => onLongPress?.call(context),
                             ),
@@ -133,12 +151,10 @@ class ChatListItem extends StatelessWidget {
                                 : RoundedRectangleBorder(
                                     side: BorderSide(
                                       width: 2,
-                                      color:
-                                          backgroundColor ??
-                                          theme.colorScheme.surface,
+                                      color: avatarBorderColor,
                                     ),
                                     borderRadius: BorderRadius.circular(
-                                      Avatar.defaultSize,
+                                      avatarSize,
                                     ),
                                   ),
                             borderRadius: room.isSpace
@@ -148,8 +164,8 @@ class ChatListItem extends StatelessWidget {
                                 : null,
                             mxContent: room.avatar,
                             size: space != null
-                                ? Avatar.defaultSize * 0.75
-                                : Avatar.defaultSize,
+                                ? avatarSize * 0.75
+                                : avatarSize,
                             name: displayname,
                             presenceUserId: directChatMatrixId,
                             presenceBackgroundColor: backgroundColor,
@@ -234,6 +250,8 @@ class ChatListItem extends StatelessWidget {
                               ? theme.colorScheme.error
                               : room.hasNewMessages
                               ? theme.colorScheme.primary
+                              : isGrok
+                              ? theme.grokSubtitleColor
                               : null,
                         ),
                       ),
@@ -321,13 +339,22 @@ class ChatListItem extends StatelessWidget {
                                 ? lastEvent.fetchSenderUser()
                                 : null,
                             builder: (context, snapshot) {
-                              var body = lastEvent?.calcLocalizedBody(
-                                MatrixLocals(L10n.of(context)),
-                                hideReply: true,
-                                hideEdit: true,
-                                plaintextBody: true,
-                                removeMarkdown: true,
-                              );
+                              var body = lastEvent == null
+                                  ? null
+                                  : (AppSettings.chatPreviewCache.value
+                                        ? (_previewCaches[room.client] ??=
+                                                  ChatPreviewCache())
+                                              .localizedBody(
+                                                lastEvent,
+                                                MatrixLocals(L10n.of(context)),
+                                              )
+                                        : lastEvent.calcLocalizedBody(
+                                            MatrixLocals(L10n.of(context)),
+                                            hideReply: true,
+                                            hideEdit: true,
+                                            plaintextBody: true,
+                                            removeMarkdown: true,
+                                          ));
                               if (lastEvent != null &&
                                   body != null &&
                                   (!isDirectChat ||
@@ -363,6 +390,9 @@ class ChatListItem extends StatelessWidget {
                                 style: TextStyle(
                                   decoration: room.lastEvent?.redacted == true
                                       ? TextDecoration.lineThrough
+                                      : null,
+                                  color: isGrok
+                                      ? theme.grokSubtitleColor
                                       : null,
                                 ),
                               );

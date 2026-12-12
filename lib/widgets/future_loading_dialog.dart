@@ -30,7 +30,10 @@ Future<Result<T>> showFutureLoadingDialog<T>({
   assert(future != null || futureWithProgress != null);
   final onProgressStream = StreamController<double?>();
   final futureExec =
-      futureWithProgress?.call(onProgressStream.add) ?? future!();
+      (futureWithProgress?.call(onProgressStream.add) ?? future!())
+          .whenComplete(() {
+            unawaited(onProgressStream.close());
+          });
   final resultFuture = ResultFuture(futureExec);
 
   if (delay) {
@@ -103,10 +106,13 @@ class LoadingDialogState<T> extends State<LoadingDialog> {
         if (!Navigator.of(context).canPop()) return;
         Navigator.of(context).pop<Result<T>>(Result.value(result));
       },
-      onError: (e, s) => setState(() {
-        exception = e;
-        stackTrace = s;
-      }),
+      onError: (e, s) {
+        if (!mounted) return;
+        setState(() {
+          exception = e;
+          stackTrace = s;
+        });
+      },
     );
   }
 
@@ -118,6 +124,7 @@ class LoadingDialogState<T> extends State<LoadingDialog> {
         : widget.title ?? L10n.of(context).loadingPleaseWait;
 
     return AlertDialog.adaptive(
+      scrollable: true,
       title: exception == null
           ? null
           : Icon(
@@ -139,12 +146,14 @@ class LoadingDialogState<T> extends State<LoadingDialog> {
               const SizedBox(width: 20),
             ],
             Expanded(
-              child: Text(
-                titleLabel,
-                maxLines: 4,
-                textAlign: exception == null ? TextAlign.left : null,
-                overflow: TextOverflow.ellipsis,
-              ),
+              child: exception != null
+                  ? SelectableText(titleLabel)
+                  : Text(
+                      titleLabel,
+                      maxLines: 4,
+                      textAlign: exception == null ? TextAlign.left : null,
+                      overflow: TextOverflow.ellipsis,
+                    ),
             ),
           ],
         ),

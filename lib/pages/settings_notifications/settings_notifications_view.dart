@@ -4,12 +4,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:fluffychat/config/setting_keys.dart';
-import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/settings_notifications/push_rule_extensions.dart';
 import 'package:fluffychat/utils/notifications/background_push.dart';
 import 'package:fluffychat/utils/notifications/push_helper.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
+import 'package:fluffychat/widgets/grok_widgets.dart';
 import 'package:fluffychat/widgets/layouts/max_width_body.dart';
 import 'package:fluffychat/widgets/settings_switch_list_tile.dart';
 import 'package:flutter/foundation.dart';
@@ -41,13 +41,11 @@ class SettingsNotificationsView extends StatelessWidget {
         (rules: pushRules?.underride ?? [], kind: PushRuleKind.underride),
     ];
     final pushService = Matrix.of(context).backgroundPush;
-    return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: !FluffyThemes.isColumnMode(context),
-        centerTitle: FluffyThemes.isColumnMode(context),
-        title: Text(L10n.of(context).notifications),
-      ),
+    return GrokPage(
+      title: L10n.of(context).notifications,
+      scrollBehindHeader: true,
       body: MaxWidthBody(
+        scrollBehindGrokHeader: true,
         child: StreamBuilder(
           stream: Matrix.of(context).client.onSync.stream.where(
             (syncUpdate) =>
@@ -63,7 +61,7 @@ class SettingsNotificationsView extends StatelessWidget {
                   context,
                 ).client.clientName];
             return SelectionArea(
-              child: Column(
+              child: GrokColumn(
                 children: [
                   if (kDebugMode && lastReceivedPush != null)
                     ListTile(
@@ -77,14 +75,8 @@ class SettingsNotificationsView extends StatelessWidget {
                     ),
                   if (pushRules != null)
                     for (final category in pushCategories) ...[
-                      ListTile(
-                        title: Text(
-                          category.kind.localized(L10n.of(context)),
-                          style: TextStyle(
-                            color: theme.colorScheme.secondary,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                      GrokSection(
+                        title: category.kind.localized(L10n.of(context)),
                       ),
                       for (final rule in category.rules)
                         ListTile(
@@ -99,18 +91,22 @@ class SettingsNotificationsView extends StatelessWidget {
                                 ),
                                 const TextSpan(text: ' '),
                                 WidgetSpan(
-                                  child: InkWell(
-                                    onTap: () => controller.editPushRule(
-                                      rule,
-                                      category.kind,
-                                    ),
-                                    child: Text(
-                                      L10n.of(context).more,
-                                      style: TextStyle(
-                                        color: theme.colorScheme.primary,
-                                        decoration: TextDecoration.underline,
-                                        decorationColor:
-                                            theme.colorScheme.primary,
+                                  alignment: PlaceholderAlignment.baseline,
+                                  baseline: TextBaseline.alphabetic,
+                                  child: SelectionContainer.disabled(
+                                    child: InkWell(
+                                      onTap: () => controller.editPushRule(
+                                        rule,
+                                        category.kind,
+                                      ),
+                                      child: Text(
+                                        L10n.of(context).more,
+                                        style: TextStyle(
+                                          color: theme.colorScheme.primary,
+                                          decoration: TextDecoration.underline,
+                                          decorationColor:
+                                              theme.colorScheme.primary,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -136,22 +132,28 @@ class SettingsNotificationsView extends StatelessWidget {
                       Divider(color: theme.dividerColor),
                     ],
 
-                  if (pushService?.firebaseEnabled != true)
-                    ListTile(
-                      title: Text(L10n.of(context).buildDoesNotSupportFirebase),
-                      leading: Icon(
-                        Icons.close,
-                        color: theme.colorScheme.error,
-                      ),
-                    ),
                   if (PlatformInfos.isAndroid)
                     FutureBuilder(
                       future: UnifiedPush.getDistributors(),
                       builder: (context, snapshot) {
-                        final distributors = snapshot.data;
-                        if (distributors == null || distributors.isEmpty) {
-                          if (pushService?.firebaseEnabled == true &&
-                              pushService?.fcmToken == null) {
+                        final distributors = snapshot.data ?? const <String>[];
+                        final upActive =
+                            distributors.isNotEmpty ||
+                            AppSettings.unifiedPushRegistered.value ||
+                            AppSettings.unifiedPushEndpoint.value.isNotEmpty;
+                        if (!upActive) {
+                          if (pushService?.firebaseEnabled != true) {
+                            return ListTile(
+                              title: Text(
+                                L10n.of(context).buildDoesNotSupportFirebase,
+                              ),
+                              leading: Icon(
+                                Icons.close,
+                                color: theme.colorScheme.error,
+                              ),
+                            );
+                          }
+                          if (pushService?.fcmToken == null) {
                             return ListTile(
                               title: Text(
                                 L10n.of(
@@ -164,12 +166,21 @@ class SettingsNotificationsView extends StatelessWidget {
                               ),
                             );
                           }
-                          return SizedBox.shrink();
+                          return const SizedBox.shrink();
                         }
+                        final endpoint = AppSettings.unifiedPushEndpoint.value
+                            .trim();
+                        final subtitleParts = <String>[
+                          if (distributors.isNotEmpty) distributors.join(', '),
+                          if (endpoint.isNotEmpty) endpoint,
+                        ];
                         return ListTile(
                           title: Text(L10n.of(context).unifiedPushDistributors),
-                          leading: Icon(Icons.info_outlined),
-                          subtitle: SelectableText(distributors.join(', ')),
+                          leading: Icon(
+                            Icons.notifications_active_outlined,
+                            color: theme.colorScheme.primary,
+                          ),
+                          subtitle: SelectableText(subtitleParts.join('\n')),
                           trailing: distributors.length >= 2
                               ? IconButton(
                                   onPressed: () => UnifiedPushUi(
@@ -177,10 +188,9 @@ class SettingsNotificationsView extends StatelessWidget {
                                     instances: ['default'],
                                     unifiedPushFunctions: UPFunctions(),
                                     showNoDistribDialog: false,
-                                    onNoDistribDialogDismissed:
-                                        () {}, // TODO: Implement me
+                                    onNoDistribDialogDismissed: () {},
                                   ).registerAppWithDialog(),
-                                  icon: Icon(Icons.edit_outlined),
+                                  icon: const Icon(Icons.edit_outlined),
                                   style: IconButton.styleFrom(
                                     backgroundColor:
                                         theme.colorScheme.primaryContainer,
@@ -191,32 +201,39 @@ class SettingsNotificationsView extends StatelessWidget {
                               : null,
                         );
                       },
-                    ),
-                  ListTile(
-                    title: Text(
-                      L10n.of(context).devices,
-                      style: TextStyle(
-                        color: theme.colorScheme.secondary,
-                        fontWeight: FontWeight.bold,
+                    )
+                  else if (PlatformInfos.isMobile &&
+                      pushService?.firebaseEnabled != true)
+                    ListTile(
+                      title: Text(L10n.of(context).buildDoesNotSupportFirebase),
+                      leading: Icon(
+                        Icons.close,
+                        color: theme.colorScheme.error,
                       ),
                     ),
-                  ),
+                  GrokSection(title: L10n.of(context).devices),
                   FutureBuilder<List<Pusher>?>(
                     future: controller.pusherFuture ??= Matrix.of(
                       context,
                     ).client.getPushers(),
                     builder: (context, snapshot) {
                       if (snapshot.hasError) {
-                        Center(
-                          child: Text(
-                            snapshot.error!.toLocalizedString(context),
+                        return Padding(
+                          padding: const EdgeInsets.all(16.0),
+                          child: Center(
+                            child: Text(
+                              snapshot.error!.toLocalizedString(context),
+                            ),
                           ),
                         );
                       }
                       if (snapshot.connectionState != ConnectionState.done) {
-                        const Center(
-                          child: CircularProgressIndicator.adaptive(
-                            strokeWidth: 2,
+                        return const Padding(
+                          padding: EdgeInsets.all(16.0),
+                          child: Center(
+                            child: CircularProgressIndicator.adaptive(
+                              strokeWidth: 2,
+                            ),
                           ),
                         );
                       }

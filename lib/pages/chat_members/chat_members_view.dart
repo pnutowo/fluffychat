@@ -5,6 +5,7 @@
 
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/localized_exception_extension.dart';
+import 'package:fluffychat/widgets/grok_widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
@@ -25,10 +26,19 @@ class ChatMembersView extends StatelessWidget {
       context,
     ).client.getRoomById(controller.widget.roomId);
     if (room == null) {
-      return Scaffold(
-        appBar: AppBar(title: Text(L10n.of(context).oopsSomethingWentWrong)),
-        body: Center(
-          child: Text(L10n.of(context).youAreNoLongerParticipatingInThisChat),
+      if (!GrokStyle.isActive) {
+        return Scaffold(
+          appBar: AppBar(title: Text(L10n.of(context).oopsSomethingWentWrong)),
+          body: Center(
+            child: Text(L10n.of(context).youAreNoLongerParticipatingInThisChat),
+          ),
+        );
+      }
+      return GrokPage(
+        title: L10n.of(context).oopsSomethingWentWrong,
+        body: GrokEmptyState(
+          icon: Icons.error_outline,
+          title: L10n.of(context).youAreNoLongerParticipatingInThisChat,
         ),
       );
     }
@@ -42,150 +52,189 @@ class ChatMembersView extends StatelessWidget {
     final error = controller.error;
     final theme = Theme.of(context);
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: const Center(child: BackButton()),
-        title: Text(L10n.of(context).countParticipants(roomCount)),
-        actions: [
-          if (room.canInvite)
-            IconButton(
-              onPressed: () => context.go('/rooms/${room.id}/invite'),
-              icon: const Icon(Icons.person_add_outlined),
-            ),
-        ],
+    final availableFilters = Membership.values
+        .where(
+          (membership) =>
+              controller.members?.any(
+                (member) => member.membership == membership,
+              ) ??
+              false,
+        )
+        .toList();
+    availableFilters.sort((a, b) => a == Membership.join ? -1 : 1);
+
+    Widget buildFilterChips() => SizedBox(
+      height: GrokStyle.isActive ? 56 : 64,
+      child: ListView.builder(
+        padding: GrokStyle.isActive
+            ? const EdgeInsets.symmetric(horizontal: GrokStyle.cardMargin)
+            : const EdgeInsets.all(12.0),
+        scrollDirection: Axis.horizontal,
+        itemCount: availableFilters.length,
+        itemBuilder: (context, index) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4.0),
+          child: FilterChip(
+            label: Text(switch (availableFilters[index]) {
+              Membership.ban => L10n.of(context).banned,
+              Membership.invite => L10n.of(context).countInvited(
+                room.summary.mInvitedMemberCount ??
+                    controller.members
+                        ?.where(
+                          (member) => member.membership == Membership.invite,
+                        )
+                        .length ??
+                    0,
+              ),
+              Membership.join => L10n.of(context).countParticipants(
+                room.summary.mJoinedMemberCount ??
+                    controller.members
+                        ?.where(
+                          (member) => member.membership == Membership.join,
+                        )
+                        .length ??
+                    0,
+              ),
+              Membership.knock => L10n.of(context).knocking,
+              Membership.leave => L10n.of(context).leftTheChat,
+            }),
+            selected: controller.membershipFilter == availableFilters[index],
+            onSelected: (_) =>
+                controller.setMembershipFilter(availableFilters[index]),
+          ),
+        ),
       ),
-      body: MaxWidthBody(
-        withScrolling: false,
-        innerPadding: const EdgeInsets.symmetric(vertical: 8),
-        child: error != null
-            ? Center(
-                child: Padding(
+    );
+
+    final Widget content;
+    if (error != null) {
+      content = GrokStyle.isActive
+          ? GrokEmptyState(
+              icon: Icons.error_outline,
+              title: error.toLocalizedString(context),
+              action: OutlinedButton.icon(
+                onPressed: controller.refreshMembers,
+                icon: const Icon(Icons.refresh_outlined),
+                label: Text(L10n.of(context).tryAgain),
+              ),
+            )
+          : Center(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.error_outline),
+                    Text(error.toLocalizedString(context)),
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: controller.refreshMembers,
+                      icon: const Icon(Icons.refresh_outlined),
+                      label: Text(L10n.of(context).tryAgain),
+                    ),
+                  ],
+                ),
+              ),
+            );
+    } else if (members == null) {
+      content = GrokStyle.isActive
+          ? const Center(child: CircularProgressIndicator.adaptive())
+          : const Center(
+              child: Padding(
+                padding: EdgeInsets.all(16.0),
+                child: CircularProgressIndicator.adaptive(),
+              ),
+            );
+    } else if (GrokStyle.isActive) {
+      content = GrokColumn(
+        children: [
+          GrokSearchField(
+            controller: controller.filterController,
+            onChanged: controller.setFilter,
+            hintText: L10n.of(context).search,
+          ),
+          if (availableFilters.length > 1) buildFilterChips(),
+          if (members.isEmpty)
+            GrokEmptyState(
+              icon: Icons.people_outline,
+              title: L10n.of(context).nothingFound,
+            )
+          else
+            for (final member in members) ParticipantListItem(member),
+        ],
+      );
+    } else {
+      content = ListView.builder(
+        shrinkWrap: true,
+        itemCount: members.length + 1,
+        itemBuilder: (context, i) {
+          if (i == 0) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
                   padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    mainAxisSize: .min,
-                    children: [
-                      const Icon(Icons.error_outline),
-                      Text(error.toLocalizedString(context)),
-                      const SizedBox(height: 8),
-                      OutlinedButton.icon(
-                        onPressed: controller.refreshMembers,
-                        icon: const Icon(Icons.refresh_outlined),
-                        label: Text(L10n.of(context).tryAgain),
+                  child: TextField(
+                    controller: controller.filterController,
+                    onChanged: controller.setFilter,
+                    decoration: InputDecoration(
+                      filled: true,
+                      fillColor: theme.colorScheme.secondaryContainer,
+                      border: OutlineInputBorder(
+                        borderSide: BorderSide.none,
+                        borderRadius: BorderRadius.circular(99),
                       ),
-                    ],
+                      hintStyle: TextStyle(
+                        color: theme.colorScheme.onPrimaryContainer,
+                        fontWeight: FontWeight.normal,
+                      ),
+                      prefixIcon: const Icon(Icons.search_outlined),
+                      hintText: L10n.of(context).search,
+                    ),
                   ),
                 ),
-              )
-            : members == null
-            ? const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(16.0),
-                  child: CircularProgressIndicator.adaptive(),
-                ),
-              )
-            : ListView.builder(
-                shrinkWrap: true,
-                itemCount: members.length + 1,
-                itemBuilder: (context, i) {
-                  if (i == 0) {
-                    final availableFilters = Membership.values
-                        .where(
-                          (membership) =>
-                              controller.members?.any(
-                                (member) => member.membership == membership,
-                              ) ??
-                              false,
-                        )
-                        .toList();
-                    availableFilters.sort(
-                      (a, b) => a == Membership.join ? -1 : 1,
-                    );
-                    return Column(
-                      mainAxisSize: .min,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.all(16.0),
-                          child: TextField(
-                            controller: controller.filterController,
-                            onChanged: controller.setFilter,
-                            decoration: InputDecoration(
-                              filled: true,
-                              fillColor: theme.colorScheme.secondaryContainer,
-                              border: OutlineInputBorder(
-                                borderSide: BorderSide.none,
-                                borderRadius: BorderRadius.circular(99),
-                              ),
-                              hintStyle: TextStyle(
-                                color: theme.colorScheme.onPrimaryContainer,
-                                fontWeight: FontWeight.normal,
-                              ),
-                              prefixIcon: const Icon(Icons.search_outlined),
-                              hintText: L10n.of(context).search,
-                            ),
-                          ),
-                        ),
-                        if (availableFilters.length > 1)
-                          SizedBox(
-                            height: 64,
-                            child: ListView.builder(
-                              padding: const EdgeInsets.all(12.0),
-                              scrollDirection: Axis.horizontal,
-                              itemCount: availableFilters.length,
-                              itemBuilder: (context, i) => Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 4.0,
-                                ),
-                                child: FilterChip(
-                                  label: Text(switch (availableFilters[i]) {
-                                    Membership.ban => L10n.of(context).banned,
-                                    Membership.invite =>
-                                      L10n.of(context).countInvited(
-                                        room.summary.mInvitedMemberCount ??
-                                            controller.members
-                                                ?.where(
-                                                  (member) =>
-                                                      member.membership ==
-                                                      Membership.invite,
-                                                )
-                                                .length ??
-                                            0,
-                                      ),
-                                    Membership.join =>
-                                      L10n.of(context).countParticipants(
-                                        room.summary.mJoinedMemberCount ??
-                                            controller.members
-                                                ?.where(
-                                                  (member) =>
-                                                      member.membership ==
-                                                      Membership.join,
-                                                )
-                                                .length ??
-                                            0,
-                                      ),
-                                    Membership.knock => L10n.of(
-                                      context,
-                                    ).knocking,
-                                    Membership.leave => L10n.of(
-                                      context,
-                                    ).leftTheChat,
-                                  }),
-                                  selected:
-                                      controller.membershipFilter ==
-                                      availableFilters[i],
-                                  onSelected: (_) => controller
-                                      .setMembershipFilter(availableFilters[i]),
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    );
-                  }
-                  i--;
-                  return ParticipantListItem(members[i]);
-                },
+                if (availableFilters.length > 1) buildFilterChips(),
+              ],
+            );
+          }
+          i--;
+          return ParticipantListItem(members[i]);
+        },
+      );
+    }
+
+    if (!GrokStyle.isActive) {
+      return Scaffold(
+        appBar: AppBar(
+          leading: const Center(child: BackButton()),
+          title: Text(L10n.of(context).countParticipants(roomCount)),
+          actions: [
+            if (room.canInvite)
+              IconButton(
+                onPressed: () => context.go('/rooms/${room.id}/invite'),
+                icon: const Icon(Icons.person_add_outlined),
               ),
-      ),
+          ],
+        ),
+        body: MaxWidthBody(
+          withScrolling: false,
+          innerPadding: const EdgeInsets.symmetric(vertical: 8),
+          child: content,
+        ),
+      );
+    }
+
+    return GrokPage(
+      title: L10n.of(context).countParticipants(roomCount),
+      scrollBehindHeader: true,
+      actions: [
+        if (room.canInvite)
+          GrokHeaderAction(
+            icon: Icons.person_add_outlined,
+            tooltip: L10n.of(context).invite,
+            onTap: () => context.go('/rooms/${room.id}/invite'),
+          ),
+      ],
+      body: MaxWidthBody(scrollBehindGrokHeader: true, child: content),
     );
   }
 }

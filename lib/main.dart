@@ -13,10 +13,11 @@ import 'package:fluffychat/utils/client_manager.dart';
 import 'package:fluffychat/utils/error_reporter.dart';
 import 'package:fluffychat/utils/notifications/background_push.dart';
 import 'package:fluffychat/utils/notifications/notification_background_handler.dart';
+import 'package:fluffychat/utils/persistent_error_log.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
+import 'package:fluffychat/utils/secure_storage.dart';
 import 'package:fluffychat/utils/start_push_foreground_service.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_vodozemac/flutter_vodozemac.dart' as vod;
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,6 +35,7 @@ bool _vodozemacInitialized = false;
 bool isIntegrationTest = false;
 
 void main(List<String> args) => runZonedGuarded(() async {
+  ClientManager.configureLogging();
   // Forward Flutter errors to global error reporter
   FlutterError.onError = (details) => Zone.current.handleUncaughtError(
     details.exception,
@@ -63,6 +65,12 @@ void main(List<String> args) => runZonedGuarded(() async {
   // To make sure that the parts of flutter needed are started up already, we need to ensure that the
   // widget bindings are initialized already.
   WidgetsFlutterBinding.ensureInitialized();
+  PersistentErrorLog.install();
+  final previousPlatformErrorHandler = PlatformDispatcher.instance.onError;
+  PlatformDispatcher.instance.onError = (error, stackTrace) {
+    Logs().e('Unhandled platform error', error, stackTrace);
+    return previousPlatformErrorHandler?.call(error, stackTrace) ?? false;
+  };
 
   final store = await AppSettings.init();
   Logs().i('Welcome to ${AppSettings.applicationName.value} <3');
@@ -85,7 +93,8 @@ void main(List<String> args) => runZonedGuarded(() async {
       AppLifecycleState.detached == WidgetsBinding.instance.lifecycleState) {
     await ForegroundServices.startService('background_push');
 
-    final clients = await ClientManager.getClients(store: store);
+    final result = await ClientManager.getClients(store: store);
+    final clients = result.clients;
 
     // Do not send online presences when app is in background fetch mode.
     for (final client in clients) {
@@ -97,39 +106,45 @@ void main(List<String> args) => runZonedGuarded(() async {
     // starting the Flutter engine but process incoming push notifications.
     BackgroundPush.clientOnly(clients);
     // To start the flutter engine afterwards we add an custom observer.
-    WidgetsBinding.instance.addObserver(AppStarter(clients, store));
+    WidgetsBinding.instance.addObserver(
+      AppStarter(clients, result.unavailableClientNames, store),
+    );
     Logs().i(
       '${AppSettings.applicationName.value} started in background-fetch mode. No GUI will be created unless the app is no longer detached.',
     );
     return;
   }
 
-  final clients = await ClientManager.getClients(store: store);
+  final result = await ClientManager.getClients(store: store);
 
   // Started in foreground mode.
   Logs().i(
     '${AppSettings.applicationName.value} started in foreground mode. Rendering GUI...',
   );
-  await startGui(clients, store);
+  await startGui(result.clients, result.unavailableClientNames, store);
 }, ErrorReporter.onFlutterError);
 
 /// Fetch the pincode for the applock and start the flutter engine.
-Future<void> startGui(List<Client> clients, SharedPreferences store) async {
+Future<void> startGui(
+  List<Client> clients,
+  List<String> unavailableClientNames,
+  SharedPreferences store,
+) async {
   // Fetch the pin for the applock if existing for mobile applications.
   String? pin;
   var useBiometrics = false;
+  var lockStorageUnavailable = false;
   if (PlatformInfos.supportsAppLock) {
     try {
-      pin = await const FlutterSecureStorage().read(
-        key: 'chat.fluffy.app_lock',
-      );
+      pin = await secureStorage.read(key: 'chat.fluffy.app_lock');
       useBiometrics =
-          (await const FlutterSecureStorage().read(
-            key: 'chat.fluffy.use_biometrics',
-          )) ==
+          (await secureStorage.read(key: 'chat.fluffy.use_biometrics')) ==
           'true';
     } catch (e, s) {
       Logs().d('Unable to read PIN from Secure storage', e, s);
+      // Without the fallback page the app keeps the upstream behaviour and
+      // starts without a lock instead of blocking on the error screen.
+      lockStorageUnavailable = AppSettings.secureStorageFallback.value;
     }
   }
 
@@ -138,14 +153,16 @@ Future<void> startGui(List<Client> clients, SharedPreferences store) async {
   }
 
   // Preload first client
-  final firstClient = clients.firstOrNull;
+  final firstClient = clients.where((client) => client.isLogged()).firstOrNull;
   await firstClient?.roomsLoading;
   await firstClient?.accountDataLoading;
 
   runApp(
     FluffyChatApp(
       clients: clients,
+      unavailableClientNames: unavailableClientNames,
       appLockSettings: (pincode: pin, useBiometrics: useBiometrics),
+      lockStorageUnavailable: lockStorageUnavailable,
       store: store,
     ),
   );
@@ -155,10 +172,11 @@ Future<void> startGui(List<Client> clients, SharedPreferences store) async {
 /// is no longer detached.
 class AppStarter with WidgetsBindingObserver {
   final List<Client> clients;
+  final List<String> unavailableClientNames;
   final SharedPreferences store;
   bool guiStarted = false;
 
-  AppStarter(this.clients, this.store);
+  AppStarter(this.clients, this.unavailableClientNames, this.store);
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -173,7 +191,7 @@ class AppStarter with WidgetsBindingObserver {
       client.backgroundSync = true;
       client.syncPresence = PresenceType.online;
     }
-    startGui(clients, store);
+    startGui(clients, unavailableClientNames, store);
     // We must make sure that the GUI is only started once.
     guiStarted = true;
   }

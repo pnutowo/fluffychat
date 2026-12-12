@@ -84,7 +84,7 @@ class LoginController extends State<Login> {
             ? username
             : null,
         password: passwordController.text,
-        initialDeviceDisplayName: PlatformInfos.appDisplayName,
+        initialDeviceDisplayName: PlatformInfos.deviceDisplayName,
       );
       if (mounted) {
         context.go('/backup');

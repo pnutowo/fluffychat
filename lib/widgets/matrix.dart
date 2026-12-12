@@ -9,6 +9,7 @@ import 'dart:convert';
 import 'package:collection/collection.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/client_manager.dart';
+import 'package:fluffychat/utils/homeserver_endpoint_pool.dart';
 import 'package:fluffychat/utils/init_with_restore.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_file_extension.dart';
 import 'package:fluffychat/utils/notifications/background_push.dart';
@@ -17,6 +18,7 @@ import 'package:fluffychat/utils/notifications/push_helper.dart';
 import 'package:fluffychat/utils/notifications/show_local_notification.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:fluffychat/utils/uia_request_manager.dart';
+import 'package:fluffychat/utils/web_credential_storage.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/show_ok_cancel_alert_dialog.dart';
 import 'package:fluffychat/widgets/fluffy_chat_app.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
@@ -165,6 +167,7 @@ class MatrixState extends State<Matrix> {
                 _registerSubs(_loginClientCandidate!.clientName);
                 setActiveClient(_loginClientCandidate);
                 _loginClientCandidate = null;
+                _syncWebCredentialSessions();
                 FluffyChatApp.router.go('/backup');
               });
     if (widget.clients.isEmpty) widget.clients.add(candidate);
@@ -179,6 +182,7 @@ class MatrixState extends State<Matrix> {
   final onNotification = <String, StreamSubscription>{};
   final onReceipts = <String, StreamSubscription>{};
   final onLogoutSub = <String, StreamSubscription<LoginState>>{};
+  final onSyncStatusSub = <String, StreamSubscription<SyncStatusUpdate>>{};
   final onUiaRequest = <String, StreamSubscription<UiaRequest>>{};
 
   String? _cachedPassword;
@@ -205,11 +209,31 @@ class MatrixState extends State<Matrix> {
   @override
   void initState() {
     super.initState();
+    _syncWebCredentialSessions();
     _listener = AppLifecycleListener(onStateChange: didChangeAppLifecycleState);
     initMatrix();
   }
 
+  void _syncWebCredentialSessions({bool purgeOnEmpty = false}) {
+    if (!kIsWeb) return;
+    final materials = <String>[];
+    for (final c in widget.clients) {
+      if (!c.isLogged()) continue;
+      final material = buildWebCredentialSessionMaterial(
+        userId: c.userID,
+        deviceId: c.deviceID,
+        accessToken: c.accessToken,
+      );
+      if (material != null) materials.add(material);
+    }
+    setWebCredentialSessions(
+      materials,
+      purgeSessionEncryptedWhenEmpty: purgeOnEmpty,
+    );
+  }
+
   AppLifecycleListener? _listener;
+  bool _isAppInForeground = true;
   AppLifecycleState? _lifecycleState;
 
   void _registerSubs(String name) {
@@ -254,40 +278,65 @@ class MatrixState extends State<Matrix> {
                 context,
           );
         });
-    onLogoutSub[name] ??= c.onLoginStateChanged.stream
-        .where((state) => state == LoginState.loggedOut)
-        .listen((_) {
-          final loggedInWithMultipleClients = widget.clients.length > 1;
+    onLogoutSub[name] ??= c.onLoginStateChanged.stream.listen((state) {
+      if (state == LoginState.loggedIn) {
+        _syncWebCredentialSessions();
+        return;
+      }
+      if (state != LoginState.loggedOut) return;
+      final loggedInWithMultipleClients = widget.clients.length > 1;
 
-          _cancelSubs(c.clientName);
-          widget.clients.remove(c);
-          ClientManager.removeClientNameFromStore(c.clientName, store);
-          InitWithRestoreExtension.deleteSessionBackup(name);
+      HomeserverEndpointPoolStore.invalidateSwitches(c.clientName);
+      _cancelSubs(c.clientName);
+      widget.clients.remove(c);
+      ClientManager.removeClientNameFromStore(c.clientName, store);
+      InitWithRestoreExtension.deleteSessionBackup(name);
+      _syncWebCredentialSessions(purgeOnEmpty: true);
 
-          if (loggedInWithMultipleClients) {
-            final snackbarContext =
-                FluffyChatApp
-                    .router
-                    .routerDelegate
-                    .navigatorKey
-                    .currentContext ??
-                context;
+      if (loggedInWithMultipleClients) {
+        final snackbarContext =
+            FluffyChatApp.router.routerDelegate.navigatorKey.currentContext ??
+            context;
 
-            if (!snackbarContext.mounted) return;
-            final l10n = L10n.of(snackbarContext);
-            ScaffoldMessenger.of(
-              snackbarContext,
-            ).showSnackBar(SnackBar(content: Text(l10n.oneClientLoggedOut)));
-            return;
-          }
-          FluffyChatApp.router.go('/');
-        });
+        if (!snackbarContext.mounted) return;
+        final l10n = L10n.of(snackbarContext);
+        ScaffoldMessenger.of(
+          snackbarContext,
+        ).showSnackBar(SnackBar(content: Text(l10n.oneClientLoggedOut)));
+        return;
+      }
+      FluffyChatApp.router.go('/');
+    });
+    onSyncStatusSub[name] ??= c.onSyncStatus.stream.listen((status) {
+      if (status.status == SyncStatus.finished) {
+        HomeserverEndpointPoolStore.recordSuccessfulSync(c.clientName);
+        return;
+      }
+      if (_isAppInForeground &&
+          status.status == SyncStatus.error &&
+          status.error?.exception is SyncConnectionException) {
+        unawaited(
+          _tryAutomaticEndpointFailover(
+            c,
+            trigger: HomeserverAutomaticFailoverTrigger.syncConnectionError,
+          ),
+        );
+      }
+    });
     onUiaRequest[name] ??= c.onUiaRequest.stream.listen(uiaRequestHandler);
     final flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
     if (PlatformInfos.isWeb || PlatformInfos.isDesktop) {
       c.onSync.stream.first.then((s) {
         if (kIsWeb) {
-          WebFlutterLocalNotificationsPlugin().requestNotificationsPermission();
+          try {
+            unawaited(
+              WebFlutterLocalNotificationsPlugin()
+                  .requestNotificationsPermission()
+                  .catchError((_) => false),
+            );
+          } catch (_) {
+            // Browser Notifications API may be unavailable on non-HTTPS HTTP.
+          }
         }
         onNotification[name] ??= c.onNotification.stream.listen(
           (event) => showLocalNotification(
@@ -300,16 +349,19 @@ class MatrixState extends State<Matrix> {
         );
       });
     }
-    onReceipts[name] ??= c.onSync.stream.listen(
-      (syncUpdate) => cancelNotificationsOnSync(
-        syncUpdate,
-        c.clientName,
-        c.userID!,
-        // ignore: use_build_context_synchronously
-        L10n.of(context),
-        flutterLocalNotificationsPlugin,
-      ),
-    );
+    onReceipts[name] ??= c.onSync.stream.listen((syncUpdate) {
+      final userId = c.userID;
+      if (!mounted || !c.isLogged() || userId == null) return;
+      unawaited(
+        cancelNotificationsOnSync(
+          syncUpdate,
+          c.clientName,
+          userId,
+          L10n.of(context),
+          flutterLocalNotificationsPlugin,
+        ),
+      );
+    });
   }
 
   void _cancelSubs(String name) {
@@ -321,6 +373,9 @@ class MatrixState extends State<Matrix> {
     onLogoutSub.remove(name);
     onNotification[name]?.cancel();
     onNotification.remove(name);
+    onSyncStatusSub[name]?.cancel();
+    onSyncStatusSub.remove(name);
+    HomeserverEndpointPoolStore.clearAutomaticFailoverState(name);
     onReceipts[name]?.cancel();
     onReceipts.remove(name);
   }
@@ -356,26 +411,37 @@ class MatrixState extends State<Matrix> {
       );
     }
     if (backgroundPush == null) {
-      await FlutterLocalNotificationsPlugin().initialize(
-        settings: InitializationSettings(
-          linux: LinuxInitializationSettings(
-            defaultActionName: FluffyChatNotificationActions.open.name,
+      try {
+        await FlutterLocalNotificationsPlugin().initialize(
+          settings: InitializationSettings(
+            linux: LinuxInitializationSettings(
+              defaultActionName: FluffyChatNotificationActions.open.name,
+            ),
+            windows: ClientManager.windowsNotificationSettings,
+            macOS: const DarwinInitializationSettings(),
+            iOS: const DarwinInitializationSettings(),
+            android: const AndroidInitializationSettings('notifications_icon'),
           ),
-          windows: ClientManager.windowsNotificationSettings,
-          macOS: const DarwinInitializationSettings(),
-          iOS: const DarwinInitializationSettings(),
-          android: const AndroidInitializationSettings('notifications_icon'),
-        ),
-        onDidReceiveNotificationResponse: (response) => notificationTap(
-          response,
-          clients: widget.clients,
-          router: FluffyChatApp.router,
-          l10n: null,
-        ),
-      );
+          onDidReceiveNotificationResponse: (response) => notificationTap(
+            response,
+            clients: widget.clients,
+            router: FluffyChatApp.router,
+            l10n: null,
+          ),
+        );
+      } catch (e, s) {
+        Logs().w('Unable to initialize local notifications plugin', e, s);
+      }
     }
 
+    if (!mounted) return;
     for (final c in widget.clients) {
+      if (PlatformInfos.isMobile) {
+        HomeserverEndpointPoolStore.setBackgroundSyncEnabled(
+          c.clientName,
+          true,
+        );
+      }
       _registerSubs(c.clientName);
     }
   }
@@ -387,15 +453,44 @@ class MatrixState extends State<Matrix> {
       backgroundPush?.openRoomFromNotification(newActivity: true);
     }
     final foreground = state == AppLifecycleState.resumed;
+    _isAppInForeground = foreground;
     for (final client in widget.clients) {
       client.syncPresence = state == AppLifecycleState.resumed
           ? null
           : PresenceType.unavailable;
       if (PlatformInfos.isMobile) {
+        HomeserverEndpointPoolStore.setBackgroundSyncEnabled(
+          client.clientName,
+          foreground,
+        );
         client.backgroundSync = foreground;
         client.requestHistoryOnLimitedTimeline = !foreground;
         Logs().v('Set background sync to', foreground);
       }
+    }
+    if (state == AppLifecycleState.resumed) {
+      for (final client in widget.clients) {
+        unawaited(_tryAutomaticEndpointFailover(client));
+      }
+    }
+  }
+
+  Future<void> _tryAutomaticEndpointFailover(
+    Client client, {
+    HomeserverAutomaticFailoverTrigger trigger =
+        HomeserverAutomaticFailoverTrigger.appResumed,
+  }) async {
+    try {
+      final endpoint = await HomeserverEndpointPoolStore.tryAutomaticFailover(
+        client,
+        store,
+        trigger: trigger,
+      );
+      if (endpoint != null) {
+        Logs().i('Switched ${client.clientName} to Matrix endpoint $endpoint');
+      }
+    } on Object catch (e, s) {
+      Logs().w('Unable to switch Matrix endpoint automatically', e, s);
     }
   }
 
@@ -412,6 +507,9 @@ class MatrixState extends State<Matrix> {
     for (final sub in onLogoutSub.values) {
       sub.cancel();
     }
+    for (final sub in onSyncStatusSub.values) {
+      sub.cancel();
+    }
     for (final sub in onNotification.values) {
       sub.cancel();
     }
@@ -424,8 +522,16 @@ class MatrixState extends State<Matrix> {
     onRoomKeyRequestSub.clear();
     onKeyVerificationRequestSub.clear();
     onLogoutSub.clear();
+    onSyncStatusSub.clear();
     onNotification.clear();
+    onReceipts.clear();
     onUiaRequest.clear();
+
+    for (final client in widget.clients) {
+      HomeserverEndpointPoolStore.clearAutomaticFailoverState(
+        client.clientName,
+      );
+    }
 
     voiceMessageEventId.dispose();
 

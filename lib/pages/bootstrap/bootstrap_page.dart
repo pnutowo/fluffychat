@@ -9,6 +9,7 @@ import 'package:fluffychat/pages/bootstrap/widgets/new_passphrase_view.dart';
 import 'package:fluffychat/pages/bootstrap/widgets/restore_bootstrap_view.dart';
 import 'package:fluffychat/pages/bootstrap/widgets/store_recovery_key_view.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/show_ok_cancel_alert_dialog.dart';
+import 'package:fluffychat/widgets/grok_widgets.dart';
 import 'package:fluffychat/widgets/layouts/login_scaffold.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:fluffychat/widgets/view_model_builder.dart';
@@ -22,6 +23,7 @@ class BootstrapPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isGrok = GrokStyle.isActive;
     return ViewModelBuilder(
       create: () =>
           BootstrapViewModel(client: Matrix.of(context).client, reset: reset),
@@ -44,29 +46,33 @@ class BootstrapPage extends StatelessWidget {
             : L10n.of(context).setUpCryptoIdentity;
 
         return LoginScaffold(
-          appBar: AppBar(
-            automaticallyImplyLeading: false,
-            leading: viewModel.value.recoveryKey != null
-                ? null
-                : CloseButton(
-                    onPressed: () async {
-                      if (!reset) {
-                        final consent = await showOkCancelAlertDialog(
-                          context: context,
-                          title: L10n.of(context).skipChatBackup,
-                          message: L10n.of(context).skipChatBackupWarning,
-                          okLabel: L10n.of(context).skip,
-                          isDestructive: true,
-                        );
-                        if (consent != OkCancelResult.ok) return;
-                        if (!context.mounted) return;
-                      }
-                      context.go('/rooms');
-                    },
-                  ),
-            title: Text(title),
-            actions: [
-              if (viewModel.value.recoveryKey != null)
+          title: Text(title),
+          leading: viewModel.value.recoveryKey != null
+              ? null
+              : GrokNavChip.close(
+                  onTap: () async {
+                    if (!reset) {
+                      final consent = await showOkCancelAlertDialog(
+                        context: context,
+                        title: L10n.of(context).skipChatBackup,
+                        message: L10n.of(context).skipChatBackupWarning,
+                        okLabel: L10n.of(context).skip,
+                        isDestructive: true,
+                      );
+                      if (consent != OkCancelResult.ok) return;
+                      if (!context.mounted) return;
+                    }
+                    context.go('/rooms');
+                  },
+                ),
+          actions: [
+            if (viewModel.value.recoveryKey != null)
+              if (isGrok)
+                GrokHeaderAction(
+                  label: L10n.of(context).continueText,
+                  onTap: () => context.go('/rooms'),
+                )
+              else
                 Padding(
                   padding: EdgeInsets.all(8),
                   child: ElevatedButton(
@@ -79,9 +85,7 @@ class BootstrapPage extends StatelessWidget {
                     child: Text(L10n.of(context).continueText),
                   ),
                 ),
-            ],
-          ),
-
+          ],
           body: cryptoIdentityState == null
               ? Center(child: CircularProgressIndicator.adaptive())
               : !cryptoIdentityState.initialized || viewModel.value.reset

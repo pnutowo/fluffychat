@@ -10,6 +10,7 @@ import 'package:fluffychat/pages/sign_in/view_model/model/public_homeserver_data
 import 'package:fluffychat/pages/sign_in/view_model/sign_in_view_model.dart';
 import 'package:fluffychat/utils/localized_exception_extension.dart';
 import 'package:fluffychat/utils/sign_in_flows/check_homeserver.dart';
+import 'package:fluffychat/widgets/grok_widgets.dart';
 import 'package:fluffychat/widgets/layouts/login_scaffold.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:fluffychat/widgets/view_model_builder.dart';
@@ -23,181 +24,149 @@ class SignInPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isGrok = GrokStyle.isActive;
+    final compact =
+        MediaQuery.sizeOf(context).height -
+            MediaQuery.viewInsetsOf(context).bottom <
+        540;
     return ViewModelBuilder(
       create: () => SignInViewModel(Matrix.of(context), signUp: signUp),
       builder: (context, viewModel, _) {
         final state = viewModel.value;
+        final serverHint = MediaQuery.sizeOf(context).width < 400
+            ? L10n.of(context).homeserverEndpointUrl
+            : L10n.of(context).searchOrEnterHomeserverAddress;
         final publicHomeservers = state.filteredPublicHomeservers;
         final selectedHomserver = state.selectedHomeserver;
+        final busy =
+            state.loginLoading.connectionState == ConnectionState.waiting;
+        final title = signUp
+            ? L10n.of(context).createNewAccount
+            : L10n.of(context).login;
         return LoginScaffold(
-          appBar: AppBar(
-            leading:
-                state.loginLoading.connectionState == ConnectionState.waiting
-                ? CloseButton(
-                    onPressed: () =>
-                        viewModel.setLoginLoading(AsyncSnapshot.nothing()),
-                  )
-                : BackButton(onPressed: Navigator.of(context).pop),
-            backgroundColor: theme.colorScheme.surface,
-            surfaceTintColor: theme.colorScheme.surface,
-            scrolledUnderElevation: 0,
-            centerTitle: true,
-            title: Text(
-              signUp
-                  ? L10n.of(context).createNewAccount
-                  : L10n.of(context).login,
-            ),
-          ),
+          // The classic style keeps the upstream app bar: the chooser is drawn
+          // on the plain surface, so it carries no tint and no lift.
+          appBar: isGrok
+              ? null
+              : AppBar(
+                  leading: busy
+                      ? CloseButton(
+                          onPressed: () => viewModel.setLoginLoading(
+                            AsyncSnapshot.nothing(),
+                          ),
+                        )
+                      : BackButton(onPressed: Navigator.of(context).pop),
+                  backgroundColor: theme.colorScheme.surface,
+                  surfaceTintColor: theme.colorScheme.surface,
+                  scrolledUnderElevation: 0,
+                  centerTitle: true,
+                  title: Text(title),
+                ),
+          centerTitle: true,
+          title: Text(title),
+          leading: busy
+              ? GrokNavChip.close(
+                  onTap: () =>
+                      viewModel.setLoginLoading(AsyncSnapshot.nothing()),
+                )
+              : GrokNavChip.back(onTap: Navigator.of(context).pop),
           body: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            padding: EdgeInsets.symmetric(
+              horizontal: isGrok ? GrokStyle.cardMargin : 16.0,
+            ),
             child: Column(
-              spacing: 16,
+              spacing: compact ? 8 : 16,
               children: [
-                SelectableText(
-                  signUp
-                      ? L10n.of(context).signUpGreeting
-                      : L10n.of(context).signInGreeting,
-                  textAlign: .center,
-                ),
-                TextField(
-                  readOnly:
-                      state.publicHomeservers.connectionState ==
-                          ConnectionState.waiting ||
-                      state.loginLoading.connectionState ==
-                          ConnectionState.waiting,
-                  controller: viewModel.filterTextController,
-                  autocorrect: false,
-                  keyboardType: TextInputType.url,
-                  decoration: InputDecoration(
-                    filled: true,
-                    fillColor: theme.colorScheme.secondaryContainer,
-                    border: OutlineInputBorder(
-                      borderSide: BorderSide.none,
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                    errorText: state.publicHomeservers.error?.toLocalizedString(
-                      context,
-                    ),
-                    prefixIcon: const Icon(Icons.search_outlined),
-                    hintText: L10n.of(context).searchOrEnterHomeserverAddress,
+                if (!compact)
+                  SelectableText(
+                    signUp
+                        ? L10n.of(context).signUpGreeting
+                        : L10n.of(context).signInGreeting,
+                    textAlign: .center,
+                    style: isGrok
+                        ? TextStyle(
+                            fontSize: 15,
+                            color: theme.colorScheme.onSurface,
+                          )
+                        : null,
                   ),
-                ),
+                if (isGrok) ...[
+                  GrokSearchField(
+                    controller: viewModel.filterTextController,
+                    enabled: !busy,
+                    padding: EdgeInsets.zero,
+                    hintText: serverHint,
+                    textInputAction: TextInputAction.search,
+                  ),
+                  if (state.publicHomeservers.error case final errorText?)
+                    Text(
+                      errorText.toLocalizedString(context),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: theme.colorScheme.error,
+                      ),
+                    ),
+                ] else
+                  TextField(
+                    readOnly:
+                        state.publicHomeservers.connectionState ==
+                            ConnectionState.waiting ||
+                        busy,
+                    controller: viewModel.filterTextController,
+                    autocorrect: false,
+                    keyboardType: TextInputType.url,
+                    decoration: InputDecoration(
+                      filled: true,
+                      fillColor: theme.colorScheme.secondaryContainer,
+                      border: OutlineInputBorder(
+                        borderSide: BorderSide.none,
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                      errorText: state.publicHomeservers.error
+                          ?.toLocalizedString(context),
+                      prefixIcon: const Icon(Icons.search_outlined),
+                      hintText: serverHint,
+                    ),
+                  ),
                 if (state.publicHomeservers.connectionState ==
                     ConnectionState.done)
                   Expanded(
-                    child: Material(
-                      borderRadius: BorderRadius.circular(
-                        AppConfig.borderRadius,
-                      ),
-                      clipBehavior: Clip.hardEdge,
-                      color: theme.colorScheme.surfaceContainerLow,
-                      child: RadioGroup<PublicHomeserverData>(
-                        groupValue: state.selectedHomeserver,
-                        onChanged: viewModel.selectHomeserver,
-                        child: ListView.builder(
-                          itemCount: publicHomeservers.length,
-                          itemBuilder: (context, i) {
-                            final server = publicHomeservers[i];
-                            final website = server.website;
-                            return RadioListTile(
-                              value: server,
-                              enabled:
-                                  state.loginLoading.connectionState !=
-                                  ConnectionState.waiting,
-                              title: Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(server.name ?? 'Unknown'),
-                                  ),
-                                  if (website != null)
-                                    SizedBox.square(
-                                      dimension: 32,
-                                      child: IconButton(
-                                        tooltip: website,
-                                        icon: const Icon(
-                                          Icons.open_in_new_outlined,
-                                          size: 16,
-                                        ),
-                                        onPressed: () =>
-                                            launchUrlString(website),
+                    child: isGrok
+                        ? RadioGroup<PublicHomeserverData>(
+                            groupValue: state.selectedHomeserver,
+                            onChanged: viewModel.selectHomeserver,
+                            child: ListView(
+                              children: [
+                                GrokColumn(
+                                  children: [
+                                    for (final server in publicHomeservers)
+                                      _HomeserverTile(
+                                        server: server,
+                                        enabled: !busy,
                                       ),
-                                    ),
-                                ],
+                                  ],
+                                ),
+                              ],
+                            ),
+                          )
+                        : Material(
+                            borderRadius: BorderRadius.circular(
+                              AppConfig.borderRadius,
+                            ),
+                            clipBehavior: Clip.hardEdge,
+                            color: theme.colorScheme.surfaceContainerLow,
+                            child: RadioGroup<PublicHomeserverData>(
+                              groupValue: state.selectedHomeserver,
+                              onChanged: viewModel.selectHomeserver,
+                              child: ListView.builder(
+                                itemCount: publicHomeservers.length,
+                                itemBuilder: (context, i) => _HomeserverTile(
+                                  server: publicHomeservers[i],
+                                  enabled: !busy,
+                                ),
                               ),
-                              subtitle: Column(
-                                spacing: 4.0,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  if (server.features?.isNotEmpty == true)
-                                    Wrap(
-                                      spacing: 4.0,
-                                      runSpacing: 4.0,
-                                      children: [
-                                        ...?server.languages?.map(
-                                          (language) => Material(
-                                            borderRadius: BorderRadius.circular(
-                                              AppConfig.borderRadius,
-                                            ),
-                                            color: theme
-                                                .colorScheme
-                                                .tertiaryContainer,
-                                            child: Padding(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    horizontal: 6.0,
-                                                    vertical: 3.0,
-                                                  ),
-                                              child: Text(
-                                                language,
-                                                style: TextStyle(
-                                                  fontSize: 10,
-                                                  color: theme
-                                                      .colorScheme
-                                                      .onTertiaryContainer,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                        ...server.features!.map(
-                                          (feature) => Material(
-                                            borderRadius: BorderRadius.circular(
-                                              AppConfig.borderRadius,
-                                            ),
-                                            color: theme
-                                                .colorScheme
-                                                .secondaryContainer,
-                                            child: Padding(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    horizontal: 6.0,
-                                                    vertical: 3.0,
-                                                  ),
-                                              child: Text(
-                                                feature,
-                                                style: TextStyle(
-                                                  fontSize: 10,
-                                                  color: theme
-                                                      .colorScheme
-                                                      .onSecondaryContainer,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  Text(
-                                    server.description ?? 'A matrix homeserver',
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
+                            ),
+                          ),
                   )
                 else
                   Center(child: CircularProgressIndicator.adaptive()),
@@ -211,6 +180,27 @@ class SignInPage extends StatelessWidget {
                 selectedHomserver == null ||
                     !publicHomeservers.contains(selectedHomserver)
                 ? const SizedBox.shrink()
+                : isGrok
+                ? SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: GrokStyle.cardMargin,
+                        vertical: 12,
+                      ),
+                      child: GrokButton(
+                        label: L10n.of(context).continueText,
+                        loading: busy,
+                        onPressed: busy
+                            ? null
+                            : () => connectToHomeserverFlow(
+                                selectedHomserver,
+                                context,
+                                viewModel.setLoginLoading,
+                                signUp,
+                              ),
+                      ),
+                    ),
+                  )
                 : Material(
                     child: Padding(
                       padding: const EdgeInsets.all(16.0),
@@ -220,9 +210,7 @@ class SignInPage extends StatelessWidget {
                             backgroundColor: theme.colorScheme.primary,
                             foregroundColor: theme.colorScheme.onPrimary,
                           ),
-                          onPressed:
-                              state.loginLoading.connectionState ==
-                                  ConnectionState.waiting
+                          onPressed: busy
                               ? null
                               : () => connectToHomeserverFlow(
                                   selectedHomserver,
@@ -230,9 +218,7 @@ class SignInPage extends StatelessWidget {
                                   viewModel.setLoginLoading,
                                   signUp,
                                 ),
-                          child:
-                              state.loginLoading.connectionState ==
-                                  ConnectionState.waiting
+                          child: busy
                               ? const CircularProgressIndicator.adaptive()
                               : Text(L10n.of(context).continueText),
                         ),
@@ -242,6 +228,114 @@ class SignInPage extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// One homeserver of the chooser, kept as its own widget so both styles share
+/// the title, the badges and the website link.
+class _HomeserverTile extends StatelessWidget {
+  final PublicHomeserverData server;
+  final bool enabled;
+
+  const _HomeserverTile({required this.server, required this.enabled});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isGrok = GrokStyle.isActive;
+    final compact =
+        MediaQuery.sizeOf(context).height -
+            MediaQuery.viewInsetsOf(context).bottom <
+        540;
+    // The Grok style mutes the badges to grey pills so the name stays the
+    // loudest line of the row, while the classic style keeps its tinted ones.
+    final languageChipColor = isGrok
+        ? theme.grokDividerColor
+        : theme.colorScheme.tertiaryContainer;
+    final onLanguageChipColor = isGrok
+        ? theme.grokSubtitleColor
+        : theme.colorScheme.onTertiaryContainer;
+    final featureChipColor = isGrok
+        ? theme.grokDividerColor
+        : theme.colorScheme.secondaryContainer;
+    final onFeatureChipColor = isGrok
+        ? theme.grokSubtitleColor
+        : theme.colorScheme.onSecondaryContainer;
+    final chipRadius = isGrok
+        ? BorderRadius.circular(6)
+        : BorderRadius.circular(AppConfig.borderRadius);
+    final website = server.website;
+    return RadioListTile(
+      value: server,
+      enabled: enabled,
+      title: Row(
+        children: [
+          Expanded(child: Text(server.name ?? 'Unknown')),
+          if (website != null)
+            SizedBox.square(
+              dimension: 32,
+              child: IconButton(
+                tooltip: website,
+                icon: const Icon(Icons.open_in_new_outlined, size: 16),
+                onPressed: () => launchUrlString(website),
+              ),
+            ),
+        ],
+      ),
+      subtitle: Column(
+        spacing: 4.0,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (server.features?.isNotEmpty == true)
+            Wrap(
+              spacing: 4.0,
+              runSpacing: 4.0,
+              children: [
+                ...?server.languages?.map(
+                  (language) => Material(
+                    borderRadius: chipRadius,
+                    color: languageChipColor,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6.0,
+                        vertical: 3.0,
+                      ),
+                      child: Text(
+                        language,
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: onLanguageChipColor,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                ...server.features!.map(
+                  (feature) => Material(
+                    borderRadius: chipRadius,
+                    color: featureChipColor,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6.0,
+                        vertical: 3.0,
+                      ),
+                      child: Text(
+                        feature,
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: onFeatureChipColor,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          Text(server.description ?? 'A matrix homeserver'),
+        ],
+      ),
     );
   }
 }

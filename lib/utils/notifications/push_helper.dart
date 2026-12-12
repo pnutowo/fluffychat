@@ -13,12 +13,14 @@ import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/client_manager.dart';
+import 'package:fluffychat/utils/init_with_restore.dart';
 import 'package:fluffychat/utils/matrix_live_kit_calls/matrix_live_kit_call.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
 import 'package:fluffychat/utils/notifications/call_kit_params.dart';
 import 'package:fluffychat/utils/notifications/notification_avatar_extension.dart';
 import 'package:fluffychat/utils/notifications/notification_background_handler.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
+import 'package:fluffychat/utils/session_preserving_client.dart';
 import 'package:fluffychat/utils/start_push_foreground_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_callkit_incoming/flutter_callkit_incoming.dart';
@@ -111,36 +113,105 @@ Future<void> _tryPushHelper(
   String? activeRoomId,
   required FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin,
 }) async {
+  final clientName = notification.clientName;
+  Client? client;
+  var ownsClient = false;
+  SharedPreferences? store;
+  if (clients != null) {
+    client = clientName == null
+        ? clients.firstWhereOrNull((client) => client.isLogged())
+        : clients.firstWhereOrNull((client) => client.clientName == clientName);
+  } else {
+    store = await AppSettings.init();
+    final names = store.getStringList(ClientManager.clientNamespace) ?? [];
+    final name = clientName ?? names.firstOrNull;
+    if (name != null && names.contains(name)) {
+      client = await ClientManager.createClient(name, store);
+      ownsClient = true;
+    }
+  }
+  if (client == null) {
+    Logs().v('Ignoring push for an unknown or removed client.');
+    return;
+  }
+  StreamSubscription<LoginState>? subscription;
+  try {
+    if (ownsClient) {
+      await client.initWithRestore(
+        preferredHomeserver: await ClientManager.selectPreferredHomeserver(
+          client,
+          store!,
+        ),
+      );
+    }
+    final userId = client.userID;
+    final deviceId = client.deviceID;
+    var loggedOut = false;
+    subscription = client.onLoginStateChanged.stream.listen((state) {
+      if (state == LoginState.loggedOut) loggedOut = true;
+    }, onError: (Object _) => loggedOut = true);
+    bool hasCurrentSession() =>
+        !loggedOut &&
+        client!.isLogged() &&
+        client.homeserver != null &&
+        client.accessToken != null &&
+        userId != null &&
+        client.userID == userId &&
+        client.deviceID == deviceId;
+    if (!hasCurrentSession()) return;
+    try {
+      await _processPushNotification(
+        notification,
+        client: client,
+        hasCurrentSession: hasCurrentSession,
+        clients: clients,
+        l10n: l10n,
+        activeRoomId: activeRoomId,
+        flutterLocalNotificationsPlugin: flutterLocalNotificationsPlugin,
+      );
+    } catch (_) {
+      if (hasCurrentSession()) rethrow;
+      Logs().v('Ignoring push interrupted by a session change.');
+    }
+  } catch (_) {
+    if (client is! SessionPreservingClient || !client.startupFailed) rethrow;
+    Logs().w('Push deferred: client startup failed; stored session preserved');
+  } finally {
+    await subscription?.cancel();
+    if (ownsClient) {
+      await client.dispose();
+      client.httpClient.close();
+    }
+  }
+}
+
+Future<void> _processPushNotification(
+  PushNotification notification, {
+  required Client client,
+  required bool Function() hasCurrentSession,
+  List<Client>? clients,
+  L10n? l10n,
+  String? activeRoomId,
+  required FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin,
+}) async {
   final isBackgroundMessage = clients == null;
   Logs().v(
     'Push helper has been started (background=$isBackgroundMessage).',
     notification.toJson(),
   );
 
-  final clientName = notification.clientName;
-  final store = await AppSettings.init();
-
-  final client = clientName == null
-      ? (clients?.first ??
-            (await ClientManager.getClients(
-              initialize: false,
-              store: store,
-            )).first)
-      : (clients?.firstWhereOrNull(
-              (client) => client.clientName == clientName,
-            ) ??
-            await ClientManager.createClient(clientName, store));
-
   lastReceivedPushNotification[client.clientName] = DateTime.now();
 
   l10n ??= await L10n.delegate.load(PlatformDispatcher.instance.locale);
 
+  if (!hasCurrentSession()) return;
   Logs().v('Load event...');
   final event = await client.getEventByPushNotification(
     notification,
     storeInDatabase: false,
   );
 
+  if (!hasCurrentSession()) return;
   updateAppBadge(notification.counts?.unread ?? 0);
 
   if (event == null) {
@@ -151,14 +222,18 @@ Future<void> _tryPushHelper(
     } else {
       // Make sure client is fully loaded and synced before dismiss notifications:
       await client.roomsLoading;
+      if (!hasCurrentSession()) return;
       await client
           .oneShotSync()
           .timeout(const Duration(seconds: 8))
           .catchError((_) => null);
+      final syncUpdate = client.onSync.value;
+      final userId = client.userID;
+      if (!hasCurrentSession() || syncUpdate == null || userId == null) return;
       await cancelNotificationsOnSync(
-        client.onSync.value!,
-        clientName!,
-        client.userID!,
+        syncUpdate,
+        client.clientName,
+        userId,
         l10n,
         flutterLocalNotificationsPlugin,
       );
@@ -176,7 +251,7 @@ Future<void> _tryPushHelper(
   if (event.type == RtcNotificationContent.eventType &&
       event.tryParseRtcNotificationContent()?.notificationType == .ring &&
       PlatformInfos.isMobile) {
-    _showIncomingCall(event, l10n);
+    await _showIncomingCall(event, l10n, hasCurrentSession: hasCurrentSession);
     return;
   }
 
@@ -206,12 +281,15 @@ Future<void> _tryPushHelper(
       ? avatar
       : event.senderFromMemoryOrFallback.avatarUrl;
 
+  if (!hasCurrentSession()) return;
   final ownUser = event.room.unsafeGetUserFromMemoryOrFallback(client.userID!);
 
   final userAvatarFile = await client.tryDownloadNotificationAvatar(
     ownUser.avatarUrl,
   );
-  final roomAvatarFile = await client.tryDownloadNotificationAvatar(avatar);
+  final roomShortcutAvatarFile = PlatformInfos.isAndroid
+      ? await client.tryDownloadNotificationShortcutAvatar(avatar)
+      : null;
   final senderAvatarFile = await client.tryDownloadNotificationAvatar(
     senderAvatar,
   );
@@ -348,11 +426,12 @@ Future<void> _tryPushHelper(
   final title = event.room.getLocalizedDisplayname(MatrixLocals(l10n));
 
   if (PlatformInfos.isAndroid && messagingStyleInformation == null) {
-    await _setShortcut(event, l10n, title, roomAvatarFile);
+    await _setShortcut(event, l10n, title, roomShortcutAvatarFile);
   }
 
   final needsTitleAndBody = !PlatformInfos.isAndroid;
 
+  if (!hasCurrentSession()) return;
   await flutterLocalNotificationsPlugin.show(
     id: notification.notificationId,
     title: needsTitleAndBody ? title : null,
@@ -485,9 +564,15 @@ extension on PushNotification {
   }
 }
 
-Future<void> _showIncomingCall(Event event, L10n l10n) async {
+Future<void> _showIncomingCall(
+  Event event,
+  L10n l10n, {
+  required bool Function() hasCurrentSession,
+}) async {
+  if (!hasCurrentSession()) return;
   final callId = '${event.room.id}|${event.room.client.clientName}';
   final activeCalls = await FlutterCallkitIncoming.activeCalls();
+  if (!hasCurrentSession()) return;
   if (activeCalls.any((call) => call.id == callId)) {
     Logs().d(
       'Call with this ID is already active. Ignoring this Push Notification...',
@@ -511,10 +596,13 @@ Future<void> _showIncomingCall(Event event, L10n l10n) async {
     timeout: timeout,
   );
   final timeoutDateTime = DateTime.now().add(timeout);
+  if (!hasCurrentSession()) return;
   await FlutterCallkitIncoming.showCallkitIncoming(params);
 
   while (DateTime.now().isBefore(timeoutDateTime)) {
+    if (!hasCurrentSession()) return;
     await event.room.client.oneShotSync();
+    if (!hasCurrentSession()) return;
     if (!event.room.hasActiveMatrixRtcCall) {
       Logs().i('The other party has ended the call');
       await FlutterCallkitIncoming.endCall(params.id);

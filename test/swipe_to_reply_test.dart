@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:fluffychat/pages/chat/events/swipe_to_reply.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,6 +13,7 @@ void main() {
     WidgetTester tester,
     double dx, {
     bool rightToLeft = false,
+    PointerDeviceKind kind = PointerDeviceKind.touch,
   }) async {
     var replies = 0;
     await tester.pumpWidget(
@@ -25,7 +27,7 @@ void main() {
         ),
       ),
     );
-    await tester.drag(find.text('msg'), Offset(dx, 0));
+    await tester.drag(find.text('msg'), Offset(dx, 0), kind: kind);
     await tester.pumpAndSettle();
     return replies;
   }
@@ -39,5 +41,11 @@ void main() {
     expect(await swipe(tester, 30), 0);
     expect(await swipe(tester, -100), 0);
     expect(await swipe(tester, 100, rightToLeft: true), 0);
+  });
+
+  testWidgets('Stylus can reply while mouse drag does not', (tester) async {
+    expect(await swipe(tester, 100, kind: PointerDeviceKind.stylus), 1);
+    expect(await swipe(tester, 100, kind: PointerDeviceKind.invertedStylus), 1);
+    expect(await swipe(tester, 100, kind: PointerDeviceKind.mouse), 0);
   });
 }

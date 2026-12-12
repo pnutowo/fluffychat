@@ -8,12 +8,13 @@ import 'dart:io';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/client_manager.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
+import 'package:fluffychat/utils/secure_storage.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:matrix/matrix.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path_provider_foundation/path_provider_foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:universal_html/html.dart' as html;
 
@@ -38,14 +39,9 @@ Future<DatabaseApi> flutterMatrixSdkDatabaseBuilder(String clientName) async {
       Logs().e('Unable to send error notification', e, s);
     }
 
-    // Delete database file:
-    if (!kIsWeb) {
-      final dbFile = File(await _getDatabasePath(clientName));
-      if (await dbFile.exists()) await dbFile.delete();
-    }
-
-    // Try again
-    return await _constructDatabase(clientName);
+    // An open failure can be temporary or caused by an unavailable key.
+    // Keep the database so the existing session can be recovered safely.
+    rethrow;
   }
 }
 
@@ -79,10 +75,6 @@ Future<MatrixSdkDatabase> _constructDatabase(String clientName) async {
     return await MatrixSdkDatabase.init(clientName);
   }
 
-  final cipher = await getDatabaseCipher();
-
-  final fileStorageLocation = await getFileStorageLocation();
-
   final path = await _getDatabasePath(clientName);
 
   // import the SQLite / SQLCipher shared objects / dynamic libraries
@@ -91,37 +83,37 @@ Future<MatrixSdkDatabase> _constructDatabase(String clientName) async {
   // required for [getDatabasesPath]
   databaseFactory = factory;
 
+  final cipher = await getDatabaseCipher(
+    canCreatePassword: () => _canCreateDatabaseCipher(clientName),
+  );
+
+  final fileStorageLocation = await getFileStorageLocation();
+
   // migrate from potential previous SQLite database path to current one
   await _migrateLegacyLocation(path, clientName);
 
   // in case we got a cipher, we use the encryption helper
   // to manage SQLite encryption
-  final helper = cipher == null
-      ? null
-      : SQfLiteEncryptionHelper(factory: factory, path: path, cipher: cipher);
+  final helper = SQfLiteEncryptionHelper(
+    factory: factory,
+    path: path,
+    cipher: cipher,
+  );
 
   // check whether the DB is already encrypted and otherwise do so
-  await helper?.ensureDatabaseFileEncrypted();
+  await helper.ensureDatabaseFileEncrypted();
 
   final openDatabaseOptions = OpenDatabaseOptions(
     version: 1,
     // most important : apply encryption when opening the DB
     onConfigure: (db) =>
-        helper?.applyPragmaKey(db, ensureIncrementalAutoVacuum: true),
+        helper.applyPragmaKey(db, ensureIncrementalAutoVacuum: true),
   );
 
-  late final Database database;
-  try {
-    database = await factory.openDatabase(path, options: openDatabaseOptions);
-  } catch (e, s) {
-    Logs().wtf('Unable to open database! Delete file and try again...', e, s);
-    await File(path).delete();
-    database = await openDatabase(path, options: openDatabaseOptions);
-  }
-
-  final secureStorage = cipher == null
-      ? null
-      : FlutterSecureStorage(iOptions: iosOptions);
+  final database = await factory.openDatabase(
+    path,
+    options: openDatabaseOptions,
+  );
 
   return await MatrixSdkDatabase.init(
     clientName,
@@ -129,13 +121,12 @@ Future<MatrixSdkDatabase> _constructDatabase(String clientName) async {
     maxFileSize: 1000 * 1000 * 10,
     fileStorageLocation: fileStorageLocation?.uri,
     deleteFilesAfterDuration: const Duration(days: 30),
-    secureStorage: secureStorage == null
-        ? null
-        : (
-            read: (key) => secureStorage.read(key: key),
-            write: (key, value) => secureStorage.write(key: key, value: value),
-            delete: (key) => secureStorage.delete(key: key),
-          ),
+    secureStorage: (
+      read: (key) => sharedDatabaseSecureStorage.read(key: key),
+      write: (key, value) =>
+          sharedDatabaseSecureStorage.write(key: key, value: value),
+      delete: (key) => sharedDatabaseSecureStorage.delete(key: key),
+    ),
   );
 }
 
@@ -162,17 +153,47 @@ Future<String> _getDatabasePath(String clientName) async {
   return join(databaseDirectory, '$clientName.sqlite');
 }
 
-Future<void> _migrateLegacyLocation(
-  String sqlFilePath,
-  String clientName,
-) async {
-  final oldPath = PlatformInfos.isDesktop
+Future<String> _getLegacyDatabasePath(String clientName) async {
+  final directory = PlatformInfos.isDesktop
       ? (await getApplicationSupportDirectory()).path
       : PlatformInfos.isIOS
       ? (await getLibraryDirectory()).path
       : await getDatabasesPath();
+  return join(directory, '$clientName.sqlite');
+}
 
-  final oldFilePath = join(oldPath, '$clientName.sqlite');
+Future<bool> _canCreateDatabaseCipher(String clientName) async {
+  final store = await SharedPreferences.getInstance();
+  final names = {
+    clientName,
+    ...?store.getStringList(ClientManager.clientNamespace),
+  };
+  const sqliteHeader = 'SQLite format 3\u0000';
+  for (final name in names) {
+    final paths = {
+      await _getDatabasePath(name),
+      await _getLegacyDatabasePath(name),
+    };
+    for (final path in paths) {
+      final file = File(path);
+      if (!await file.exists()) continue;
+      final input = await file.open();
+      try {
+        final header = await input.read(sqliteHeader.length);
+        if (!listEquals(header, sqliteHeader.codeUnits)) return false;
+      } finally {
+        await input.close();
+      }
+    }
+  }
+  return true;
+}
+
+Future<void> _migrateLegacyLocation(
+  String sqlFilePath,
+  String clientName,
+) async {
+  final oldFilePath = await _getLegacyDatabasePath(clientName);
   if (oldFilePath == sqlFilePath) return;
 
   final maybeOldFile = File(oldFilePath);

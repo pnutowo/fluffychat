@@ -7,6 +7,7 @@ import 'dart:async';
 
 import 'package:collection/collection.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/file_selector.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/show_ok_cancel_alert_dialog.dart';
@@ -31,6 +32,23 @@ class Settings extends StatefulWidget {
 class SettingsController extends State<Settings> {
   Future<Profile>? profileFuture;
   bool profileUpdated = false;
+
+  /// Where this account can manage its subscription, if the homeserver
+  /// advertises an account management page. Loading it up front keeps the
+  /// settings card layout stable: a row that is known to be missing at build
+  /// time is dropped together with its hairline instead of popping in later.
+  Uri? accountManageUrl;
+
+  /// The user-configured CPA management URL, or null when the user has not
+  /// explicitly configured a CPA server yet (instead of exposing the loopback
+  /// default from [AppSettings.cpaManagementBaseUrl]).
+  String? get configuredCpaManagementBaseUrl {
+    final stored = AppSettings.store
+        .getString(AppSettings.cpaManagementBaseUrl.key)
+        ?.trim();
+    if (stored == null || stored.isEmpty) return null;
+    return stored;
+  }
 
   void updateProfile() => setState(() {
     profileUpdated = true;
@@ -127,8 +145,19 @@ class SettingsController extends State<Settings> {
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) => checkBootstrap());
+    loadAccountManagementUri();
 
     super.initState();
+  }
+
+  Future<void> loadAccountManagementUri() async {
+    try {
+      final metadata = await Matrix.of(context).client.getAuthMetadata();
+      if (!mounted) return;
+      setState(() => accountManageUrl = metadata.accountManagementUri);
+    } catch (_) {
+      // The homeserver does not have to support account management.
+    }
   }
 
   Future<void> checkBootstrap() async {

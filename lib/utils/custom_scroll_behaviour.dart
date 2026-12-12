@@ -13,3 +13,16 @@ class CustomScrollBehavior extends MaterialScrollBehavior {
     PointerDeviceKind.trackpad,
   };
 }
+
+/// Enables mouse drag-scrolling on horizontal chip/filter bars for desktop and
+/// Web users without enabling mouse drag on vertical chat timelines.
+class HorizontalMouseScrollBehavior extends MaterialScrollBehavior {
+  const HorizontalMouseScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => const {
+    PointerDeviceKind.touch,
+    PointerDeviceKind.trackpad,
+    PointerDeviceKind.mouse,
+  };
+}

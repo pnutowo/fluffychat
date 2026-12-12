@@ -5,6 +5,7 @@
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:fluffychat/config/app_config.dart';
+import 'package:fluffychat/widgets/grok_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DialogTextField extends StatelessWidget {
@@ -22,7 +23,7 @@ class DialogTextField extends StatelessWidget {
   final int? maxLines;
   final TextInputType? keyboardType;
   final int? maxLength;
-  final bool autocorrect = true;
+  final bool autocorrect;
   final bool readOnly;
   final TextStyle? textStyle;
 
@@ -42,6 +43,7 @@ class DialogTextField extends StatelessWidget {
     this.errorText,
     this.obscureText = false,
     this.readOnly = false,
+    this.autocorrect = true,
     this.textStyle,
   });
 
@@ -51,6 +53,26 @@ class DialogTextField extends StatelessWidget {
     final suffixText = this.suffixText;
     final errorText = this.errorText;
     final theme = Theme.of(context);
+    // A dialog of the Grok style carries the same white field as its forms.
+    if (GrokStyle.isActive &&
+        theme.platform != TargetPlatform.iOS &&
+        theme.platform != TargetPlatform.macOS) {
+      return GrokField(
+        controller: controller,
+        hintText: hintText,
+        labelText: labelText,
+        errorText: errorText,
+        obscureText: obscureText,
+        readOnly: readOnly,
+        minLines: minLines,
+        maxLines: maxLines,
+        maxLength: maxLength,
+        keyboardType: keyboardType,
+        autocorrect: autocorrect,
+        prefixText: prefixText,
+        suffixText: suffixText,
+      );
+    }
     switch (theme.platform) {
       case TargetPlatform.android:
       case TargetPlatform.fuchsia:

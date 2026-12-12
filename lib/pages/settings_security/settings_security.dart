@@ -24,6 +24,8 @@ class SettingsSecurity extends StatefulWidget {
 }
 
 class SettingsSecurityController extends State<SettingsSecurity> {
+  Future<Capabilities>? capabilitiesFuture;
+
   Future<void> toggleBiometrics() async {
     AppLock.of(context).showLockScreen();
 

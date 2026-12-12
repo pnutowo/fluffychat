@@ -8,7 +8,11 @@ import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat/trust_user_key_dialog.dart';
+import 'package:fluffychat/utils/hermes_api.dart';
+import 'package:fluffychat/utils/hermes_commands.dart';
+import 'package:fluffychat/utils/hermes_model_history.dart';
 import 'package:fluffychat/utils/markdown_context_builder.dart';
+import 'package:fluffychat/utils/native_commands.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:fluffychat/widgets/mxc_image.dart';
 import 'package:flutter/services.dart';
@@ -20,9 +24,13 @@ import 'package:slugify/slugify.dart';
 import '../../widgets/avatar.dart';
 import '../../widgets/matrix.dart';
 import 'command_hints.dart';
+import 'hermes_command_hints.dart';
 
 class InputBar extends StatelessWidget {
   final Room room;
+  final String? hermesThreadId;
+  final List<HermesModelRequest> Function()? hermesTimelineModels;
+  final List<HermesModelOption> Function()? hermesSessionModels;
   final int? minLines;
   final int? maxLines;
   final TextInputType? keyboardType;
@@ -39,6 +47,9 @@ class InputBar extends StatelessWidget {
 
   const InputBar({
     required this.room,
+    this.hermesThreadId,
+    this.hermesTimelineModels,
+    this.hermesSessionModels,
     this.minLines,
     this.maxLines,
     this.keyboardType,
@@ -64,16 +75,112 @@ class InputBar extends StatelessWidget {
     final ret = <Map<String, String?>>[];
     const maxResults = 30;
 
-    final commandMatch = RegExp(r'^/(\w*)$').firstMatch(searchText);
+    final commandMatch = RegExp(
+      r'^((?:@\S+|\[[^\]]+\]\(https://matrix\.to/#/[^)]+\))\s+)?/([\w-]*)$',
+    ).firstMatch(searchText);
     if (commandMatch != null) {
-      final commandSearch = commandMatch[1]!.toLowerCase();
-      for (final command in room.client.commands.keys) {
-        if (command.contains(commandSearch)) {
-          ret.add({'type': 'command', 'name': command});
+      final hasMentionPrefix = commandMatch[1] != null;
+      final commandSearch = commandMatch[2]!.toLowerCase();
+      final nativeConfiguration = NativeCommandConfiguration.current;
+      final nativeCommands = NativeCommandCatalog.forNames(
+        room.client.commands.keys,
+      );
+      final nativeNames = nativeCommands.map((command) => command.name).toSet();
+
+      if (!hasMentionPrefix) {
+        for (final command in nativeCommands) {
+          if (!nativeConfiguration.isSuggested(command.name)) continue;
+          if (command.name.contains(commandSearch)) {
+            ret.add({'type': 'command', 'name': command.name});
+          }
+
+          if (ret.length >= maxResults) return ret;
+        }
+        for (final entry in nativeConfiguration.aliases.entries) {
+          final target = nativeConfiguration.resolveNativeCommand(
+            entry.key,
+            room.client.commands.keys,
+          );
+          if (target == null || !nativeConfiguration.isSuggested(target)) {
+            continue;
+          }
+          if (nativeNames.contains(entry.key) ||
+              !entry.key.contains(commandSearch)) {
+            continue;
+          }
+          ret.add({
+            'type': 'native_alias',
+            'name': entry.key,
+            'target': target,
+          });
+
+          if (ret.length >= maxResults) return ret;
+        }
+      }
+      for (final command in HermesCommand.decode(
+        AppSettings.hermesCommands.value,
+      )) {
+        if (!hasMentionPrefix &&
+            (nativeNames.contains(command.name) ||
+                nativeConfiguration.aliases.containsKey(command.name))) {
+          continue;
+        }
+        if (command.name.contains(commandSearch)) {
+          ret.add({
+            'type': 'hermes_command',
+            'name': command.name,
+            'description': command.description,
+          });
         }
 
-        if (ret.length > maxResults) return ret;
+        if (ret.length >= maxResults) return ret;
       }
+    }
+    final modelMatch = RegExp(
+      r'^((?:@\S+|\[[^\]]+\]\(https://matrix\.to/#/[^)]+\))\s+)?/model\s+(\S*)$',
+      caseSensitive: false,
+    ).firstMatch(searchText);
+    if (modelMatch != null) {
+      final modelSearch = modelMatch[2]!.toLowerCase();
+      final seenModels = <String>{};
+      void addModelSuggestion(String id, {String? subtitle}) {
+        if (ret.length >= maxResults) return;
+        if (!seenModels.add(id.toLowerCase())) return;
+        if (modelSearch.isNotEmpty &&
+            !id.toLowerCase().contains(modelSearch) &&
+            !(subtitle?.toLowerCase().contains(modelSearch) ?? false)) {
+          return;
+        }
+        ret.add({
+          'type': 'hermes_model',
+          'name': id,
+          'description': subtitle ?? '',
+        });
+      }
+
+      for (final preset in HermesModelPreset.decodeList(
+        AppSettings.hermesFavoriteModels.value,
+      )) {
+        addModelSuggestion(preset.id, subtitle: preset.label);
+      }
+      final history = HermesModelHistory.read((
+        userId: room.client.userID,
+        roomId: room.id,
+        threadId: hermesThreadId,
+      ));
+      for (final id in history.recentModels(
+        hermesTimelineModels?.call() ?? const [],
+      )) {
+        addModelSuggestion(id);
+      }
+      for (final model
+          in hermesSessionModels?.call() ?? const <HermesModelOption>[]) {
+        addModelSuggestion(model.id, subtitle: model.ownedBy);
+      }
+      for (final model in hermesCpaModels.value) {
+        addModelSuggestion(model.id, subtitle: model.ownedBy);
+      }
+      if (ret.isNotEmpty) return ret;
     }
     final emojiMatch = RegExp(
       r'(?:\s|^):(?:([\p{L}\p{N}_-]+)~)?([\p{L}\p{N}_-]+)$',
@@ -225,6 +332,31 @@ class InputBar extends StatelessWidget {
   ) {
     final theme = Theme.of(context);
     const size = 30.0;
+    if (suggestion['type'] == 'native_alias') {
+      final alias = suggestion['name']!;
+      final target = suggestion['target']!;
+      final hint = commandHint(L10n.of(context), target);
+      final example = commandExample(
+        target,
+      ).replaceFirst('/$target', '/$alias');
+      return Tooltip(
+        message: hint,
+        waitDuration: const Duration(days: 1), // don't show on hover
+        child: ListTile(
+          onTap: () => onSelected(suggestion),
+          title: Text(
+            example,
+            style: const TextStyle(fontFamily: 'RobotoMono'),
+          ),
+          subtitle: Text(
+            hint,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall,
+          ),
+        ),
+      );
+    }
     if (suggestion['type'] == 'command') {
       final command = suggestion['name']!;
       final hint = commandHint(L10n.of(context), command);
@@ -235,6 +367,52 @@ class InputBar extends StatelessWidget {
           onTap: () => onSelected(suggestion),
           title: Text(
             commandExample(command),
+            style: const TextStyle(fontFamily: 'RobotoMono'),
+          ),
+          subtitle: Text(
+            hint,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall,
+          ),
+        ),
+      );
+    }
+    if (suggestion['type'] == 'hermes_model') {
+      final modelId = suggestion['name']!;
+      final subtitle = suggestion['description'] ?? '';
+      return ListTile(
+        onTap: () => onSelected(suggestion),
+        leading: const Icon(Icons.memory_outlined, size: 20),
+        title: Text(
+          modelId,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontFamily: 'RobotoMono'),
+        ),
+        subtitle: subtitle.isNotEmpty
+            ? Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall,
+              )
+            : null,
+      );
+    }
+    if (suggestion['type'] == 'hermes_command') {
+      final command = HermesCommand(
+        name: suggestion['name']!,
+        description: suggestion['description'] ?? '',
+      );
+      final hint = hermesCommandHint(L10n.of(context), command);
+      return Tooltip(
+        message: hint,
+        waitDuration: const Duration(days: 1), // don't show on hover
+        child: ListTile(
+          onTap: () => onSelected(suggestion),
+          title: Text(
+            hermesCommandExample(command),
             style: const TextStyle(fontFamily: 'RobotoMono'),
           ),
           subtitle: Text(
@@ -331,11 +509,25 @@ class InputBar extends StatelessWidget {
         ? ''
         : controller!.text.substring(controller!.selection.baseOffset + 1);
     var insertText = '';
-    if (suggestion['type'] == 'command') {
+    if (suggestion['type'] == 'hermes_model') {
+      insertText = suggestion['name']!;
+      startText = replaceText.replaceAllMapped(
+        RegExp(
+          r'^((?:(?:@\S+|\[[^\]]+\]\(https://matrix\.to/#/[^)]+\))\s+)?/model\s+)\S*$',
+          caseSensitive: false,
+        ),
+        (Match m) => '${m[1]}$insertText',
+      );
+    }
+    if (suggestion['type'] == 'command' ||
+        suggestion['type'] == 'native_alias' ||
+        suggestion['type'] == 'hermes_command') {
       insertText = '${suggestion['name']!} ';
       startText = replaceText.replaceAllMapped(
-        RegExp(r'^(/\w*)$'),
-        (Match m) => '/$insertText',
+        RegExp(
+          r'^((?:(?:@\S+|\[[^\]]+\]\(https://matrix\.to/#/[^)]+\))\s+)?)/[\w-]*$',
+        ),
+        (Match m) => '${m[1]}/$insertText',
       );
     }
     if (suggestion['type'] == 'emoji') {

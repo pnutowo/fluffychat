@@ -116,6 +116,7 @@ abstract class UpdateNotifier {
                 children: [
                   Text(
                     l10n.updateInstalled(currentVersion),
+                    textAlign: .center,
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   Text(
@@ -126,6 +127,7 @@ abstract class UpdateNotifier {
                 ],
               ),
             ),
+            actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
             actions: [
               AdaptiveDialogAction(
                 bigButtons: true,

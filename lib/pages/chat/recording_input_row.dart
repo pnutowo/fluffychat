@@ -91,9 +91,9 @@ class RecordingInputRow extends StatelessWidget {
           ),
           IconButton(
             style: IconButton.styleFrom(
-              disabledBackgroundColor: theme.bubbleColor.withAlpha(128),
-              backgroundColor: theme.bubbleColor,
-              foregroundColor: theme.onBubbleColor,
+              disabledBackgroundColor: theme.composerAccentColor.withAlpha(128),
+              backgroundColor: theme.composerAccentColor,
+              foregroundColor: theme.onComposerAccentColor,
             ),
             tooltip: L10n.of(context).sendAudio,
             icon: const Icon(Icons.send_outlined),

@@ -14,6 +14,7 @@ import 'package:fluffychat/pages/chat_list/space_view.dart';
 import 'package:fluffychat/utils/stream_extension.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/public_room_dialog.dart';
 import 'package:fluffychat/widgets/avatar.dart';
+import 'package:fluffychat/widgets/grok_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
@@ -145,13 +146,13 @@ class ChatListViewBody extends StatelessWidget {
                                   horizontal: 4.0,
                                 ),
                                 child: Center(
-                                  child: FilterChip(
+                                  child: GrokFilterChip(
                                     selected: filter == controller.activeFilter,
-                                    onSelected: (_) => controller
-                                        .setActiveFilter(filter, null),
-                                    label: Text(
-                                      filter.toLocalizedString(context),
+                                    onTap: () => controller.setActiveFilter(
+                                      filter,
+                                      null,
                                     ),
+                                    label: filter.toLocalizedString(context),
                                   ),
                                 ),
                               ),
@@ -162,13 +163,13 @@ class ChatListViewBody extends StatelessWidget {
                               horizontal: 4.0,
                             ),
                             child: Center(
-                              child: FilterChip(
+                              child: GrokFilterChip(
                                 selected: entry.key == controller.activeTag,
-                                onSelected: (_) => controller.setActiveFilter(
+                                onTap: () => controller.setActiveFilter(
                                   ActiveFilter.tag,
                                   entry.key,
                                 ),
-                                label: Text(entry.key.replaceFirst('u.', '')),
+                                label: entry.key.replaceFirst('u.', ''),
                               ),
                             ),
                           ),

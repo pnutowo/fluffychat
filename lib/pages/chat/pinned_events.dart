@@ -99,8 +99,10 @@ class PinnedEvents extends StatelessWidget {
             color: theme.colorScheme.onSurfaceVariant,
             icon: const Icon(Icons.push_pin),
             tooltip: L10n.of(context).unpin,
-            onPressed: controller.room.canSendEvent(EventTypes.RoomPinnedEvents)
-                ? () => controller.unpinEvent(event!.eventId)
+            onPressed:
+                event != null &&
+                    controller.room.canSendEvent(EventTypes.RoomPinnedEvents)
+                ? () => controller.unpinEvent(event.eventId)
                 : null,
           ),
           onTap: () => _displayPinnedEventsDialog(context),

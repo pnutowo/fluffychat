@@ -6,7 +6,10 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/pages/chat/chat_app_bar_chip.dart';
+import 'package:fluffychat/widgets/grok_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_code_scanner_plus/qr_code_scanner_plus.dart';
 
@@ -34,6 +37,56 @@ class QrScannerModalState extends State<QrScannerModal> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    // The Grok style leaves the camera full bleed and floats the same header
+    // chips as the chat, instead of an app bar over the viewfinder.
+    if (GrokStyle.isActive) {
+      return Scaffold(
+        backgroundColor: Colors.black,
+        body: Stack(
+          children: [
+            QRView(
+              key: qrKey,
+              onQRViewCreated: _onQRViewCreated,
+              overlay: QrScannerOverlayShape(
+                borderColor: theme.colorScheme.primary,
+                borderRadius: 10,
+                borderLength: 30,
+                borderWidth: 8,
+              ),
+            ),
+            Positioned(
+              top: MediaQuery.paddingOf(context).top + GrokStyle.headerTopInset,
+              left: FluffyThemes.headerChipMargin,
+              right: FluffyThemes.headerChipMargin,
+              child: Row(
+                children: [
+                  ChatAppBarChip.icon(
+                    tooltip: L10n.of(context).close,
+                    onTap: () => Navigator.of(context).pop(),
+                    icon: Icon(
+                      Icons.close,
+                      size: GrokStyle.closeIconSize,
+                      color: theme.headerIconColor,
+                    ),
+                  ),
+                  const SizedBox(width: GrokStyle.gap),
+                  ChatAppBarChip(
+                    child: Text(
+                      L10n.of(context).scanQrCode,
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: theme.headerIconColor,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -49,7 +102,7 @@ class QrScannerModalState extends State<QrScannerModal> {
             key: qrKey,
             onQRViewCreated: _onQRViewCreated,
             overlay: QrScannerOverlayShape(
-              borderColor: Theme.of(context).colorScheme.primary,
+              borderColor: theme.colorScheme.primary,
               borderRadius: 10,
               borderLength: 30,
               borderWidth: 8,

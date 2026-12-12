@@ -4,9 +4,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:async/async.dart';
+import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/pages/cpa_dashboard/cpa_dashboard_page.dart';
 import 'package:fluffychat/widgets/avatar.dart';
 import 'package:fluffychat/widgets/matrix.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart' hide Result;
@@ -71,6 +74,17 @@ class ClientChooserButton extends StatelessWidget {
           ],
         ),
       ),
+      if (AppSettings.cpaQuotaDashboard.value)
+        PopupMenuItem(
+          value: SettingsAction.cpaQuotaDashboard,
+          child: Row(
+            children: [
+              const Icon(Icons.account_balance_wallet_outlined),
+              const SizedBox(width: 18),
+              Text(L10n.of(context).cpaQuotaDashboard),
+            ],
+          ),
+        ),
       PopupMenuItem(
         value: SettingsAction.settings,
         child: Row(
@@ -222,6 +236,16 @@ class ClientChooserButton extends StatelessWidget {
         case SettingsAction.archive:
           context.go('/rooms/archive');
           break;
+        case SettingsAction.cpaQuotaDashboard:
+          if (kIsWeb) {
+            final uri = GoRouterState.of(context).uri;
+            context.go(uri.replace(path: '/rooms/cpa').toString());
+            break;
+          }
+          await Navigator.of(context, rootNavigator: true).push<void>(
+            MaterialPageRoute(builder: (_) => const CpaDashboardPage()),
+          );
+          break;
         case SettingsAction.setStatus:
           controller.setStatus();
           break;
@@ -238,4 +262,5 @@ enum SettingsAction {
   support,
   settings,
   archive,
+  cpaQuotaDashboard,
 }

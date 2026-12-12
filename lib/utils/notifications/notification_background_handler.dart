@@ -12,8 +12,12 @@ import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/client_manager.dart';
+import 'package:fluffychat/utils/init_with_restore.dart';
 import 'package:fluffychat/utils/notifications/push_helper.dart';
+import 'package:fluffychat/utils/persistent_error_log.dart';
+import 'package:fluffychat/utils/session_preserving_client.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter/widgets.dart' show WidgetsFlutterBinding;
 import 'package:flutter_vodozemac/flutter_vodozemac.dart' as vod;
 import 'package:go_router/go_router.dart';
 import 'package:matrix/matrix.dart';
@@ -65,6 +69,21 @@ Future<void> notificationTapBackground(
     Logs().i('Notification tap sent to main isolate!');
     return;
   }
+  WidgetsFlutterBinding.ensureInitialized();
+  PersistentErrorLog.install(background: true);
+  try {
+    await _handleNotificationTapBackground(notificationResponse);
+  } catch (error, stackTrace) {
+    Logs().e('Background notification action failed', error, stackTrace);
+    rethrow;
+  } finally {
+    await PersistentErrorLog.flush();
+  }
+}
+
+Future<void> _handleNotificationTapBackground(
+  NotificationResponse notificationResponse,
+) async {
   Logs().i(
     'Main isolate no up - Create temporary client for notification tap intend!',
   );
@@ -85,24 +104,36 @@ Future<void> notificationTapBackground(
     notificationResponse.payload ?? '',
   );
   final clientName = payload.clientName;
-  final client = clientName == null
-      ? (await ClientManager.getClients(store: store, initialize: false)).first
-      : (await ClientManager.createClient(clientName, store));
-  await client.abortSync();
-  await client.init(
-    waitForFirstSync: false,
-    waitUntilLoadCompletedLoaded: false,
-  );
-
-  if (!client.isLogged()) {
-    throw Exception('Notification tab in background but not logged in!');
-  }
+  Client? client;
   try {
+    client = clientName == null
+        ? (await ClientManager.getClients(
+            store: store,
+            initialize: false,
+          )).clients.firstOrNull
+        : await ClientManager.createClient(clientName, store);
+    if (client == null) {
+      Logs().w('Notification action deferred: no available session');
+      return;
+    }
+    await client.abortSync();
+    await client.initWithRestore(
+      preferredHomeserver: await ClientManager.selectPreferredHomeserver(
+        client,
+        store,
+      ),
+    );
+    if (!client.isLogged()) return;
     await notificationTap(notificationResponse, clients: [client]);
+  } catch (_) {
+    if (client is! SessionPreservingClient || !client.startupFailed) rethrow;
+    Logs().w('Notification action deferred: startup failed; session preserved');
   } finally {
-    await client.dispose(closeDatabase: false);
+    await client?.dispose(closeDatabase: false);
+    client?.httpClient.close();
     pushIsolateReceivePort.sendPort.send('DONE');
     IsolateNameServer.removePortNameMapping(AppConfig.pushIsolatePortName);
+    pushIsolateReceivePort.close();
   }
   return;
 }
@@ -125,6 +156,8 @@ Future<void> notificationTap(
         (client) => client.clientName == payload.clientName,
       ) ??
       clients.first;
+
+  if (!client.isLogged()) return;
 
   updateSummaryNotification(
     flutterLocalNotificationsPlugin: FlutterLocalNotificationsPlugin(),

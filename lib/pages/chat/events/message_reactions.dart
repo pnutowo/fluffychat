@@ -5,10 +5,12 @@
 
 import 'package:collection/collection.dart' show IterableExtension;
 import 'package:fluffychat/config/app_config.dart';
+import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/widgets/avatar.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:fluffychat/widgets/mxc_image.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
@@ -89,7 +91,7 @@ class MessageReactions extends StatelessWidget {
   }
 }
 
-class _Reaction extends StatelessWidget {
+class _Reaction extends StatefulWidget {
   final String reactionKey;
   final int count;
   final bool? reacted;
@@ -105,8 +107,23 @@ class _Reaction extends StatelessWidget {
   });
 
   @override
+  State<_Reaction> createState() => _ReactionState();
+}
+
+class _ReactionState extends State<_Reaction> {
+  bool _pressed = false;
+
+  void _setPressed(bool value) {
+    if (_pressed == value) return;
+    setState(() => _pressed = value);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final reactionKey = widget.reactionKey;
+    final count = widget.count;
+    final reacted = widget.reacted == true;
 
     Widget content;
     if (reactionKey.startsWith('mxc://')) {
@@ -124,30 +141,83 @@ class _Reaction extends StatelessWidget {
       }
       content = Text(renderKey.toString(), style: TextStyle(fontSize: 14));
     }
-    return Badge(
-      isLabelVisible: count > 1,
-      label: Text(count.toString()),
-      textStyle: TextStyle(fontSize: 10),
-      textColor: theme.colorScheme.onPrimary,
-      backgroundColor: theme.colorScheme.primary.withAlpha(200),
-      child: InkWell(
-        onTap: () => onTap != null ? onTap!() : null,
-        onLongPress: () => onLongPress != null ? onLongPress!() : null,
-        borderRadius: BorderRadius.circular(AppConfig.borderRadius / 2),
-        child: Container(
-          decoration: BoxDecoration(
-            color: theme.colorScheme.secondaryContainer,
-            border: Border.all(
-              color: reacted == true
-                  ? theme.colorScheme.secondary
-                  : theme.colorScheme.secondaryContainer,
-              width: 1,
+    final grok = FluffyThemes.isGrokComposer;
+    final radius = BorderRadius.circular(
+      grok ? 16 : AppConfig.borderRadius / 2,
+    );
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: (_) => _setPressed(true),
+      onPointerUp: (_) => _setPressed(false),
+      onPointerCancel: (_) => _setPressed(false),
+      child: AnimatedScale(
+        scale: _pressed ? 0.90 : 1.0,
+        duration: const Duration(milliseconds: 100),
+        curve: Curves.easeOutCubic,
+        child: Badge(
+          isLabelVisible: count > 1,
+          label: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 180),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, 0.35),
+                  end: Offset.zero,
+                ).animate(animation),
+                child: child,
+              ),
             ),
-            borderRadius: BorderRadius.circular(AppConfig.borderRadius / 2),
+            child: Text(count.toString(), key: ValueKey(count)),
           ),
-          height: 24,
-          padding: const EdgeInsets.symmetric(horizontal: 3),
-          child: content,
+          textStyle: const TextStyle(fontSize: 10),
+          textColor: theme.colorScheme.onPrimary,
+          backgroundColor: theme.colorScheme.primary.withAlpha(200),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOutCubic,
+            decoration: BoxDecoration(
+              color: grok
+                  ? (reacted
+                        ? theme.colorScheme.primary.withValues(alpha: 0.12)
+                        : theme.headerChipColor)
+                  : reacted
+                  ? theme.colorScheme.secondaryContainer
+                  : theme.colorScheme.secondaryContainer.withValues(alpha: 0.7),
+              border: Border.all(
+                color: grok
+                    ? (reacted
+                          ? theme.colorScheme.primary
+                          : theme.headerChipBorderColor)
+                    : reacted
+                    ? theme.colorScheme.secondary
+                    : theme.colorScheme.secondaryContainer,
+                width: 1,
+              ),
+              borderRadius: radius,
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: widget.onTap == null
+                    ? null
+                    : () {
+                        HapticFeedback.selectionClick();
+                        widget.onTap!();
+                      },
+                onLongPress: widget.onLongPress,
+                borderRadius: radius,
+                child: Container(
+                  height: 24,
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: content,
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );

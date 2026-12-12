@@ -11,15 +11,40 @@ import 'package:fluffychat/utils/matrix_sdk_extensions/flutter_matrix_dart_sdk_d
 import 'package:matrix/matrix.dart';
 import 'package:path/path.dart' as path;
 
-const notificationAvatarDimension = 128;
+/// Target dimension for circular notification person icons (crisp on 3.5x-4x
+/// Android screens; requesting `scale` at 256px also avoids Synapse's small
+/// 96x96 `crop` thumbnail bucket).
+const notificationAvatarDimension = 256;
+
+/// Target dimension for Android Adaptive Shortcut bitmaps (384px total canvas
+/// yields ~256px inside the 72/108dp adaptive icon safe zone).
+const notificationShortcutAvatarDimension = 384;
 
 extension NotificationAvatarExtension on Client {
+  Future<Uint8List?> _tryDownloadRawNotificationAvatar(Uri? avatar) async {
+    if (avatar == null) return null;
+    try {
+      return await downloadMxcCached(
+        avatar,
+        thumbnailMethod: ThumbnailMethod.scale,
+        width: notificationAvatarDimension,
+        height: notificationAvatarDimension,
+        animated: false,
+        isThumbnail: true,
+        rounded: false,
+      ).timeout(const Duration(seconds: 3));
+    } catch (e, s) {
+      Logs().e('Unable to get avatar picture', e, s);
+      return null;
+    }
+  }
+
   Future<Uint8List?> tryDownloadNotificationAvatar(Uri? avatar) async {
     if (avatar == null) return null;
     try {
       return await downloadMxcCached(
         avatar,
-        thumbnailMethod: ThumbnailMethod.crop,
+        thumbnailMethod: ThumbnailMethod.scale,
         width: notificationAvatarDimension,
         height: notificationAvatarDimension,
         animated: false,
@@ -28,6 +53,22 @@ extension NotificationAvatarExtension on Client {
       ).timeout(const Duration(seconds: 3));
     } catch (e, s) {
       Logs().e('Unable to get avatar picture', e, s);
+      return null;
+    }
+  }
+
+  /// Downloads and formats a high-resolution avatar suited for Android
+  /// `Icon.createWithAdaptiveBitmap` conversation shortcuts.
+  Future<Uint8List?> tryDownloadNotificationShortcutAvatar(Uri? avatar) async {
+    final rawBytes = await _tryDownloadRawNotificationAvatar(avatar);
+    if (rawBytes == null) return null;
+    try {
+      return await renderAdaptiveShortcutIconPng(
+        rawBytes,
+        notificationShortcutAvatarDimension,
+      );
+    } catch (e, s) {
+      Logs().e('Unable to render adaptive shortcut avatar', e, s);
       return null;
     }
   }

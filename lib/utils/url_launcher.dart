@@ -6,10 +6,13 @@
 import 'package:collection/collection.dart' show IterableExtension;
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/utils/clipboard_utils.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/show_ok_cancel_alert_dialog.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/user_dialog.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
+import 'package:fluffychat/widgets/grok_widgets.dart';
 import 'package:fluffychat/widgets/matrix.dart';
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
@@ -49,7 +52,8 @@ class UrlLauncher {
       return;
     }
 
-    if (name != null && url != name) {
+    final isHttpUrl = {'https', 'http'}.contains(uri.scheme.toLowerCase());
+    if (!GrokStyle.isActive && name != null && url != name) {
       // If there is a name which differs from the url, we need to make sure
       // that the user can see the actual url before opening the browser.
       final consent = await showOkCancelAlertDialog(
@@ -62,7 +66,7 @@ class UrlLauncher {
       if (consent != OkCancelResult.ok) return;
     }
 
-    if (!{'https', 'http'}.contains(uri.scheme)) {
+    if (!isHttpUrl) {
       // just launch non-https / non-http uris directly
 
       // we need to transmute geo URIs on every platform
@@ -107,6 +111,16 @@ class UrlLauncher {
         SnackBar(content: Text(l10n.cantOpenUri(url!))),
       );
       return;
+    }
+
+    if (GrokStyle.isActive) {
+      final confirmed = await showGrokExternalLinkSheet(
+        context,
+        rawUrl: url!,
+        uri: uri,
+        displayName: (name != null && name != url) ? name : null,
+      );
+      if (confirmed != true) return;
     }
     // okay, we have either an http or an https URI.
     // As some platforms have issues with opening unicode URLs, we are going to help
@@ -255,5 +269,236 @@ class UrlLauncher {
         noProfileWarning: noProfileWarning,
       );
     }
+  }
+}
+
+/// Grok-style external link confirmation sheet with site favicon badge,
+/// plain-HTTP security warning, selectable URL preview, and Copy / Open actions.
+Future<bool?> showGrokExternalLinkSheet(
+  BuildContext context, {
+  required String rawUrl,
+  required Uri uri,
+  String? displayName,
+}) {
+  final l10n = L10n.of(context);
+  final host = uri.host;
+  final isPlainHttp = uri.scheme.toLowerCase() == 'http';
+  final isZh =
+      Localizations.localeOf(context).languageCode.toLowerCase() == 'zh';
+
+  return showModalBottomSheet<bool>(
+    context: context,
+    useSafeArea: true,
+    backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(GrokStyle.actionSheetRadius),
+      ),
+    ),
+    builder: (ctx) {
+      final theme = Theme.of(ctx);
+      final hostSubtitle = isPlainHttp
+          ? (isZh ? '$host · 非加密 HTTP 连接' : '$host · Unencrypted HTTP')
+          : host;
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 22),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: GrokStyle.actionSheetHandleWidth,
+                height: GrokStyle.actionSheetHandleHeight,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.onSurfaceVariant.withAlpha(90),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                _GrokSiteFaviconBadge(host: host, size: 30),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.openLinkInBrowser,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        hostSubtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: isPlainHttp
+                              ? const Color(0xFFF59E0B)
+                              : theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            if (displayName != null && displayName.trim().isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Text(
+                displayName.trim(),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHighest.withAlpha(110),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: theme.dividerColor.withAlpha(110),
+                ),
+              ),
+              child: SelectableText(
+                rawUrl,
+                maxLines: 4,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontFamily: 'RobotoMono',
+                  height: 1.4,
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      copyTextToClipboard(rawUrl);
+                      Navigator.of(ctx).pop(false);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(l10n.copiedToClipboard),
+                          duration: const Duration(seconds: 1),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.copy_rounded, size: 16),
+                    label: Text(l10n.copy),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: () => Navigator.of(ctx).pop(true),
+                    icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                    label: Text(l10n.open),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+class _GrokSiteFaviconBadge extends StatelessWidget {
+  final String host;
+  final double size;
+
+  const _GrokSiteFaviconBadge({required this.host, this.size = 24});
+
+  @override
+  Widget build(BuildContext context) {
+    final lower = host.toLowerCase();
+    final radius = BorderRadius.circular(size * 0.28);
+    if (lower.contains('youtube.com') || lower.contains('youtu.be')) {
+      return Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: const Color(0xFFFF0033),
+          borderRadius: radius,
+        ),
+        child: Icon(
+          Icons.play_arrow_rounded,
+          size: size * 0.72,
+          color: Colors.white,
+        ),
+      );
+    }
+    if (lower == 'x.com' ||
+        lower.endsWith('.x.com') ||
+        lower.contains('twitter.com')) {
+      return Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: radius,
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          '𝕏',
+          style: TextStyle(
+            color: Colors.black,
+            fontSize: size * 0.64,
+            fontWeight: FontWeight.w800,
+            height: 1,
+          ),
+        ),
+      );
+    }
+    if (lower.contains('github.com')) {
+      return Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: const Color(0xFF24292F),
+          borderRadius: radius,
+        ),
+        child: Icon(
+          Icons.code_rounded,
+          size: size * 0.66,
+          color: Colors.white,
+        ),
+      );
+    }
+
+    final fallbackIcon = Icon(
+      Icons.public_rounded,
+      size: size * 0.66,
+      color: const Color(0xFF1F2328),
+    );
+    return ClipRRect(
+      borderRadius: radius,
+      child: Container(
+        width: size,
+        height: size,
+        color: Colors.white,
+        alignment: Alignment.center,
+        child: kIsWeb
+            ? fallbackIcon
+            : Image.network(
+                'https://$host/favicon.ico',
+                width: size * 0.78,
+                height: size * 0.78,
+                fit: BoxFit.contain,
+                errorBuilder: (_, _, _) => fallbackIcon,
+              ),
+      ),
+    );
   }
 }

@@ -22,6 +22,7 @@ import 'package:fluffychat/utils/size_string.dart';
 import 'package:fluffychat/utils/start_push_foreground_service.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/adaptive_dialog_action.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/dialog_text_field.dart';
+import 'package:fluffychat/widgets/grok_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart' hide Result;
 import 'package:mime/mime.dart';
@@ -245,8 +246,9 @@ class SendFileDialogState extends State<SendFileDialog> {
         final sizeString =
             snapshot.data ?? L10n.of(context).calculatingFileSize;
 
-        return AlertDialog.adaptive(
-          title: Text(sendStr),
+        return _confirmationDialog(
+          title: sendStr,
+          onSend: () => _send(uniqueFileType),
           content: SizedBox(
             width: 256,
             child: SingleChildScrollView(
@@ -460,19 +462,45 @@ class SendFileDialogState extends State<SendFileDialog> {
               ),
             ),
           ),
-          actions: <Widget>[
-            AdaptiveDialogAction(
-              onPressed: () =>
-                  Navigator.of(context, rootNavigator: false).pop(),
-              child: Text(L10n.of(context).cancel),
-            ),
-            AdaptiveDialogAction(
-              onPressed: () => _send(uniqueFileType),
-              child: Text(L10n.of(context).send),
-            ),
-          ],
         );
       },
+    );
+  }
+
+  Widget _confirmationDialog({
+    required String title,
+    required VoidCallback onSend,
+    required Widget content,
+  }) {
+    if (GrokStyle.isActive) {
+      return AlertDialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        title: Text(title, style: Theme.of(context).textTheme.titleLarge),
+        content: content,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(L10n.of(context).cancel),
+          ),
+          FilledButton(onPressed: onSend, child: Text(L10n.of(context).send)),
+        ],
+      );
+    }
+    return AlertDialog.adaptive(
+      title: Text(title),
+      content: content,
+      actions: <Widget>[
+        AdaptiveDialogAction(
+          onPressed: () => Navigator.of(context, rootNavigator: false).pop(),
+          child: Text(L10n.of(context).cancel),
+        ),
+        AdaptiveDialogAction(
+          onPressed: onSend,
+          child: Text(L10n.of(context).send),
+        ),
+      ],
     );
   }
 }

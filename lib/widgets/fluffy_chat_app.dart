@@ -11,8 +11,10 @@ import 'package:fluffychat/config/routes.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/utils/session_preserving_client.dart';
 import 'package:fluffychat/widgets/app_lock.dart';
 import 'package:fluffychat/widgets/layouts/call_overlay.dart';
+import 'package:fluffychat/widgets/session_startup_gate.dart';
 import 'package:fluffychat/widgets/theme_builder.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,7 +27,9 @@ import 'matrix.dart';
 class FluffyChatApp extends StatelessWidget {
   final Widget? testWidget;
   final List<Client> clients;
+  final List<String> unavailableClientNames;
   final ({String? pincode, bool useBiometrics}) appLockSettings;
+  final bool lockStorageUnavailable;
   final SharedPreferences store;
   final Locale? locale;
 
@@ -33,8 +37,10 @@ class FluffyChatApp extends StatelessWidget {
     super.key,
     this.testWidget,
     required this.clients,
+    this.unavailableClientNames = const [],
     required this.store,
     required this.appLockSettings,
+    this.lockStorageUnavailable = false,
     this.locale,
   });
 
@@ -108,14 +114,26 @@ class FluffyChatApp extends StatelessWidget {
         builder: (context, child) => AppLockWidget(
           pincode: appLockSettings.pincode,
           useBiometrics: appLockSettings.useBiometrics,
-          isLoggedIn: clients.any((client) => client.isLogged()),
+          storageUnavailable: lockStorageUnavailable,
+          isLoggedIn:
+              unavailableClientNames.isNotEmpty ||
+              clients.any(
+                (client) =>
+                    client.isLogged() ||
+                    (client is SessionPreservingClient && client.startupFailed),
+              ),
           // Need a navigator above the Matrix widget for
           // displaying dialogs
-          child: Matrix(
+          child: SessionStartupGate(
             clients: clients,
+            unavailableClientNames: unavailableClientNames,
             store: store,
-            child: CallOverlay(
-              child: testWidget ?? child ?? const SizedBox.shrink(),
+            builder: (readyClients) => Matrix(
+              clients: readyClients,
+              store: store,
+              child: CallOverlay(
+                child: testWidget ?? child ?? const SizedBox.shrink(),
+              ),
             ),
           ),
         ),

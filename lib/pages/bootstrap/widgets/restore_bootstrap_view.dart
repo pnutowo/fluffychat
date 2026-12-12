@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:fluffychat/config/app_config.dart';
+import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/bootstrap/view_model/bootstrap_view_model.dart';
 import 'package:fluffychat/pages/key_verification/key_verification_dialog.dart';
@@ -11,6 +12,7 @@ import 'package:fluffychat/utils/date_time_extension.dart';
 import 'package:fluffychat/utils/localized_exception_extension.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/device_extension.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/show_ok_cancel_alert_dialog.dart';
+import 'package:fluffychat/widgets/grok_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/encryption/utils/key_verification.dart';
 import 'package:matrix/matrix.dart';
@@ -23,6 +25,7 @@ class RestoreBootstrapView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isGrok = GrokStyle.isActive;
     final keyVerification = viewModel.value.keyVerification;
     if (keyVerification != null) {
       Logs().v('Key verification state:', keyVerification.state);
@@ -44,7 +47,10 @@ class RestoreBootstrapView extends StatelessWidget {
             .toList() ??
         [];
     return ListView(
-      padding: const EdgeInsets.all(16.0),
+      padding: EdgeInsets.symmetric(
+        horizontal: isGrok ? GrokStyle.cardMargin : 16.0,
+        vertical: 16.0,
+      ),
       children: [
         if (keyVerification != null) ...[
           ListTile(
@@ -70,14 +76,21 @@ class RestoreBootstrapView extends StatelessWidget {
                   ? L10n.of(context).noKeysTransmitted
                   : L10n.of(context).restoreBootstrapDevicesDescription,
 
-              style: TextStyle(fontSize: 14),
+              style: TextStyle(
+                fontSize: 14,
+                color: isGrok ? theme.grokSubtitleColor : null,
+              ),
             ),
           ),
           const SizedBox(height: 16),
           Material(
-            color: theme.colorScheme.surfaceContainer,
+            color: isGrok
+                ? theme.grokCardColor
+                : theme.colorScheme.surfaceContainer,
             clipBehavior: Clip.hardEdge,
-            borderRadius: BorderRadius.circular(AppConfig.borderRadius),
+            borderRadius: BorderRadius.circular(
+              isGrok ? GrokStyle.cardRadius : AppConfig.borderRadius,
+            ),
             child: ConstrainedBox(
               constraints: BoxConstraints(maxHeight: 128),
               child: Scrollbar(
@@ -125,55 +138,49 @@ class RestoreBootstrapView extends StatelessWidget {
           Text(
             L10n.of(context).restoreBootstrapEmptyDevicesDescription,
             textAlign: .center,
+            style: isGrok
+                ? TextStyle(fontSize: 14, color: theme.grokSubtitleColor)
+                : null,
           ),
           const SizedBox(height: 32),
         ],
-        TextField(
+        GrokField(
           readOnly: viewModel.value.isLoading,
           obscureText: viewModel.value.obscureText,
           controller: viewModel.enterPassphraseOrRecovController,
           minLines: 1,
           maxLines: viewModel.value.obscureText ? 1 : 4,
           onSubmitted: (_) => viewModel.unlock(context),
-          decoration: InputDecoration(
-            hintText: L10n.of(context).passphraseOrKey,
-            prefixIcon: IconButton(
-              icon: Icon(
-                viewModel.value.obscureText
-                    ? Icons.visibility_outlined
-                    : Icons.visibility_off_outlined,
-              ),
-              onPressed: viewModel.toggleObscureText,
+          hintText: L10n.of(context).passphraseOrKey,
+          prefix: IconButton(
+            icon: Icon(
+              viewModel.value.obscureText
+                  ? Icons.visibility_outlined
+                  : Icons.visibility_off_outlined,
+              color: theme.composerIconColor,
             ),
-            errorText: viewModel.value.unlockWithError?.toLocalizedString(
-              context,
-            ),
-            errorMaxLines: 4,
-            suffixIcon: viewModel.value.isLoading
-                ? SizedBox.square(
-                    dimension: 32,
-                    child: Center(
-                      child: CircularProgressIndicator.adaptive(strokeWidth: 2),
-                    ),
-                  )
-                : TextButton(
-                    style: TextButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(
-                          AppConfig.borderRadius / 2,
-                        ),
-                      ),
-                    ),
-                    onPressed: viewModel.value.passphraseOrRecoveryKeyEntered
-                        ? () => viewModel.unlock(context)
-                        : () => viewModel.openRecoveryKeyFile(context),
-                    child: Text(
-                      viewModel.value.passphraseOrRecoveryKeyEntered
-                          ? L10n.of(context).unlock
-                          : L10n.of(context).openFile,
-                    ),
-                  ),
+            onPressed: viewModel.toggleObscureText,
           ),
+          errorText: viewModel.value.unlockWithError?.toLocalizedString(
+            context,
+          ),
+          suffixIcon: viewModel.value.isLoading
+              ? SizedBox.square(
+                  dimension: 32,
+                  child: Center(
+                    child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+                  ),
+                )
+              : TextButton(
+                  onPressed: viewModel.value.passphraseOrRecoveryKeyEntered
+                      ? () => viewModel.unlock(context)
+                      : () => viewModel.openRecoveryKeyFile(context),
+                  child: Text(
+                    viewModel.value.passphraseOrRecoveryKeyEntered
+                        ? L10n.of(context).unlock
+                        : L10n.of(context).openFile,
+                  ),
+                ),
         ),
         const SizedBox(height: 16),
         TextButton(

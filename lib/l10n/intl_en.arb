@@ -1,4 +1,146 @@
 {
+    "voiceDictation": "Voice to text",
+    "voiceDictationListening": "Listening…",
+    "voiceDictationFinishing": "Finishing…",
+    "voiceDictationUnavailable": "No Android speech recognition service is available on this device.",
+    "voiceDictationNoMatch": "No speech recognized.",
+    "voiceDictationFailed": "Speech recognition failed ({reason}).",
+    "@voiceDictationFailed": {
+        "type": "String",
+        "placeholders": {
+            "reason": {
+                "type": "String"
+            }
+        }
+    },
+    "voiceDictationStop": "Finish dictation",
+    "chatSectionDisplay": "Message display",
+    "chatSectionInput": "Input & gestures",
+    "chatSectionSpacesAndEmotes": "Spaces & emojis",
+    "otherDevices": "Other devices",
+    "advancedConfigShort": "Advanced",
+    "configSearchHint": "Search settings",
+    "manualConfigWarning": "Manual changes are untested and may cause errors.",
+    "logCritical": "Critical",
+    "logError": "Error",
+    "logWarning": "Warning",
+    "logInfo": "Info",
+    "logDebug": "Debug",
+    "logVerbose": "Verbose",
+    "chatSelectionCount": "{count} selected",
+    "@chatSelectionCount": {"placeholders": {"count": {"type": "int"}}},
+    "copyRecentLogs": "Copy recent logs",
+    "voiceDictationSettingsDescription": "Choose recognition engine, language, or custom Whisper STT endpoint",
+    "voiceDictationSectionBackend": "Recognition backend",
+    "voiceDictationBackendAndroid": "Android system speech",
+    "voiceDictationBackendAndroidDescription": "Uses system speech recognition with automatic engine fallback",
+    "voiceDictationBackendCustomStt": "Custom STT (Whisper / OpenAI)",
+    "voiceDictationBackendCustomSttDescription": "Sends recorded audio to a compatible /v1/audio/transcriptions server",
+    "voiceDictationWebSttOnlyHint": "This platform uses the custom Whisper / OpenAI STT endpoint configured below",
+    "voiceDictationSectionLanguage": "Recognition language",
+    "voiceDictationLanguageLabel": "Language",
+    "voiceDictationLanguageAuto": "Follow system language",
+    "voiceDictationSectionAndroidEngine": "Android speech engine",
+    "voiceDictationEngineAuto": "Auto (smart fallback)",
+    "voiceDictationEngineAutoDescription": "Automatically switches between system and installed engines on errors",
+    "voiceDictationEngineDefaultBadge": "System default",
+    "voiceDictationRefreshEngines": "Refresh engine list",
+    "voiceDictationNoEnginesFound": "No Android speech recognition services detected",
+    "voiceDictationSectionCustomStt": "Custom STT server",
+    "voiceDictationSttUrlLabel": "Server URL",
+    "voiceDictationSttUrlHint": "https://api.openai.com/v1 or http://192.168.x.x:8000",
+    "voiceDictationSttUrlInvalid": "Enter a valid http:// or https:// URL",
+    "voiceDictationSttNotConfigured": "Not configured",
+    "voiceDictationSttModelLabel": "Model",
+    "voiceDictationSttApiKeyLabel": "API Key (optional)",
+    "voiceDictationSttApiKeyConfigured": "Configured · Tap to update or clear",
+    "voiceDictationSttApiKeyNotSet": "Not set (leave empty for local servers without auth)",
+    "voiceDictationSectionTest": "Test recognition",
+    "voiceDictationTestStart": "Start test",
+    "voiceDictationTestStop": "Stop test",
+    "voiceDictationTestIdleHint": "Tap to verify microphone permission and current engine",
+    "voiceDictationTestEngineActive": "Engine: {engine}",
+    "@voiceDictationTestEngineActive": {
+        "type": "String",
+        "placeholders": {
+            "engine": {
+                "type": "String"
+            }
+        }
+    },
+    "voiceDictationSectionCurrentStatus": "Current status",
+    "voiceDictationStatusNeedPresetOrUrl": "Pick a preset or enter an STT server URL below",
+    "voiceDictationStatusNeedApiKey": "Server selected · Fill in API Key to enable",
+    "voiceDictationSttPresetLabel": "Provider presets",
+    "voiceDictationSttPresetHint": "One-tap free & popular STT services (SiliconFlow, Groq, Xiaomi MiMo, Zhipu…)",
+    "voiceDictationPresetApplied": "Applied preset: {preset}",
+    "@voiceDictationPresetApplied": {
+        "type": "String",
+        "placeholders": {
+            "preset": {
+                "type": "String"
+            }
+        }
+    },
+    "voiceDictationSttApiKeyDialogHint": "Stored securely on device. Leave blank and confirm to clear.",
+    "voiceDictationOpenKeyPortal": "Get {provider} API Key",
+    "@voiceDictationOpenKeyPortal": {
+        "type": "String",
+        "placeholders": {
+            "provider": {
+                "type": "String"
+            }
+        }
+    },
+    "voiceDictationAndroidFallbackTip": "Tip: If Android system speech is blocked on this ROM, switch to a free Custom STT preset above (SiliconFlow / Groq / Xiaomi MiMo).",
+    "voiceDictationSttCustomOption": "Custom",
+    "voiceDictationApiKeySavedInline": "Encrypted & saved for this provider",
+    "voiceDictationApiKeySaved": "API Key saved",
+    "voiceDictationApiKeyCleared": "API Key cleared",
+    "voiceDictationClipboardEmpty": "Clipboard is empty",
+    "voiceDictationPaste": "Paste",
+    "voiceDictationShowKey": "Show API Key",
+    "voiceDictationHideKey": "Hide API Key",
+    "voiceDictationAdvancedShow": "Advanced (model: {model})",
+    "@voiceDictationAdvancedShow": {
+        "type": "String",
+        "placeholders": {
+            "model": {
+                "type": "String"
+            }
+        }
+    },
+    "voiceDictationAdvancedHide": "Hide advanced parameters",
+    "voiceDictationSaveEndpoint": "Save endpoint & model",
+    "voiceDictationEndpointSaved": "STT endpoint saved",
+    "voiceDictationStatusReady": "Ready",
+    "voiceDictationStatusAlmostReady": "API Key required",
+    "cpaSaveAndConnect": "Save & connect",
+    "cpaWebMixedContentWarning": "This Web app is opened over HTTPS, so browsers block requests to a LAN HTTP CPA address. Use HTTPS for CPA (e.g. via reverse proxy) or open this app over LAN HTTP.",
+    "cpaWebLoopbackHint": "127.0.0.1 / localhost points to your browser's own device, not a remote server. Enter the reachable server URL if CPA runs remotely.",
+    "cpaWebCorsDiagnostic": "Browser requests to CPA require CORS headers (Access-Control-Allow-Origin and Access-Control-Allow-Headers: Authorization, Content-Type). Check your CPA / reverse proxy settings or open the full management page.",
+    "predictiveBackAnimation": "Predictive back animation",
+    "predictiveBackAnimationDescription": "Preview the previous page while swiping back in supported app screens. Turn off if a menu returns to the wrong page. Android system animations may still appear.",
+    "sessionRecoveryBackupMissing": "Local encryption account and secure session backup are missing.",
+    "sessionRecoveryBackupMissingKeys": "The secure session backup contains no encryption account.",
+    "sessionRecoveryBackupMismatch": "The secure backup belongs to a different user or device and cannot be used for this session.",
+    "sessionRecoveryReasonUnknown": "Previously marked for recovery; retry to check the specific reason. Existing local data is retained.",
+    "pendingSessions": "Sessions awaiting recovery",
+    "pendingSessionsHelp": "These sessions are preserved but are not retried automatically and do not block working accounts. You can request another attempt on the next app startup. No account data will be deleted.",
+    "noPendingSessions": "No sessions awaiting recovery.",
+    "sessionRecoveryMissingKeys": "Encryption account missing from local recovery data.",
+    "sessionRecoveryRetryNextStart": "Retry next startup",
+    "sessionRecoveryRetryScheduled": "Retry enabled. Close and reopen the app to try again; your current session is unchanged.",
+    "sessionStartupPreserved": "Some accounts could not be initialized. Their local data has been preserved. Retry, or continue with other accounts or a new login. If encryption data is missing, recover your keys using your recovery key or another verified device. Continuing does not delete the failed accounts.",
+    "sessionStartupContinue": "Continue with another session",
+    "endpointSwitchDnsFailure": "Could not resolve this address. Check your network and DNS settings.",
+    "endpointSwitchTimeout": "The address check timed out. Try again when the connection is stable.",
+    "endpointSwitchTlsFailure": "Could not establish a secure connection. Check the server certificate.",
+    "endpointSwitchCredentialsExpired": "Your login credentials are missing or expired. Wait for the session to refresh, then try again.",
+    "endpointSwitchServerRejected": "The server rejected the address check. Check access permissions and proxy configuration.",
+    "endpointSwitchInvalidResponse": "This address did not return a valid Matrix response. Check the server address and proxy configuration.",
+    "endpointSwitchSessionChanged": "Your session changed during the switch. Please try again.",
+    "endpointSwitchStorageFailure": "Could not save the address switch locally. Please try again and check the logs if it persists.",
     "editImage": "Edit image",
     "@editImage": {
         "type": "String",
@@ -247,6 +389,588 @@
     "sendTypingNotifications": "Send typing notifications",
     "swipeRightToLeftToReply": "Swipe right to left to reply",
     "sendOnEnter": "Send on enter",
+    "cpaQuotaDashboard": "CPA quota dashboard",
+    "cpaQuotaDashboardUrl": "CPA management page URL",
+    "cpaQuotaDashboardNotConfigured": "Not configured. Tap to set the dashboard URL.",
+    "cpaManagementPageUrlHint": "https://…",
+    "cpaManagementPageUrlDescription": "Optional browser page for the full CPA management UI. Leave empty to open this CPA server's /management.html.",
+    "cpaManagementPageUrlDefault": "Uses this CPA server's /management.html",
+    "cpaManagementConnection": "CPA connection",
+    "cpaManagementServerUrl": "CPA server URL",
+    "cpaManagementServerUrlHint": "http://127.0.0.1:8317",
+    "cpaManagementKey": "CPA management key",
+    "cpaManagementKeyStored": "The management key is stored securely on this device.",
+    "cpaManagementKeyNotStored": "The management key is not configured.",
+    "cpaManagementKeyWebWarning": "On Web, the key is stored encrypted in this browser (WebCrypto on HTTPS/localhost, or bound to your active Matrix session on LAN HTTP). Avoid saving it on shared or public devices.",
+    "cpaNativeKeyStorage": "Native builds use system secure storage. Web builds save the key in this browser's local storage.",
+    "cpaWebCorsWarning": "Web builds require CPA to allow requests from this app's origin. If the connection is blocked, use the full CPA management page.",
+    "cpaConfigureKey": "Configure key",
+    "cpaOpenManagementPage": "Open CPA management page",
+    "cpaStaleData": "Refresh failed. Some quotas may show the last successful result.",
+    "cpaRefresh": "Refresh",
+    "cpaAccounts": "Accounts",
+    "cpaQuotaOverviewTitle": "Quota overview",
+    "cpaQuotaOverview": "{accounts} accounts · {loaded} quotas loaded · {attention} need attention",
+    "@cpaQuotaOverview": {
+        "type": "String",
+        "placeholders": {
+            "accounts": { "type": "int" },
+            "loaded": { "type": "int" },
+            "attention": { "type": "int" }
+        }
+    },
+    "cpaAllProviders": "All providers",
+    "cpaNoMatchingAccounts": "No accounts match this provider.",
+    "cpaNoAccounts": "No CPA accounts found.",
+    "cpaQuotaDetailsUnavailable": "Provider-specific quotas are loaded below when supported. Refresh queries each account's read-only provider quota; unsupported accounts can be inspected in the full CPA management page.",
+    "cpaQuota": "Quota",
+    "cpaQuotaUnsupported": "This provider is not supported in the embedded quota view.",
+    "cpaQuotaUnavailable": "This account is unavailable or has no usable auth index.",
+    "cpaQuotaFetchFailed": "Could not load this account's quota.",
+    "cpaQuotaNoData": "The provider returned no quota data.",
+    "cpaQuotaNoPercentage": "No percentage reported",
+    "cpaQuotaWindowFiveHour": "5-hour limit",
+    "cpaQuotaWindowWeekly": "Weekly limit",
+    "cpaQuotaWindowMonthly": "Monthly limit",
+    "cpaQuotaAmount": "Usage: {amount}",
+    "@cpaQuotaAmount": {
+        "type": "String",
+        "placeholders": {
+            "amount": { "type": "String" }
+        }
+    },
+    "cpaQuotaUsage": "{used}% used · {remaining}% remaining",
+    "@cpaQuotaUsage": {
+        "type": "String",
+        "placeholders": {
+            "used": {},
+            "remaining": {}
+        }
+    },
+    "cpaQuotaResetsAt": "Resets: {time}",
+    "@cpaQuotaResetsAt": {
+        "type": "String",
+        "placeholders": {
+            "time": {}
+        }
+    },
+    "cpaAccountStatus": "Status",
+    "cpaStatusUnavailable": "Unavailable",
+    "cpaStatusUnknown": "Unknown",
+    "cpaInvalidManagementUrl": "Use HTTPS for public servers. HTTP is allowed for localhost and private network addresses.",
+    "cpaInvalidManagementKey": "The CPA management key was rejected.",
+    "cpaManagementApiUnavailable": "The CPA management API was not found at this URL.",
+    "cpaConnectionError": "Unable to connect to CPA.",
+    "cpaInvalidResponse": "CPA returned an invalid response.",
+    "cpaSecureStorageError": "The management key could not be stored securely.",
+    "cpaRemoveManagementKey": "Remove management key",
+    "cpaRemoveManagementKeyConfirmation": "Remove the CPA management key from this device?",
+    "cpaLastRefresh": "Last refresh: {time}",
+    "@cpaLastRefresh": {
+        "type": "String",
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "cpaRequestStats": "Requests: {success} succeeded · {failed} failed",
+    "@cpaRequestStats": {
+        "type": "String",
+        "placeholders": {
+            "success": {
+                "type": "int"
+            },
+            "failed": {
+                "type": "int"
+            }
+        }
+    },
+    "cpaRefreshQuota": "Refresh quota",
+    "cpaResetQuota": "Reset quota",
+    "cpaResetQuotaConfirmTitle": "Reset Codex quota?",
+    "cpaResetQuotaConfirmMessage": "This will consume 1 active reset credit for {account} to immediately reset its rate limit.",
+    "@cpaResetQuotaConfirmMessage": {
+        "type": "String",
+        "placeholders": {
+            "account": { "type": "String" }
+        }
+    },
+    "cpaResetQuotaSuccess": "Quota reset successfully.",
+    "cpaResetQuotaFailed": "Failed to reset quota: {error}",
+    "@cpaResetQuotaFailed": {
+        "type": "String",
+        "placeholders": {
+            "error": { "type": "String" }
+        }
+    },
+    "cpaPlanLabel": "Plan",
+    "cpaRenewalTimeLabel": "Renewal",
+    "cpaCreditBalanceLabel": "Credit balance",
+    "cpaCreditUnlimited": "Unlimited",
+    "cpaActiveResetsLabel": "Active resets",
+    "cpaActiveResetExpiryTitle": "Active reset expiry ({tz})",
+    "@cpaActiveResetExpiryTitle": {
+        "type": "String",
+        "placeholders": {
+            "tz": { "type": "String" }
+        }
+    },
+    "cpaActiveResetNth": "#{index}",
+    "@cpaActiveResetNth": {
+        "type": "String",
+        "placeholders": {
+            "index": { "type": "int" }
+        }
+    },
+    "cpaCreditOverageLabel": "Use credits after limit",
+    "cpaCreditOverageUnknown": "Unknown",
+    "cpaCreditOverageAllowed": "Allowed",
+    "cpaCreditOverageBlocked": "Blocked",
+    "cpaCreditOverageSaving": "Saving…",
+    "cpaCreditOverageUnconfirmed": "Unconfirmed",
+    "cpaCreditOverageManage": "Settings",
+    "cpaCreditOverageDialogMessage": "Choose whether {account} may consume personal credits after hitting the plan limit. Current value is write-only until confirmed in this session.",
+    "@cpaCreditOverageDialogMessage": {
+        "type": "String",
+        "placeholders": {
+            "account": { "type": "String" }
+        }
+    },
+    "cpaCreditOverageAllowAction": "Allow credits",
+    "cpaCreditOverageBlockAction": "Disable credits",
+    "cpaCreditOverageUpdated": "Credit overage setting updated.",
+    "cpaCreditOverageFailed": "Failed to update setting: {error}",
+    "@cpaCreditOverageFailed": {
+        "type": "String",
+        "placeholders": {
+            "error": { "type": "String" }
+        }
+    },
+    "cpaQuotaRemaining": "{percent}% left",
+    "@cpaQuotaRemaining": {
+        "type": "String",
+        "placeholders": {
+            "percent": { "type": "String" }
+        }
+    },
+    "cpaQuotaAvailable": "Available",
+    "cpaQuotaWindowDaily": "Daily limit",
+    "cpaAntigravityGroupGemini": "GEMINI MODELS",
+    "cpaAntigravityGroupClaudeGpt": "CLAUDE & GPT MODELS",
+    "cpaAntigravityModelsTitle": "Models in this group",
+    "cpaAntigravityRefreshIn": "Refreshes in {duration}",
+    "@cpaAntigravityRefreshIn": {
+        "type": "String",
+        "placeholders": {
+            "duration": { "type": "String" }
+        }
+    },
+    "cpaXaiPayAsYouGoLabel": "Pay-as-you-go",
+    "cpaXaiPayAsYouGoDisabled": "Disabled",
+    "cpaXaiResetPrefix": "Reset",
+    "cpaXaiPrepaidBalanceLabel": "Prepaid",
+    "cpaXaiSharedBreakdownTitle": "Usage breakdown (shared quota)",
+    "cpaXaiProductUsed": "{product} used: {value}",
+    "@cpaXaiProductUsed": {
+        "type": "String",
+        "placeholders": {
+            "product": { "type": "String" },
+            "value": { "type": "String" }
+        }
+    },
+    "cpaXaiTemporarilyUnavailable": "xAI temporarily unavailable",
+    "cpaXaiMonthlyCredits": "Monthly credits",
+    "cpaXaiPaidActive": "Paid API active",
+    "cpaClaudeExtraUsageLabel": "Extra usage",
+    "cpaClaudeExtraUsageEnabled": "Enabled",
+    "cpaClaudeExtraUsageDisabled": "Disabled",
+    "cpaTimeInDays": "in {count}d",
+    "@cpaTimeInDays": {
+        "type": "String",
+        "placeholders": { "count": { "type": "int" } }
+    },
+    "cpaTimeInHours": "in {count}h",
+    "@cpaTimeInHours": {
+        "type": "String",
+        "placeholders": { "count": { "type": "int" } }
+    },
+    "cpaTimeInMinutes": "in {count}m",
+    "@cpaTimeInMinutes": {
+        "type": "String",
+        "placeholders": { "count": { "type": "int" } }
+    },
+    "cpaTimeDaysAgo": "{count}d ago",
+    "@cpaTimeDaysAgo": {
+        "type": "String",
+        "placeholders": { "count": { "type": "int" } }
+    },
+    "cpaTimeHoursAgo": "{count}h ago",
+    "@cpaTimeHoursAgo": {
+        "type": "String",
+        "placeholders": { "count": { "type": "int" } }
+    },
+    "cpaTimeMinutesAgo": "{count}m ago",
+    "@cpaTimeMinutesAgo": {
+        "type": "String",
+        "placeholders": { "count": { "type": "int" } }
+    },
+    "cpaDurationDaysHours": "{days}d {hours}h",
+    "@cpaDurationDaysHours": {
+        "type": "String",
+        "placeholders": {
+            "days": { "type": "int" },
+            "hours": { "type": "int" }
+        }
+    },
+    "cpaDurationHoursMinutes": "{hours}h {minutes}m",
+    "@cpaDurationHoursMinutes": {
+        "type": "String",
+        "placeholders": {
+            "hours": { "type": "int" },
+            "minutes": { "type": "int" }
+        }
+    },
+    "cpaDurationMinutesOnly": "{minutes}m",
+    "@cpaDurationMinutesOnly": {
+        "type": "String",
+        "placeholders": { "minutes": { "type": "int" } }
+    },
+    "hermesCommands": "Hermes commands",
+    "hermesCommandsDescription": "Configure slash commands that should be sent as plain text to Hermes.",
+    "hermesCommandEmpty": "No Hermes commands configured.",
+    "addHermesCommand": "Add Hermes command",
+    "editHermesCommand": "Edit Hermes command",
+    "deleteHermesCommand": "Delete Hermes command",
+    "hermesCommandName": "Command name",
+    "hermesCommandNameHint": "status",
+    "hermesCommandDescription": "Description",
+    "hermesCommandDescriptionHint": "Optional description shown in suggestions",
+    "hermesCommandInvalidName": "Use only letters, numbers, and underscores.",
+    "hermesCommandConflictsWithBuiltIn": "This name is already used by a Matrix command.",
+    "hermesCommandConflictsWithNativeAlias": "This name is already used by a native command alias.",
+    "hermesCommandAlreadyExists": "This command is already configured.",
+    "hermesCommandGenericDescription": "Send this command as plain text to Hermes.",
+    "hermesCommandStatusDescription": "Show the current Hermes status.",
+    "hermesCommandNewDescription": "Start a new Hermes conversation.",
+    "hermesCommandResetDescription": "Start a new Hermes session (alias for /new).",
+    "hermesCommandRestartDescription": "Restart the Hermes gateway after active runs finish.",
+    "hermesCommandHelpDescription": "List available Hermes commands.",
+    "hermesCommandModelDescription": "Check or switch the active model.",
+    "hermesCommandStopDescription": "Stop the currently running task or generation.",
+    "hermesCommandCompressDescription": "Compress conversation context to free headroom.",
+    "hermesCommandRetryDescription": "Regenerate the last assistant response.",
+    "hermesCommandUndoDescription": "Undo the last conversation turn.",
+    "hermesCommandSkillsDescription": "List installed Hermes skills.",
+    "hermesCommandTasksDescription": "Inspect active background tasks.",
+    "hermesCommandBgDescription": "Run a task in the background.",
+    "hermesCommandSteerDescription": "Steer the currently running agent.",
+    "hermesCommandBtwDescription": "Send a side note without interrupting the current run.",
+    "hermesCommandUsageDescription": "Show session token and cost usage.",
+    "hermesCommandCronDescription": "Manage Hermes scheduled jobs.",
+    "hermesCommandYoloDescription": "Toggle autonomous tool approval.",
+    "hermesCommandContextDescription": "Inspect context window breakdown by category.",
+    "hermesPassThroughUnknownCommands": "Send unknown / commands as text",
+    "hermesPassThroughUnknownCommandsDescription": "Send unrecognized slash commands directly without asking, so newly installed Hermes skills work immediately.",
+    "hermesQuickBar": "Hermes quick bar",
+    "hermesQuickBarDescription": "Show one-tap Hermes command chips in rooms with Hermes.",
+    "hermesQuickActionsManage": "Customize quick bar commands",
+    "hermesQuickActionsCount": "{count} commands",
+    "@hermesQuickActionsCount": {
+        "type": "String",
+        "placeholders": {
+            "count": { "type": "int" }
+        }
+    },
+    "hermesQuickActionAdd": "Add quick command",
+    "hermesQuickActionImmediate": "Send immediately on tap",
+    "hermesQuickActionImmediateDescription": "Turn off to insert into the input box first.",
+    "hermesQuickActionSendDirect": "Send directly",
+    "hermesQuickActionFillInput": "Fill input",
+    "hermesQuickActionsReset": "Reset defaults",
+    "hermesQuickActionsEmpty": "No quick commands configured.",
+    "hermesQuickBarActiveZone": "Active quick bar",
+    "hermesQuickBarActiveHint": "Tap to toggle send/fill · Drag to reorder · Tap × to remove",
+    "hermesQuickBarLibraryZone": "Tap to add or remove",
+    "hermesQuickActionCustomAdd": "Custom",
+    "hermesModelPickerTitle": "Select Hermes model",
+    "hermesModelSearchHint": "Search models or enter model name…",
+    "hermesModelCheckCurrent": "Check current (/model)",
+    "hermesModelFavorites": "Favorites",
+    "hermesModelRecent": "Recent in this chat",
+    "hermesModelClearRecent": "Clear",
+    "hermesModelFromSessions": "Session models",
+    "hermesModelFromCpa": "From CPA",
+    "hermesModelFilterAll": "All",
+    "hermesModelReasoning": "Reasoning",
+    "hermesModelAddCustom": "Add model",
+    "hermesModelIdLabel": "Model ID",
+    "hermesModelNoRecent": "No recent models yet.",
+    "hermesModelCpaNotConfigured": "No CPA management key configured. Tap to open the quota dashboard and set it up.",
+    "hermesModelNoRemoteModels": "Connected, but no models were returned.",
+    "hermesModelConversationRecorded": "Active model",
+    "hermesModelReportedByBot": "Active model",
+    "hermesModelLastRequested": "Requested switch",
+    "hermesModelUseInput": "Use \"{model}\"",
+    "@hermesModelUseInput": {
+        "type": "String",
+        "placeholders": {
+            "model": { "type": "String" }
+        }
+    },
+    "hermesApiSettingsTitle": "Hermes Gateway API",
+    "hermesApiSettingsSubtitle": "View gateway status, context, and session usage.",
+    "hermesApiNotConfigured": "Not configured",
+    "hermesApiUrlLabel": "Gateway URL",
+    "hermesApiUrlHint": "http://127.0.0.1:8642",
+    "hermesApiKeyLabel": "API Key (API_SERVER_KEY)",
+    "hermesApiKeyHint": "Optional Bearer token",
+    "hermesApiTestConnection": "Test connection",
+    "hermesApiConnected": "Connected",
+    "hermesApiConnectionFailed": "Connection failed: {error}",
+    "@hermesApiConnectionFailed": {
+        "type": "String",
+        "placeholders": {
+            "error": { "type": "String" }
+        }
+    },
+    "hermesApiSetupHint": "Enable API_SERVER_ENABLED=true in ~/.hermes/.env and configure the URL and key.",
+    "hermesStatusTitle": "Hermes status",
+    "hermesStatusContext": "Context window",
+    "hermesStatusTokens": "Token usage",
+    "hermesStatusInputTokens": "Input",
+    "hermesStatusOutputTokens": "Output",
+    "hermesStatusCacheTokens": "Cache read",
+    "hermesStatusCacheRate": "Cache rate",
+    "hermesStatusReasoningTokens": "Reasoning",
+    "hermesStatusElapsed": "Last reply time",
+    "hermesStatusCost": "Estimated cost",
+    "hermesModelSwitchConfirmTitle": "Switch model?",
+    "hermesModelSwitchConfirmBody": "Send /model {model} to this conversation?",
+    "@hermesModelSwitchConfirmBody": {
+        "type": "String",
+        "placeholders": {
+            "model": { "type": "String" }
+        }
+    },
+    "hermesSessionId": "Session ID",
+    "hermesSessionMessages": "Session messages",
+    "hermesLoadEarlier": "Load earlier messages",
+    "hermesSessionMessagesEmpty": "No messages yet.",
+    "hermesSessionFilterAll": "All",
+    "hermesSessionFilterChatOnly": "Chat only",
+    "hermesSessionFilterToolsOnly": "Tools only",
+    "hermesSessionSearchHint": "Search messages…",
+    "hermesSessionSearchMatches": "{count} matches",
+    "@hermesSessionSearchMatches": {
+        "type": "String",
+        "placeholders": {
+            "count": { "type": "int" }
+        }
+    },
+    "hermesSessionSearchEmpty": "No matching messages",
+    "hermesSessionToolOutput": "Tool output",
+    "hermesSessionReasoning": "Thinking",
+    "hermesSessionScrollToBottom": "Scroll to bottom",
+    "hermesSessionScrollToTop": "Scroll to top",
+    "hermesSessionLineCount": "{count} lines",
+    "@hermesSessionLineCount": {
+        "type": "String",
+        "placeholders": {
+            "count": { "type": "int" }
+        }
+    },
+    "hermesSessionExpandAll": "Show full content",
+    "hermesSessionCollapse": "Collapse",
+    "hermesGatewayConnected": "Gateway connected",
+    "hermesGatewayUnavailable": "Gateway health unavailable",
+    "hermesSessionReported": "API data unavailable",
+    "hermesQuerySession": "Sync session (/status)",
+    "hermesStatusNoSession": "No session linked yet. Tap below to send /status.",
+    "hermesStatusConfigureApi": "Configure Gateway API",
+    "hermesStatusRefresh": "Refresh",
+    "hermesStatusSwitchModel": "Switch",
+    "hermesStatusNextModel": "Next run model",
+    "hermesStatusExecutingModel": "Executing model",
+    "hermesStatusCurrentRunTokens": "Current run",
+    "hermesStatusSessionTokens": "Session total",
+    "hermesStatusContextWaiting": "Waiting for measurement",
+    "hermesStatusCostUnknown": "Unknown",
+    "hermesStatusLive": "Live",
+    "hermesStatusStale": "Reconnecting…",
+    "hermesStatusUnbound": "No active session yet",
+    "hermesStatusPhaseWaitingModel": "Waiting for model",
+    "hermesStatusPhaseReasoning": "Reasoning",
+    "hermesStatusPhaseGenerating": "Generating",
+    "hermesStatusPhaseTool": "Running tool",
+    "hermesStatusPhaseCompressing": "Compressing context",
+    "hermesStatusPhasePreparing": "Preparing",
+    "hermesStatusPhaseWaitingApproval": "Waiting approval",
+    "hermesStatusPhaseWaitingUser": "Waiting input",
+    "hermesStatusPhaseRetry": "Retrying",
+    "hermesStatusQueued": "Queued ({count})",
+    "@hermesStatusQueued": {
+        "type": "String",
+        "placeholders": {
+            "count": { "type": "int" }
+        }
+    },
+    "hermesStatusActiveTools": "Active tools",
+    "hermesStatusCompressions": "{count} compressions",
+    "@hermesStatusCompressions": {
+        "type": "String",
+        "placeholders": {
+            "count": { "type": "int" }
+        }
+    },
+    "hermesStatusPendingUsage": "Waiting for usage",
+    "hermesStatusRunningElapsed": "Elapsed",
+    "hermesApiLocalUrlLabel": "Local URL",
+    "hermesApiLocalUrlHint": "http://192.168.1.10:8642",
+    "hermesApiRemoteUrlLabel": "Remote URL",
+    "hermesApiRemoteUrlHint": "https://hermes.example.com",
+    "hermesApiEndpointModeLabel": "Connection mode",
+    "hermesApiModeAuto": "Auto (local first)",
+    "hermesApiModeLocal": "Local only",
+    "hermesApiModeRemote": "Remote only",
+    "hermesApiProbeReachable": "Reachable ({ms} ms)",
+    "@hermesApiProbeReachable": {
+        "type": "String",
+        "placeholders": {
+            "ms": { "type": "int" }
+        }
+    },
+    "hermesApiProbeFailed": "Unavailable",
+    "hermesRealtimeStatus": "Realtime room status (SSE)",
+    "hermesRealtimeStatusDescription": "Keep a live SSE stream in open rooms for model, context, tokens, and run phases.",
+    "hermesLiveThinkingIndicator": "Live run phase indicator",
+    "hermesLiveThinkingIndicatorDescription": "Show server run phase, active tools, and live elapsed timer above the input bar.",
+    "hermesModelSwitchConfirmSetting": "Confirm before switching model",
+    "hermesModelSwitchConfirmSettingDescription": "Ask for confirmation before sending /model from the model picker.",
+    "hermesGatewayModelCatalogSetting": "Gateway model catalog",
+    "hermesGatewayModelCatalogSettingDescription": "Load provider-grouped models from /api/model/options in the model picker.",
+    "hermesCpaModelCatalogSetting": "CPA model catalog",
+    "hermesCpaModelCatalogSettingDescription": "Load available models from the CPA management API in the model picker.",
+    "hermesClearModelCache": "Clear model cache & history",
+    "hermesClearModelCacheDescription": "Clear cached Gateway/CPA model lists and per-room recent model history.",
+    "hermesClearModelCacheDone": "Model cache and history cleared",
+    "hermesProfilesTitle": "Hermes Gateways",
+    "hermesProfileAdd": "Add gateway",
+    "hermesProfileEdit": "Edit gateway",
+    "hermesProfileNameLabel": "Profile name",
+    "hermesProfileNameHint": "e.g. primary / Main VPS",
+    "hermesProfileBotIdsLabel": "Bound bot Matrix IDs (optional)",
+    "hermesProfileBotIdsHint": "@bot01:example.com",
+    "hermesProfileDefaultBadge": "Default",
+    "hermesProfileSetDefault": "Set as default",
+    "hermesProfileAutoMatch": "Auto-match by bot",
+    "hermesProfileRoomBinding": "Room gateway",
+    "hermesProfileCount": "{count} gateways",
+    "@hermesProfileCount": {
+        "type": "String",
+        "placeholders": {
+            "count": { "type": "int" }
+        }
+    },
+    "hermesProfileEmpty": "No Hermes gateways configured yet. Tap + to add one.",
+    "hermesSettingsTitle": "Hermes Assistant",
+    "hermesSettingsDescription": "Gateways, realtime status, quick bar, and model catalog.",
+    "hermesSectionGateway": "Gateways & Bots",
+    "hermesSectionRealtime": "Realtime Status & Quick Bar",
+    "hermesSectionModels": "Models & Catalog",
+    "hermesBotIds": "Hermes bot Matrix IDs",
+    "hermesBotIdsHint": "@hermes:example.com",
+    "hermesBotIdsDescription": "Optional comma-separated Matrix IDs to recognize as Hermes bots. Leave empty to auto-detect members named hermes.",
+    "hermesBotIdsAuto": "Auto-detect members named hermes",
+    "hermesThinking": "{name} is thinking…",
+    "@hermesThinking": {
+        "type": "String",
+        "placeholders": {
+            "name": { "type": "String" }
+        }
+    },
+    "detailsFallbackTitle": "Details",
+    "hermesCommandDeleteConfirmation": "Remove /{command} from Hermes commands?",
+    "@hermesCommandDeleteConfirmation": {
+        "type": "String",
+        "placeholders": {
+            "command": {
+                "type": "String"
+            }
+        }
+    },
+    "chatCommandsSettings": "Chat commands",
+    "chatCommandsSettingsDescription": "Manage native commands, aliases, and Hermes commands.",
+    "chatPreviewCache": "Chat list preview cache",
+    "chatPreviewCacheDescription": "Cache converted message previews in the chat list. Turn off to convert them on every build, like upstream.",
+    "errorLogTools": "Error log tools",
+    "errorLogToolsDescription": "Show the log export button and recording toggle. Turning this off also stops background recording.",
+    "featuresSettings": "Extensions",
+    "featuresSettingsDescription": "Manage extended features, voice dictation, and diagnostics.",
+    "featuresSettingsHint": "Configure extended features and switches in this build.",
+    "featuresSectionNavigation": "Navigation",
+    "featuresSectionEntries": "Extra entries",
+    "featuresSectionDiagnostics": "Diagnostics & behavior",
+    "featuresSectionConfiguration": "More settings",
+    "cpaQuotaDashboardDescription": "Show the CPA quota dashboard in settings and the account menu.",
+    "pendingSessionsRowDescription": "Show the pending sessions entry in settings. Turning this off keeps preserved local sessions.",
+    "secureStorageFallback": "PIN storage error page",
+    "secureStorageFallbackDescription": "When the PIN cannot be read, show the error page instead of starting without a lock. Takes effect on next startup.",
+    "nativeCommands": "Native commands",
+    "nativeCommandsDescription": "Enable, hide, and add aliases for built-in Matrix commands.",
+    "nativeCommandEnabled": "Enabled",
+    "nativeCommandDisabledLabel": "Disabled",
+    "nativeCommandHiddenLabel": "Hidden from suggestions",
+    "showNativeCommand": "Show in command suggestions",
+    "hideNativeCommand": "Hide from command suggestions",
+    "nativeCommandRequired": "This command is required for normal message sending.",
+    "nativeCommandDangerous": "This command can change room or account state.",
+    "nativeCommandDisabledTitle": "Native command disabled",
+    "nativeCommandDisabledDescription": "The /{command} command is disabled. Send it as plain text?",
+    "@nativeCommandDisabledDescription": {
+        "type": "String",
+        "placeholders": {
+            "command": {
+                "type": "String"
+            }
+        }
+    },
+    "nativeCommandAliases": "Native command aliases",
+    "nativeCommandAliasesDescription": "Map a custom slash command to an existing Matrix command.",
+    "nativeCommandAliasEmpty": "No native command aliases configured.",
+    "addNativeCommandAlias": "Add native command alias",
+    "editNativeCommandAlias": "Edit native command alias",
+    "deleteNativeCommandAlias": "Delete native command alias",
+    "nativeCommandAliasName": "Alias name",
+    "nativeCommandAliasNameHint": "shrug",
+    "nativeCommandAliasTarget": "Native command",
+    "nativeCommandAliasTargetHint": "me",
+    "nativeCommandAliasInvalidName": "Use only letters, numbers, and underscores.",
+    "nativeCommandAliasReserved": "This name is already used by a native Matrix command.",
+    "nativeCommandAliasInvalidTarget": "Choose an existing native Matrix command.",
+    "nativeCommandAliasAlreadyExists": "This alias is already configured.",
+    "nativeCommandAliasConflictsWithHermes": "This name is already used by a Hermes command.",
+    "nativeCommandAliasDeleteConfirmation": "Remove /{alias} as a native command alias?",
+    "@nativeCommandAliasDeleteConfirmation": {
+        "type": "String",
+        "placeholders": {
+            "alias": {
+                "type": "String"
+            }
+        }
+    },
+    "nativeCommandAliasMapping": "/{alias} → /{target}",
+    "@nativeCommandAliasMapping": {
+        "type": "String",
+        "placeholders": {
+            "alias": {
+                "type": "String"
+            },
+            "target": {
+                "type": "String"
+            }
+        }
+    },
     "noMoreChatsFound": "No more chats found...",
     "noChatsFoundHere": "No chats found here yet. Start a new chat with someone by using the button below. ⤵️",
     "unread": "Unread",
@@ -1132,6 +1856,13 @@
         "placeholders": {}
     },
     "messagesStyle": "Messages:",
+    "grokMessageStyle": "Grok style",
+    "classicMessageStyle": "Classic",
+    "interfaceStyle": "Interface style",
+    "interfaceStyleHint": "Changes the look of chats, settings and menus.",
+  "interfaceStyleDescription": "Grok: large corner cards and a capsule composer. Classic: the original FluffyChat look. The whole app repaints as soon as you switch.",
+    "appearanceTheme": "Theme",
+    "chatAppearance": "Chat appearance",
     "moderator": "Moderator",
     "@moderator": {
         "type": "String",
@@ -2527,6 +3258,41 @@
     "federationBaseUrl": "Federation Base URL",
     "clientWellKnownInformation": "Client-Well-Known Information:",
     "baseUrl": "Base URL",
+    "homeserverEndpointPool": "Homeserver access addresses",
+    "homeserverEndpointPoolDescription": "Save trusted addresses for the same Matrix server. When the current address is unavailable, another address can be used.",
+    "homeserverEndpointAutoFailover": "Automatically switch when unavailable",
+    "homeserverEndpointAutoFailoverDescription": "Check saved addresses on startup and when the app returns to the foreground.",
+    "homeserverEndpointTestAll": "Test all addresses",
+    "homeserverEndpointAdd": "Add address",
+    "homeserverEndpointUrl": "Matrix access address",
+    "homeserverEndpointUrlHint": "https://matrix.example.com",
+    "homeserverEndpointInvalid": "Enter an HTTPS address, or an HTTP address using a private IP or localhost.",
+    "homeserverEndpointTrustWarning": "Only add addresses you trust; verification sends your account access token. HTTP traffic is unencrypted. Use it only on trusted private networks.",
+    "homeserverEndpointCurrent": "Currently in use",
+    "homeserverEndpointReachable": "Reachable",
+    "homeserverEndpointUnavailable": "Unavailable",
+    "homeserverEndpointTest": "Test address",
+    "homeserverEndpointSwitch": "Use this address",
+    "homeserverEndpointSwitchConfirmation": "The app will send your Matrix access token to this address to confirm it belongs to this account. Only use an address you trust.",
+    "homeserverEndpointSwitched": "Switched to this address",
+    "homeserverEndpointWrongAccount": "This address does not belong to the current Matrix account.",
+    "homeserverEndpointSwitchFailed": "Could not switch to this address.",
+    "homeserverEndpointCannotRemoveCurrent": "Switch to another address before removing the current one.",
+    "homeserverEndpointMoveUp": "Move up",
+    "homeserverEndpointMoveDown": "Move down",
+    "homeserverEndpointTlsSettings": "TLS certificate trust",
+    "homeserverEndpointTlsStrict": "Strict verification (default)",
+    "homeserverEndpointTlsPinned": "Pinned certificate",
+    "homeserverEndpointTlsInsecure": "Cert check skipped",
+    "homeserverEndpointTlsMismatch": "Certificate mismatch",
+    "homeserverEndpointTlsInspecting": "Reading server certificate...",
+    "homeserverEndpointTlsInspectFailed": "Could not read the server certificate. Check network connectivity.",
+    "homeserverEndpointTlsTrustedBySystem": "This certificate is already trusted by the system.",
+    "homeserverEndpointTlsPinAction": "Pin & trust this certificate (recommended)",
+    "homeserverEndpointTlsPinDescription": "Only accepts this exact SHA-256 certificate for this address. Re-confirmation is required if the certificate rotates.",
+    "homeserverEndpointTlsInsecureAction": "Skip certificate check for this address",
+    "homeserverEndpointTlsInsecureWarning": "Skips TLS certificate verification for this host and port only. Useful when a trusted proxy auto-renews a certificate for another hostname, but weakens protection against MITM attacks.",
+    "homeserverEndpointTlsRestoreStrict": "Restore strict verification",
     "identityServer": "Identity Server:",
     "versionWithNumber": "Version: {version}",
     "@versionWithNumber": {
@@ -2538,6 +3304,12 @@
         }
     },
     "logs": "Logs",
+    "exportErrorLogs": "Export saved error logs",
+    "persistentErrorLogs": "Save error logs on this device",
+    "persistentErrorLogsDescription": "Keeps up to 50 MiB. Saved logs remain available when turned off.",
+    "persistentErrorLogsUpdateFailed": "Could not update error logging.",
+    "noSavedErrorLogs": "No error logs have been saved yet.",
+    "errorLogsExportFailed": "Could not export saved error logs.",
     "advancedConfigs": "Advanced Configs",
     "advancedConfigurations": "Advanced configurations",
     "signIn": "Sign in",

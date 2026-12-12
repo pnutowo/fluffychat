@@ -87,7 +87,11 @@ class RecordingViewModelState extends State<RecordingViewModel> {
         );
         return;
       }
-      await WakelockPlus.enable();
+      try {
+        await WakelockPlus.enable();
+      } catch (_) {
+        // Screen Wake Lock is unavailable on non-secure HTTP Web origins.
+      }
 
       await audioRecorder.start(
         RecordConfig(
@@ -138,7 +142,7 @@ class RecordingViewModelState extends State<RecordingViewModel> {
   }
 
   void _reset() {
-    WakelockPlus.disable();
+    WakelockPlus.disable().catchError((_) {});
     _recorderSubscription?.cancel();
     _audioRecorder?.stop();
     _audioRecorder = null;

@@ -5,6 +5,7 @@
 
 import 'package:collection/collection.dart';
 import 'package:dynamic_color/dynamic_color.dart';
+import 'package:fluffychat/config/message_style.dart';
 import 'package:fluffychat/utils/color_value.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -37,6 +38,11 @@ class ThemeController extends State<ThemeBuilder> {
   ThemeMode? _themeMode;
   Color? _primaryColor;
 
+  /// Bumped whenever the theme mode, primary color, interface style or page
+  /// transitions change, so listeners outside [Theme.of] (such as the settings
+  /// home subtitle) rebuild even when the resolved brightness did not change.
+  final revision = ValueNotifier<int>(0);
+
   ThemeMode get themeMode => _themeMode ?? ThemeMode.system;
 
   Color? get primaryColor => _primaryColor;
@@ -57,6 +63,7 @@ class ThemeController extends State<ThemeBuilder> {
       );
       _primaryColor = rawColor == null ? null : Color(rawColor);
     });
+    revision.value++;
   }
 
   Future<void> setThemeMode(ThemeMode newThemeMode) async {
@@ -66,6 +73,7 @@ class ThemeController extends State<ThemeBuilder> {
     setState(() {
       _themeMode = newThemeMode;
     });
+    revision.value++;
   }
 
   Future<void> setPrimaryColor(Color? newPrimaryColor) async {
@@ -82,12 +90,33 @@ class ThemeController extends State<ThemeBuilder> {
     setState(() {
       _primaryColor = newPrimaryColor;
     });
+    revision.value++;
+  }
+
+  /// Rebuild both Material themes after a navigation animation setting changes.
+  void refreshNavigationTransitions() {
+    setState(() {});
+    revision.value++;
+  }
+
+  /// Persist the chat message style and rebuild the whole app tree so the
+  /// timeline, composer and style preview repaint immediately.
+  Future<void> setMessageStyle(MessageStyle style) async {
+    await style.save();
+    setState(() {});
+    revision.value++;
   }
 
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback(_loadData);
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    revision.dispose();
+    super.dispose();
   }
 
   @override

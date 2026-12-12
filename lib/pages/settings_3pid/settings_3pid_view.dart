@@ -5,6 +5,7 @@
 
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/settings_3pid/settings_3pid.dart';
+import 'package:fluffychat/widgets/grok_widgets.dart';
 import 'package:fluffychat/widgets/layouts/max_width_body.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,42 +21,32 @@ class Settings3PidView extends StatelessWidget {
     final theme = Theme.of(context);
 
     controller.request ??= Matrix.of(context).client.getAccount3PIDs();
-    return Scaffold(
-      appBar: AppBar(
-        leading: const Center(child: BackButton()),
-        title: Text(L10n.of(context).passwordRecovery),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.add_outlined),
-            onPressed: controller.add3PidAction,
-            tooltip: L10n.of(context).addEmail,
-          ),
-        ],
-      ),
-      body: MaxWidthBody(
-        withScrolling: false,
-        child: FutureBuilder<List<ThirdPartyIdentifier>?>(
-          future: controller.request,
-          builder:
-              (
-                BuildContext context,
-                AsyncSnapshot<List<ThirdPartyIdentifier>?> snapshot,
-              ) {
-                if (snapshot.hasError) {
-                  return Center(
-                    child: Text(
-                      snapshot.error.toString(),
-                      textAlign: TextAlign.center,
-                    ),
-                  );
-                }
-                if (!snapshot.hasData) {
-                  return const Center(
-                    child: CircularProgressIndicator.adaptive(strokeWidth: 2),
-                  );
-                }
-                final identifier = snapshot.data!;
-                return Column(
+    final body = MaxWidthBody(
+      withScrolling: GrokStyle.isActive,
+      scrollBehindGrokHeader: GrokStyle.isActive,
+      child: FutureBuilder<List<ThirdPartyIdentifier>?>(
+        future: controller.request,
+        builder:
+            (
+              BuildContext context,
+              AsyncSnapshot<List<ThirdPartyIdentifier>?> snapshot,
+            ) {
+              if (snapshot.hasError) {
+                return Center(
+                  child: Text(
+                    snapshot.error.toString(),
+                    textAlign: TextAlign.center,
+                  ),
+                );
+              }
+              if (!snapshot.hasData) {
+                return const Center(
+                  child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+                );
+              }
+              final identifier = snapshot.data!;
+              if (GrokStyle.isActive) {
+                return GrokColumn(
                   children: [
                     ListTile(
                       leading: CircleAvatar(
@@ -77,32 +68,99 @@ class Settings3PidView extends StatelessWidget {
                               ).withTheseAddressesRecoveryDescription,
                       ),
                     ),
-                    const Divider(),
-                    Expanded(
-                      child: ListView.builder(
-                        itemCount: identifier.length,
-                        itemBuilder: (BuildContext context, int i) => ListTile(
-                          leading: CircleAvatar(
-                            backgroundColor: theme.scaffoldBackgroundColor,
-                            foregroundColor: Colors.grey,
-                            child: Icon(identifier[i].iconData),
-                          ),
-                          title: Text(identifier[i].address),
-                          trailing: IconButton(
-                            tooltip: L10n.of(context).delete,
-                            icon: const Icon(Icons.delete_forever_outlined),
-                            color: Colors.red,
-                            onPressed: () =>
-                                controller.delete3Pid(identifier[i]),
-                          ),
+                    Divider(color: theme.dividerColor),
+                    for (final entry in identifier)
+                      ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: theme.scaffoldBackgroundColor,
+                          foregroundColor: Colors.grey,
+                          child: Icon(entry.iconData),
+                        ),
+                        title: Text(entry.address),
+                        trailing: IconButton(
+                          tooltip: L10n.of(context).delete,
+                          icon: const Icon(Icons.delete_forever_outlined),
+                          color: Colors.red,
+                          onPressed: () => controller.delete3Pid(entry),
+                        ),
+                      ),
+                  ],
+                );
+              }
+              return Column(
+                children: [
+                  ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: theme.scaffoldBackgroundColor,
+                      foregroundColor: identifier.isEmpty
+                          ? Colors.orange
+                          : Colors.grey,
+                      child: Icon(
+                        identifier.isEmpty
+                            ? Icons.warning_outlined
+                            : Icons.info_outlined,
+                      ),
+                    ),
+                    title: Text(
+                      identifier.isEmpty
+                          ? L10n.of(context).noPasswordRecoveryDescription
+                          : L10n.of(
+                              context,
+                            ).withTheseAddressesRecoveryDescription,
+                    ),
+                  ),
+                  const Divider(),
+                  Expanded(
+                    child: ListView.builder(
+                      itemCount: identifier.length,
+                      itemBuilder: (BuildContext context, int i) => ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: theme.scaffoldBackgroundColor,
+                          foregroundColor: Colors.grey,
+                          child: Icon(identifier[i].iconData),
+                        ),
+                        title: Text(identifier[i].address),
+                        trailing: IconButton(
+                          tooltip: L10n.of(context).delete,
+                          icon: const Icon(Icons.delete_forever_outlined),
+                          color: Colors.red,
+                          onPressed: () => controller.delete3Pid(identifier[i]),
                         ),
                       ),
                     ),
-                  ],
-                );
-              },
-        ),
+                  ),
+                ],
+              );
+            },
       ),
+    );
+    if (!GrokStyle.isActive) {
+      return Scaffold(
+        appBar: AppBar(
+          leading: const Center(child: BackButton()),
+          title: Text(L10n.of(context).passwordRecovery),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.add_outlined),
+              onPressed: controller.add3PidAction,
+              tooltip: L10n.of(context).addEmail,
+            ),
+          ],
+        ),
+        body: body,
+      );
+    }
+    return GrokPage(
+      title: L10n.of(context).passwordRecovery,
+      scrollBehindHeader: true,
+      actions: [
+        GrokHeaderAction(
+          icon: Icons.add_outlined,
+          onTap: controller.add3PidAction,
+          tooltip: L10n.of(context).addEmail,
+        ),
+      ],
+      body: body,
     );
   }
 }

@@ -115,8 +115,7 @@ class SettingsStyleController extends State<SettingsStyle> {
   ThemeMode get currentTheme => ThemeController.of(context).themeMode;
   Color? get currentColor => ThemeController.of(context).primaryColor;
 
-  void switchTheme(ThemeMode? newTheme) {
-    if (newTheme == null) return;
+  void switchTheme(ThemeMode? newTheme) {    if (newTheme == null) return;
     switch (newTheme) {
       case ThemeMode.light:
         ThemeController.of(context).setThemeMode(ThemeMode.light);

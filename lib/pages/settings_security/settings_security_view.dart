@@ -5,11 +5,11 @@
 
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/setting_keys.dart';
-import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/beautify_string_extension.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:fluffychat/widgets/app_lock.dart';
+import 'package:fluffychat/widgets/grok_widgets.dart';
 import 'package:fluffychat/widgets/layouts/max_width_body.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:fluffychat/widgets/settings_switch_list_tile.dart';
@@ -32,17 +32,15 @@ class SettingsSecurityView extends StatelessWidget {
     final publicMasterKey =
         client.userDeviceKeys[client.userID]?.masterKey?.publicKey;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(L10n.of(context).security),
-        automaticallyImplyLeading: !FluffyThemes.isColumnMode(context),
-        centerTitle: FluffyThemes.isColumnMode(context),
-      ),
+    return GrokPage(
+      title: L10n.of(context).security,
+      scrollBehindHeader: true,
       body: ListTileTheme(
         iconColor: theme.colorScheme.onSurface,
         child: MaxWidthBody(
+          scrollBehindGrokHeader: true,
           child: FutureBuilder(
-            future: Matrix.of(
+            future: controller.capabilitiesFuture ??= Matrix.of(
               context,
             ).client.getCapabilities().timeout(const Duration(seconds: 10)),
             builder: (context, snapshot) {
@@ -56,17 +54,9 @@ class SettingsSecurityView extends StatelessWidget {
                   ),
                 );
               }
-              return Column(
+              return GrokColumn(
                 children: [
-                  ListTile(
-                    title: Text(
-                      L10n.of(context).privacy,
-                      style: TextStyle(
-                        color: theme.colorScheme.secondary,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
+                  GrokSection(title: L10n.of(context).privacy),
                   SettingsSwitchListTile.adaptive(
                     title: L10n.of(context).sendTypingNotifications,
                     subtitle: L10n.of(
@@ -85,28 +75,34 @@ class SettingsSecurityView extends StatelessWidget {
                     setting: AppSettings.autoSendErrorReports,
                     defaultValue: false,
                   ),
-                  ListTile(
-                    trailing: const Icon(Icons.chevron_right_outlined),
-                    title: Text(L10n.of(context).blockedUsers),
-                    subtitle: Text(
-                      L10n.of(context).thereAreCountUsersBlocked(
+                  if (GrokStyle.isActive)
+                    GrokRow(
+                      icon: Icons.block_outlined,
+                      title: L10n.of(context).blockedUsers,
+                      subtitle: L10n.of(context).thereAreCountUsersBlocked(
                         Matrix.of(context).client.ignoredUsers.length,
                       ),
-                    ),
-                    onTap: () =>
-                        context.go('/rooms/settings/security/ignorelist'),
-                  ),
-                  if (PlatformInfos.supportsAppLock) ...[
-                    Divider(color: theme.dividerColor),
+                      chevron: true,
+                      onTap: () =>
+                          context.go('/rooms/settings/security/ignorelist'),
+                    )
+                  else
                     ListTile(
-                      title: Text(
-                        L10n.of(context).appLock,
-                        style: TextStyle(
-                          color: theme.colorScheme.secondary,
-                          fontWeight: FontWeight.bold,
+                      trailing: const Icon(Icons.chevron_right_outlined),
+                      title: Text(L10n.of(context).blockedUsers),
+                      subtitle: Text(
+                        L10n.of(context).thereAreCountUsersBlocked(
+                          Matrix.of(context).client.ignoredUsers.length,
                         ),
                       ),
-                      subtitle: Text(L10n.of(context).appLockDescription),
+                      onTap: () =>
+                          context.go('/rooms/settings/security/ignorelist'),
+                    ),
+                  if (PlatformInfos.supportsAppLock) ...[
+                    Divider(color: theme.dividerColor),
+                    GrokSection(
+                      title: L10n.of(context).appLock,
+                      subtitle: L10n.of(context).appLockDescription,
                     ),
                     SwitchListTile.adaptive(
                       value: AppLock.of(context).isActive,
@@ -127,24 +123,26 @@ class SettingsSecurityView extends StatelessWidget {
                           );
                         },
                       ),
-                      ListTile(
-                        trailing: const Icon(Icons.lock_reset_outlined),
-                        title: Text(L10n.of(context).resetPin),
-                        onTap: controller.setAppLockAction,
-                      ),
+                      if (GrokStyle.isActive)
+                        GrokRow(
+                          icon: Icons.lock_reset_outlined,
+                          title: L10n.of(context).resetPin,
+                          chevron: true,
+                          onTap: controller.setAppLockAction,
+                        )
+                      else
+                        ListTile(
+                          trailing: const Icon(Icons.lock_reset_outlined),
+                          title: Text(L10n.of(context).resetPin),
+                          onTap: controller.setAppLockAction,
+                        ),
                     ],
                   ],
 
                   Divider(color: theme.dividerColor),
-                  ListTile(
-                    title: Text(
-                      L10n.of(context).shareKeysWith,
-                      style: TextStyle(
-                        color: theme.colorScheme.secondary,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    subtitle: Text(L10n.of(context).shareKeysWithDescription),
+                  GrokSection(
+                    title: L10n.of(context).shareKeysWith,
+                    subtitle: L10n.of(context).shareKeysWithDescription,
                   ),
                   ListTile(
                     title: Material(
@@ -173,15 +171,7 @@ class SettingsSecurityView extends StatelessWidget {
                     ),
                   ),
                   Divider(color: theme.dividerColor),
-                  ListTile(
-                    title: Text(
-                      L10n.of(context).account,
-                      style: TextStyle(
-                        color: theme.colorScheme.secondary,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
+                  GrokSection(title: L10n.of(context).account),
                   if (publicMasterKey != null)
                     ListTile(
                       title: Text(L10n.of(context).yourPublicKey),
@@ -201,32 +191,61 @@ class SettingsSecurityView extends StatelessWidget {
                   ),
                   if (capabilities?.mChangePassword?.enabled != false ||
                       error != null)
-                    ListTile(
-                      leading: const Icon(Icons.password_outlined),
-                      trailing: const Icon(Icons.chevron_right_outlined),
-                      title: Text(L10n.of(context).changePassword),
-                      onTap: () =>
-                          context.go('/rooms/settings/security/password'),
-                    ),
+                    if (GrokStyle.isActive)
+                      GrokRow(
+                        icon: Icons.password_outlined,
+                        title: L10n.of(context).changePassword,
+                        chevron: true,
+                        onTap: () =>
+                            context.go('/rooms/settings/security/password'),
+                      )
+                    else
+                      ListTile(
+                        leading: const Icon(Icons.password_outlined),
+                        trailing: const Icon(Icons.chevron_right_outlined),
+                        title: Text(L10n.of(context).changePassword),
+                        onTap: () =>
+                            context.go('/rooms/settings/security/password'),
+                      ),
                   Divider(color: theme.dividerColor),
-                  ListTile(
-                    iconColor: Colors.orange,
-                    leading: const Icon(Icons.delete_sweep_outlined),
-                    title: Text(
-                      L10n.of(context).dehydrate,
-                      style: const TextStyle(color: Colors.orange),
+                  if (GrokStyle.isActive) ...[
+                    GrokRow(
+                      leading: const Icon(
+                        Icons.delete_sweep_outlined,
+                        size: GrokStyle.iconSize,
+                        color: Colors.orange,
+                      ),
+                      title: L10n.of(context).dehydrate,
+                      chevron: false,
+                      onTap: controller.dehydrateAction,
                     ),
-                    onTap: controller.dehydrateAction,
-                  ),
-                  ListTile(
-                    iconColor: Colors.red,
-                    leading: const Icon(Icons.delete_outlined),
-                    title: Text(
-                      L10n.of(context).deleteAccount,
-                      style: const TextStyle(color: Colors.red),
+                    GrokRow(
+                      icon: Icons.delete_outlined,
+                      title: L10n.of(context).deleteAccount,
+                      destructive: true,
+                      chevron: false,
+                      onTap: controller.deleteAccountAction,
                     ),
-                    onTap: controller.deleteAccountAction,
-                  ),
+                  ] else ...[
+                    ListTile(
+                      iconColor: Colors.orange,
+                      leading: const Icon(Icons.delete_sweep_outlined),
+                      title: Text(
+                        L10n.of(context).dehydrate,
+                        style: const TextStyle(color: Colors.orange),
+                      ),
+                      onTap: controller.dehydrateAction,
+                    ),
+                    ListTile(
+                      iconColor: Colors.red,
+                      leading: const Icon(Icons.delete_outlined),
+                      title: Text(
+                        L10n.of(context).deleteAccount,
+                        style: const TextStyle(color: Colors.red),
+                      ),
+                      onTap: controller.deleteAccountAction,
+                    ),
+                  ],
                 ],
               );
             },

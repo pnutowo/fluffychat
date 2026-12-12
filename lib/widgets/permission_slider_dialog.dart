@@ -13,54 +13,78 @@ Future<int?> showPermissionChooser(
   int currentLevel = 0,
   int maxLevel = 100,
 }) async {
-  final controller = TextEditingController(text: currentLevel.toString());
-  final error = ValueNotifier<String?>(null);
-  return await showAdaptiveDialog<int>(
+  return showAdaptiveDialog<int>(
     context: context,
-    builder: (context) => AlertDialog.adaptive(
-      title: Center(child: Text(L10n.of(context).chatPermissions)),
-      content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 256, maxHeight: 256),
-        child: Column(
-          mainAxisSize: .min,
-          crossAxisAlignment: .stretch,
-          spacing: 16.0,
-          children: [
-            Text(L10n.of(context).setPowerLevelDescription),
-            ValueListenableBuilder(
-              valueListenable: error,
-              builder: (context, errorText, _) => DialogTextField(
-                controller: controller,
-                hintText: currentLevel.toString(),
-                keyboardType: TextInputType.number,
-                labelText: L10n.of(context).custom,
-                errorText: errorText,
-              ),
+    builder: (context) =>
+        _PermissionDialog(currentLevel: currentLevel, maxLevel: maxLevel),
+  );
+}
+
+class _PermissionDialog extends StatefulWidget {
+  final int currentLevel;
+  final int maxLevel;
+  const _PermissionDialog({required this.currentLevel, required this.maxLevel});
+  @override
+  State<_PermissionDialog> createState() => _PermissionDialogState();
+}
+
+class _PermissionDialogState extends State<_PermissionDialog> {
+  late final controller = TextEditingController(
+    text: widget.currentLevel.toString(),
+  );
+  final error = ValueNotifier<String?>(null);
+  @override
+  void dispose() {
+    controller.dispose();
+    error.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog.adaptive(
+    scrollable: true,
+    title: Center(child: Text(L10n.of(context).chatPermissions)),
+    content: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 256),
+      child: Column(
+        mainAxisSize: .min,
+        crossAxisAlignment: .stretch,
+        spacing: 16.0,
+        children: [
+          Text(L10n.of(context).setPowerLevelDescription),
+          ValueListenableBuilder(
+            valueListenable: error,
+            builder: (context, errorText, _) => DialogTextField(
+              controller: controller,
+              hintText: widget.currentLevel.toString(),
+              keyboardType: TextInputType.number,
+              labelText: L10n.of(context).custom,
+              errorText: errorText,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
-      actions: [
-        AdaptiveDialogAction(
-          onPressed: () {
-            final level = int.tryParse(controller.text.trim());
-            if (level == null) {
-              error.value = L10n.of(context).pleaseEnterANumber;
-              return;
-            }
-            if (level > maxLevel) {
-              error.value = L10n.of(context).noPermission;
-              return;
-            }
-            Navigator.of(context).pop<int>(level);
-          },
-          child: Text(L10n.of(context).setPowerLevel),
-        ),
-        AdaptiveDialogAction(
-          onPressed: () => Navigator.of(context).pop<int>(null),
-          child: Text(L10n.of(context).cancel),
-        ),
-      ],
     ),
+    actions: [
+      AdaptiveDialogAction(
+        onPressed: () {
+          final level = int.tryParse(controller.text.trim());
+          if (level == null) {
+            error.value = L10n.of(context).pleaseEnterANumber;
+            return;
+          }
+          if (level > widget.maxLevel) {
+            error.value = L10n.of(context).noPermission;
+            return;
+          }
+          Navigator.of(context).pop<int>(level);
+        },
+        child: Text(L10n.of(context).setPowerLevel),
+      ),
+      AdaptiveDialogAction(
+        onPressed: () => Navigator.of(context).pop<int>(null),
+        child: Text(L10n.of(context).cancel),
+      ),
+    ],
   );
 }

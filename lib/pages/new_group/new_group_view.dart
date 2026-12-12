@@ -8,6 +8,7 @@ import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/new_group/new_group.dart';
 import 'package:fluffychat/utils/localized_exception_extension.dart';
 import 'package:fluffychat/widgets/avatar.dart';
+import 'package:fluffychat/widgets/grok_widgets.dart';
 import 'package:fluffychat/widgets/layouts/max_width_body.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,6 +19,188 @@ class NewGroupView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!GrokStyle.isActive) {
+      return _buildClassic(context);
+    }
+
+    final theme = Theme.of(context);
+
+    final avatar = controller.avatar;
+    final error = controller.error;
+    return GrokPage(
+      scrollBehindHeader: true,
+      title: controller.createGroupType == CreateGroupType.space
+          ? L10n.of(context).newSpace
+          : L10n.of(context).createGroup,
+      body: MaxWidthBody(
+        scrollBehindGrokHeader: true,
+        child: Column(
+          mainAxisSize: .min,
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: SegmentedButton<CreateGroupType>(
+                selected: {controller.createGroupType},
+                onSelectionChanged: controller.setCreateGroupType,
+                segments: [
+                  ButtonSegment(
+                    value: CreateGroupType.group,
+                    label: Text(L10n.of(context).group),
+                  ),
+                  ButtonSegment(
+                    value: CreateGroupType.space,
+                    label: Text(L10n.of(context).space),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            InkWell(
+              borderRadius: BorderRadius.circular(90),
+              onTap: controller.loading ? null : controller.selectPhoto,
+              child: CircleAvatar(
+                radius: Avatar.defaultSize,
+                child: avatar == null
+                    ? const Icon(Icons.add_a_photo_outlined)
+                    : ClipRRect(
+                        borderRadius: BorderRadius.circular(90),
+                        child: Image.memory(
+                          avatar,
+                          width: Avatar.defaultSize * 2,
+                          height: Avatar.defaultSize * 2,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+              ),
+            ),
+            const SizedBox(height: 32),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24.0),
+              child: TextField(
+                autofocus: true,
+                controller: controller.nameController,
+                autocorrect: false,
+                readOnly: controller.loading,
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.people_outlined),
+                  labelText: controller.createGroupType == CreateGroupType.space
+                      ? L10n.of(context).spaceName
+                      : L10n.of(context).groupName,
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            GrokColumn(
+              children: [
+                GrokRow(
+                  icon: Icons.public_outlined,
+                  title: controller.createGroupType == CreateGroupType.space
+                      ? L10n.of(context).spaceIsPublic
+                      : L10n.of(context).groupIsPublic,
+                  titleMaxLines: 2,
+                  chevron: false,
+                  verticalPadding: GrokStyle.switchRowVerticalPadding,
+                  trailing: Switch.adaptive(
+                    value: controller.publicGroup,
+                    onChanged: controller.loading
+                        ? null
+                        : controller.setPublicGroup,
+                  ),
+                ),
+                AnimatedSize(
+                  duration: FluffyThemes.animationDuration,
+                  curve: FluffyThemes.animationCurve,
+                  child: controller.publicGroup
+                      ? GrokRow(
+                          icon: Icons.search_outlined,
+                          title: L10n.of(context).groupCanBeFoundViaSearch,
+                          titleMaxLines: 2,
+                          chevron: false,
+                          verticalPadding: GrokStyle.switchRowVerticalPadding,
+                          trailing: Switch.adaptive(
+                            value: controller.groupCanBeFound,
+                            onChanged: controller.loading
+                                ? null
+                                : controller.setGroupCanBeFound,
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                ),
+                AnimatedSize(
+                  duration: FluffyThemes.animationDuration,
+                  curve: FluffyThemes.animationCurve,
+                  child: controller.createGroupType == CreateGroupType.space
+                      ? const SizedBox.shrink()
+                      : GrokRow(
+                          icon: Icons.lock_outlined,
+                          title: L10n.of(context).enableEncryption,
+                          titleMaxLines: 2,
+                          chevron: false,
+                          verticalPadding: GrokStyle.switchRowVerticalPadding,
+                          trailing: Switch.adaptive(
+                            value: !controller.publicGroup,
+                            onChanged: null,
+                          ),
+                        ),
+                ),
+                AnimatedSize(
+                  duration: FluffyThemes.animationDuration,
+                  curve: FluffyThemes.animationCurve,
+                  child: controller.createGroupType == CreateGroupType.space
+                      ? GrokRow(
+                          icon: Icons.info_outlined,
+                          title: L10n.of(context).newSpaceDescription,
+                          titleMaxLines: 4,
+                          chevron: false,
+                        )
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: controller.loading
+                      ? null
+                      : controller.submitAction,
+                  child: controller.loading
+                      ? const LinearProgressIndicator()
+                      : Text(
+                          controller.createGroupType == CreateGroupType.space
+                              ? L10n.of(context).createNewSpace
+                              : L10n.of(context).createGroupAndInviteUsers,
+                        ),
+                ),
+              ),
+            ),
+            AnimatedSize(
+              duration: FluffyThemes.animationDuration,
+              curve: FluffyThemes.animationCurve,
+              child: error == null
+                  ? const SizedBox.shrink()
+                  : ListTile(
+                      leading: Icon(
+                        Icons.warning_outlined,
+                        color: theme.colorScheme.error,
+                      ),
+                      title: Text(
+                        error.toLocalizedString(context),
+                        style: TextStyle(color: theme.colorScheme.error),
+                      ),
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Classic-mode widget tree, a line-for-line copy of the upstream view at
+  /// 6a0fda583. Grok card styling must not leak into this path.
+  Widget _buildClassic(BuildContext context) {
     final theme = Theme.of(context);
 
     final avatar = controller.avatar;

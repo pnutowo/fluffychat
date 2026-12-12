@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:fluffychat/config/themes.dart';
+import 'package:fluffychat/widgets/grok_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
@@ -21,6 +22,10 @@ class UnreadBubble extends StatelessWidget {
               ? 20.0
               : 14.0
         : 0.0;
+    // The Grok list marks unread rooms with a dark counter, keeping the error
+    // red only for the highlights that need an answer.
+    final isGrok = GrokStyle.isActive;
+    final isHighlight = room.highlightCount > 0;
     return AnimatedContainer(
       duration: FluffyThemes.animationDuration,
       curve: FluffyThemes.animationCurve,
@@ -32,12 +37,14 @@ class UnreadBubble extends StatelessWidget {
           : (unreadBubbleSize - 9) * room.notificationCount.toString().length +
                 9,
       decoration: BoxDecoration(
-        color: room.highlightCount > 0
+        color: isHighlight
             ? theme.colorScheme.error
             : hasNotifications ||
                   room.markedUnread ||
                   room.membership == .invite
-            ? theme.colorScheme.primary
+            ? isGrok
+                  ? theme.grokSolidColor
+                  : theme.colorScheme.primary
             : theme.colorScheme.primaryContainer,
         borderRadius: BorderRadius.circular(unreadBubbleSize),
       ),
@@ -45,10 +52,12 @@ class UnreadBubble extends StatelessWidget {
           ? Text(
               room.notificationCount.toString(),
               style: TextStyle(
-                color: room.highlightCount > 0
+                color: isHighlight
                     ? theme.colorScheme.onError
                     : hasNotifications
-                    ? theme.colorScheme.onPrimary
+                    ? isGrok
+                          ? theme.onGrokSolidColor
+                          : theme.colorScheme.onPrimary
                     : theme.colorScheme.onPrimaryContainer,
                 fontSize: 13,
                 fontWeight: FontWeight.w500,

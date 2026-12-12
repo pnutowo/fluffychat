@@ -5,6 +5,7 @@
 
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/widgets/grok_widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,10 +15,19 @@ class StartChatFab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    // The Grok style answers a new conversation with the same dark pill as the
+    // other primary actions of the app.
+    final isGrok = GrokStyle.isActive;
     return FloatingActionButton.extended(
       heroTag: 'start_chat_fab',
-      backgroundColor: Theme.of(context).colorScheme.primary,
-      foregroundColor: Theme.of(context).colorScheme.onPrimary,
+      backgroundColor: isGrok
+          ? theme.grokSolidColor
+          : theme.colorScheme.primary,
+      foregroundColor: isGrok
+          ? theme.onGrokSolidColor
+          : theme.colorScheme.onPrimary,
+      elevation: isGrok ? 0 : null,
       onPressed: () => context.go('/rooms/newprivatechat'),
       extendedIconLabelSpacing: extended ? 10 : 0,
       extendedPadding: extended

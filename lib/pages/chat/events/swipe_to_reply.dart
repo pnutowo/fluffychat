@@ -66,7 +66,11 @@ class _SwipeToReplyState extends State<SwipeToReply>
     final theme = Theme.of(context);
     return GestureDetector(
       // Mouse drags are left to text selection.
-      supportedDevices: const {PointerDeviceKind.touch},
+      supportedDevices: const {
+        PointerDeviceKind.touch,
+        PointerDeviceKind.stylus,
+        PointerDeviceKind.invertedStylus,
+      },
       onHorizontalDragUpdate: _onDragUpdate,
       onHorizontalDragEnd: _onDragEnd,
       onHorizontalDragCancel: _onDragEnd,

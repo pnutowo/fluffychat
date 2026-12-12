@@ -9,6 +9,7 @@ import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/pages/chat_list/chat_list.dart';
 import 'package:fluffychat/pages/chat_list/navigation_rail.dart';
 import 'package:fluffychat/pages/chat_list/start_chat_fab.dart';
+import 'package:fluffychat/widgets/grok_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'chat_list_body.dart';
@@ -20,6 +21,8 @@ class ChatListView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isGrok = GrokStyle.isActive;
     final oneColumnSpacesMode =
         !FluffyThemes.isColumnMode(context) &&
         AppSettings.displayNavigationRail.value;
@@ -39,7 +42,7 @@ class ChatListView extends StatelessWidget {
       child: Row(
         children: [
           Material(
-            color: Theme.of(context).colorScheme.surface,
+            color: isGrok ? theme.chatRootColor : theme.colorScheme.surface,
             child: AnimatedSize(
               duration: FluffyThemes.animationDuration,
               curve: FluffyThemes.animationCurve,
@@ -60,7 +63,12 @@ class ChatListView extends StatelessWidget {
           if (FluffyThemes.isColumnMode(context) ||
               AppSettings.displayNavigationRail.value)
             if (FluffyThemes.isColumnMode(context))
-              Container(width: 1, color: Theme.of(context).dividerColor),
+              Container(
+                width: 1,
+                color: isGrok
+                    ? theme.grokGroupDividerColor
+                    : theme.dividerColor,
+              ),
 
           Expanded(
             child: GestureDetector(
@@ -68,7 +76,11 @@ class ChatListView extends StatelessWidget {
               excludeFromSemantics: true,
               behavior: HitTestBehavior.translucent,
               child: Scaffold(
-                backgroundColor: oneColumnSpacesMode
+                // The list sits on the same surface as the chat timeline, so a
+                // room and the list it came from read as one page.
+                backgroundColor: GrokStyle.isActive
+                    ? Theme.of(context).chatRootColor
+                    : oneColumnSpacesMode
                     ? Theme.of(context).colorScheme.surfaceContainer
                     : null,
                 body: SafeArea(
@@ -85,8 +97,12 @@ class ChatListView extends StatelessWidget {
                             topLeft: Radius.circular(AppConfig.borderRadius),
                           )
                         : null,
+                    // Without this the inner Material falls back to the theme's
+                    // canvas color and hides the page surface above it.
                     color: oneColumnSpacesMode
                         ? Theme.of(context).colorScheme.surface
+                        : GrokStyle.isActive
+                        ? Theme.of(context).chatRootColor
                         : null,
                     child: ChatListViewBody(controller),
                   ),

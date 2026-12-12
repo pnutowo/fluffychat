@@ -6,6 +6,7 @@
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/matrix_live_kit_calls/matrix_live_kit_call_member.dart';
+import 'package:fluffychat/widgets/grok_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
@@ -84,47 +85,53 @@ class PermissionsListTile extends StatelessWidget {
         : permission >= 50
         ? Colors.blueAccent
         : Colors.greenAccent;
-    return ListTile(
-      title: Text(
-        getLocalizedPowerLevelString(context),
-        style: theme.textTheme.titleSmall,
-      ),
-      trailing: Material(
-        color: color.withAlpha(32),
+    final dropdown = Material(
+      color: color.withAlpha(GrokStyle.isActive ? 26 : 32),
+      borderRadius: BorderRadius.circular(AppConfig.borderRadius / 2),
+      child: DropdownButton<int>(
+        padding: const EdgeInsets.symmetric(horizontal: 8.0),
         borderRadius: BorderRadius.circular(AppConfig.borderRadius / 2),
-        child: DropdownButton<int>(
-          padding: const EdgeInsets.symmetric(horizontal: 8.0),
-          borderRadius: BorderRadius.circular(AppConfig.borderRadius / 2),
-          underline: const SizedBox.shrink(),
-          onChanged: canEdit ? onChanged : null,
-          value: permission,
-          items: [
-            DropdownMenuItem(
-              value: permission < 50 ? permission : 0,
-              child: Text(
-                L10n.of(context).userLevel(permission < 50 ? permission : 0),
+        underline: const SizedBox.shrink(),
+        onChanged: canEdit ? onChanged : null,
+        value: permission,
+        items: [
+          DropdownMenuItem(
+            value: permission < 50 ? permission : 0,
+            child: Text(
+              L10n.of(context).userLevel(permission < 50 ? permission : 0),
+            ),
+          ),
+          DropdownMenuItem(
+            value: permission < 100 && permission >= 50 ? permission : 50,
+            child: Text(
+              L10n.of(context).moderatorLevel(
+                permission < 100 && permission >= 50 ? permission : 50,
               ),
             ),
-            DropdownMenuItem(
-              value: permission < 100 && permission >= 50 ? permission : 50,
-              child: Text(
-                L10n.of(context).moderatorLevel(
-                  permission < 100 && permission >= 50 ? permission : 50,
-                ),
-              ),
+          ),
+          DropdownMenuItem(
+            value: permission >= 100 ? permission : 100,
+            child: Text(
+              L10n.of(context).adminLevel(permission >= 100 ? permission : 100),
             ),
-            DropdownMenuItem(
-              value: permission >= 100 ? permission : 100,
-              child: Text(
-                L10n.of(
-                  context,
-                ).adminLevel(permission >= 100 ? permission : 100),
-              ),
-            ),
-            DropdownMenuItem(value: null, child: Text(L10n.of(context).custom)),
-          ],
-        ),
+          ),
+          DropdownMenuItem(value: null, child: Text(L10n.of(context).custom)),
+        ],
       ),
+    );
+    final title = getLocalizedPowerLevelString(context);
+    if (GrokStyle.isActive) {
+      return GrokRow(
+        title: title,
+        titleMaxLines: 2,
+        chevron: false,
+        verticalPadding: GrokStyle.switchRowVerticalPadding,
+        trailing: dropdown,
+      );
+    }
+    return ListTile(
+      title: Text(title, style: theme.textTheme.titleSmall),
+      trailing: dropdown,
     );
   }
 }
