@@ -3163,5 +3163,126 @@
                 "type": "String"
             }
         }
-    }
+    },
+    "unifiedPushTroubleshootTitle": "統一推送診斷",
+    "unifiedPushTroubleshootDescription": "逐步檢測分發器、Matrix 推送器與端到端真實推送",
+    "unifiedPushTroubleshootRunning": "正在執行推送診斷…",
+    "unifiedPushTroubleshootAllPassed": "統一推送運作正常",
+    "unifiedPushTroubleshootAllPassedBody": "所有檢查皆已通過，測試推送已透過分發器正常送達。",
+    "unifiedPushTroubleshootHasWarnings": "推送可用，但有注意事項",
+    "unifiedPushTroubleshootHasWarningsBody": "端到端推送已送達，但部分通知設定需要留意。",
+    "unifiedPushTroubleshootHasFailures": "偵測到推送異常",
+    "unifiedPushTroubleshootHasFailuresBody": "有一項或多項檢查未通過，請查看下方詳情與修復操作。",
+    "unifiedPushTroubleshootRunAgain": "重新檢測",
+    "unifiedPushTroubleshootReregister": "重新註冊推送",
+    "unifiedPushTroubleshootChooseDistributor": "選擇分發器",
+    "unifiedPushTroubleshootSendLocalTest": "本地測試通知",
+    "unifiedPushTroubleshootCopyReport": "複製診斷報告",
+    "unifiedPushTroubleshootChecklist": "診斷項目",
+    "unifiedPushCheckPermissionTitle": "系統通知權限",
+    "unifiedPushCheckPermissionGranted": "已允許在此裝置上發送系統通知。",
+    "unifiedPushCheckPermissionDenied": "Android 系統設定中未開啟通知權限。",
+    "unifiedPushCheckPermissionRequest": "申請權限",
+    "unifiedPushCheckDistributorTitle": "UnifiedPush 分發器",
+    "unifiedPushCheckDistributorActive": "{distributor}（已安裝 {count} 個）",
+    "@unifiedPushCheckDistributorActive": {
+        "type": "String",
+        "placeholders": {
+            "distributor": { "type": "String" },
+            "count": { "type": "int" }
+        }
+    },
+    "unifiedPushCheckDistributorNoneInstalled": "未偵測到 UnifiedPush 分發器應用程式（如 ntfy、Sunup 或 NextPush）。",
+    "unifiedPushCheckDistributorNotSelected": "偵測到 {count} 個分發器，但尚未選擇。",
+    "@unifiedPushCheckDistributorNotSelected": {
+        "type": "String",
+        "placeholders": {
+            "count": { "type": "int" }
+        }
+    },
+    "unifiedPushCheckEndpointTitle": "推送端點 (Endpoint)",
+    "unifiedPushCheckEndpointMissing": "尚未註冊 UnifiedPush 推送端點。",
+    "unifiedPushCheckGatewayTitle": "Matrix 推送閘道",
+    "unifiedPushCheckGatewaySelfHosted": "自建推送閘道可連線：{url}",
+    "@unifiedPushCheckGatewaySelfHosted": {
+        "type": "String",
+        "placeholders": {
+            "url": { "type": "String" }
+        }
+    },
+    "unifiedPushCheckGatewayOfficial": "UnifiedPush 官方 Matrix 閘道可連線：{url}",
+    "@unifiedPushCheckGatewayOfficial": {
+        "type": "String",
+        "placeholders": {
+            "url": { "type": "String" }
+        }
+    },
+    "unifiedPushCheckGatewayUnreachable": "無法連線至 Matrix 推送閘道（{url}）：{error}",
+    "@unifiedPushCheckGatewayUnreachable": {
+        "type": "String",
+        "placeholders": {
+            "url": { "type": "String" },
+            "error": { "type": "String" }
+        }
+    },
+    "unifiedPushCheckPusherTitle": "Matrix 伺服器推送器",
+    "unifiedPushCheckPusherSynced": "已同步至 Matrix 伺服器（{gateway}）。",
+    "@unifiedPushCheckPusherSynced": {
+        "type": "String",
+        "placeholders": {
+            "gateway": { "type": "String" }
+        }
+    },
+    "unifiedPushCheckPusherMuted": "推送器已同步，但目前帳號開啟了全域通知靜音。",
+    "unifiedPushCheckPusherMissing": "Matrix 伺服器上找不到目前裝置的推送器記錄。",
+    "unifiedPushCheckPusherMismatch": "伺服器上的推送端點與本機 UnifiedPush 端點不一致。",
+    "unifiedPushCheckPusherSyncNow": "同步推送器",
+    "unifiedPushCheckLoopbackTitle": "端到端推送迴環測試",
+    "unifiedPushCheckLoopbackSending": "正在向推送端點發送測試請求…",
+    "unifiedPushCheckLoopbackWaiting": "伺服器已接收（HTTP {status}），正在等待分發器回傳…",
+    "@unifiedPushCheckLoopbackWaiting": {
+        "type": "String",
+        "placeholders": {
+            "status": { "type": "int" }
+        }
+    },
+    "unifiedPushCheckLoopbackDelivered": "測試推送已透過分發器送達，端到端耗時 {ms} ms。",
+    "@unifiedPushCheckLoopbackDelivered": {
+        "type": "String",
+        "placeholders": {
+            "ms": { "type": "int" }
+        }
+    },
+    "unifiedPushCheckLoopbackHttpError": "推送端點拒絕了測試請求（HTTP {status}），建議重新註冊推送。",
+    "@unifiedPushCheckLoopbackHttpError": {
+        "type": "String",
+        "placeholders": {
+            "status": { "type": "int" }
+        }
+    },
+    "unifiedPushCheckLoopbackTimeout": "伺服器已接收（HTTP {status}），但 12 秒內未收到分發器回傳。請檢查分發器 App 的背景保活、自啟動及省電白名單。",
+    "@unifiedPushCheckLoopbackTimeout": {
+        "type": "String",
+        "placeholders": {
+            "status": { "type": "int" }
+        }
+    },
+    "unifiedPushCheckLoopbackNetworkError": "發送測試推送失敗：{error}",
+    "@unifiedPushCheckLoopbackNetworkError": {
+        "type": "String",
+        "placeholders": {
+            "error": { "type": "String" }
+        }
+    },
+    "unifiedPushCheckSkipped": "前置項目通過後將自動執行。",
+    "unifiedPushTestNotificationTitle": "統一推送測試成功",
+    "unifiedPushTestNotificationBody": "端到端推送已透過分發器送達（耗時 {ms} ms）。",
+    "@unifiedPushTestNotificationBody": {
+        "type": "String",
+        "placeholders": {
+            "ms": { "type": "int" }
+        }
+    },
+    "unifiedPushLocalTestNotificationTitle": "本地通知測試",
+    "unifiedPushLocalTestNotificationBody": "看到這則通知代表 Android 系統通知頻道運作正常。"
 }

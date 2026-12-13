@@ -156,6 +156,16 @@ class SettingsFeaturesView extends StatelessWidget {
                   defaultValue: AppSettings.secureStorageFallback.defaultValue,
                   onSaved: (_) => notifyFeatureSwitchesChanged(),
                 ),
+              if (PlatformInfos.isAndroid)
+                GrokRow(
+                  icon: Icons.notifications_active_outlined,
+                  title: l10n.unifiedPushTroubleshootTitle,
+                  subtitle: l10n.unifiedPushTroubleshootDescription,
+                  subtitleMaxLines: 2,
+                  chevron: true,
+                  onTap: () =>
+                      context.go('/rooms/settings/features/push-diagnostics'),
+                ),
               GrokRow(
                 icon: Icons.article_outlined,
                 title: l10n.logs,

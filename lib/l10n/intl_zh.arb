@@ -3493,6 +3493,127 @@
     "buildDoesNotSupportFirebase": "此版本不支持 firebase 云消息。",
     "unableToRegisterDeviceForFirebase": "无法注册设备用于 firebase 云消息。",
     "unifiedPushDistributors": "Unified Push 分发程序：",
+    "unifiedPushTroubleshootTitle": "统一推送诊断",
+    "unifiedPushTroubleshootDescription": "逐步检测分发器、Matrix 推送器与端到端真实推送",
+    "unifiedPushTroubleshootRunning": "正在运行推送诊断…",
+    "unifiedPushTroubleshootAllPassed": "统一推送运行正常",
+    "unifiedPushTroubleshootAllPassedBody": "全部检查通过，测试推送已通过分发器正常送达。",
+    "unifiedPushTroubleshootHasWarnings": "推送可用，但有注意事项",
+    "unifiedPushTroubleshootHasWarningsBody": "端到端推送已送达，但部分通知配置需要留意。",
+    "unifiedPushTroubleshootHasFailures": "检测到推送异常",
+    "unifiedPushTroubleshootHasFailuresBody": "有一项或多项检查未通过，请查看下方详情与修复操作。",
+    "unifiedPushTroubleshootRunAgain": "重新检测",
+    "unifiedPushTroubleshootReregister": "重新注册推送",
+    "unifiedPushTroubleshootChooseDistributor": "选择分发器",
+    "unifiedPushTroubleshootSendLocalTest": "本地测试通知",
+    "unifiedPushTroubleshootCopyReport": "复制诊断报告",
+    "unifiedPushTroubleshootChecklist": "诊断项目",
+    "unifiedPushCheckPermissionTitle": "系统通知权限",
+    "unifiedPushCheckPermissionGranted": "已允许在此设备上发送系统通知。",
+    "unifiedPushCheckPermissionDenied": "Android 系统设置中未开启通知权限。",
+    "unifiedPushCheckPermissionRequest": "申请权限",
+    "unifiedPushCheckDistributorTitle": "UnifiedPush 分发器",
+    "unifiedPushCheckDistributorActive": "{distributor}（已安装 {count} 个）",
+    "@unifiedPushCheckDistributorActive": {
+        "type": "String",
+        "placeholders": {
+            "distributor": { "type": "String" },
+            "count": { "type": "int" }
+        }
+    },
+    "unifiedPushCheckDistributorNoneInstalled": "未检测到 UnifiedPush 分发器应用（如 ntfy、Sunup 或 NextPush）。",
+    "unifiedPushCheckDistributorNotSelected": "检测到 {count} 个分发器，但尚未选择。",
+    "@unifiedPushCheckDistributorNotSelected": {
+        "type": "String",
+        "placeholders": {
+            "count": { "type": "int" }
+        }
+    },
+    "unifiedPushCheckEndpointTitle": "推送端点 (Endpoint)",
+    "unifiedPushCheckEndpointMissing": "尚未注册 UnifiedPush 推送端点。",
+    "unifiedPushCheckGatewayTitle": "Matrix 推送网关",
+    "unifiedPushCheckGatewaySelfHosted": "自建推送网关可达：{url}",
+    "@unifiedPushCheckGatewaySelfHosted": {
+        "type": "String",
+        "placeholders": {
+            "url": { "type": "String" }
+        }
+    },
+    "unifiedPushCheckGatewayOfficial": "UnifiedPush 官方 Matrix 网关可达：{url}",
+    "@unifiedPushCheckGatewayOfficial": {
+        "type": "String",
+        "placeholders": {
+            "url": { "type": "String" }
+        }
+    },
+    "unifiedPushCheckGatewayUnreachable": "无法连接 Matrix 推送网关（{url}）：{error}",
+    "@unifiedPushCheckGatewayUnreachable": {
+        "type": "String",
+        "placeholders": {
+            "url": { "type": "String" },
+            "error": { "type": "String" }
+        }
+    },
+    "unifiedPushCheckPusherTitle": "Matrix 服务器推送器",
+    "unifiedPushCheckPusherSynced": "已同步至 Matrix 服务器（{gateway}）。",
+    "@unifiedPushCheckPusherSynced": {
+        "type": "String",
+        "placeholders": {
+            "gateway": { "type": "String" }
+        }
+    },
+    "unifiedPushCheckPusherMuted": "推送器已同步，但当前账号开启了全局通知静音。",
+    "unifiedPushCheckPusherMissing": "Matrix 服务器上未找到当前设备的推送器记录。",
+    "unifiedPushCheckPusherMismatch": "服务器上的推送端点与本机 UnifiedPush 端点不一致。",
+    "unifiedPushCheckPusherSyncNow": "同步推送器",
+    "unifiedPushCheckLoopbackTitle": "端到端推送回环测试",
+    "unifiedPushCheckLoopbackSending": "正在向推送端点发送测试请求…",
+    "unifiedPushCheckLoopbackWaiting": "服务端已接收（HTTP {status}），正在等待分发器回传…",
+    "@unifiedPushCheckLoopbackWaiting": {
+        "type": "String",
+        "placeholders": {
+            "status": { "type": "int" }
+        }
+    },
+    "unifiedPushCheckLoopbackDelivered": "测试推送已通过分发器送达，端到端耗时 {ms} ms。",
+    "@unifiedPushCheckLoopbackDelivered": {
+        "type": "String",
+        "placeholders": {
+            "ms": { "type": "int" }
+        }
+    },
+    "unifiedPushCheckLoopbackHttpError": "推送端点拒绝了测试请求（HTTP {status}），建议重新注册推送。",
+    "@unifiedPushCheckLoopbackHttpError": {
+        "type": "String",
+        "placeholders": {
+            "status": { "type": "int" }
+        }
+    },
+    "unifiedPushCheckLoopbackTimeout": "服务端已接收（HTTP {status}），但 12 秒内未收到分发器回传。请检查分发器 App 的后台保活、自启动及省电白名单。",
+    "@unifiedPushCheckLoopbackTimeout": {
+        "type": "String",
+        "placeholders": {
+            "status": { "type": "int" }
+        }
+    },
+    "unifiedPushCheckLoopbackNetworkError": "发送测试推送失败：{error}",
+    "@unifiedPushCheckLoopbackNetworkError": {
+        "type": "String",
+        "placeholders": {
+            "error": { "type": "String" }
+        }
+    },
+    "unifiedPushCheckSkipped": "前置项通过后将自动执行。",
+    "unifiedPushTestNotificationTitle": "统一推送测试成功",
+    "unifiedPushTestNotificationBody": "端到端推送已通过分发器送达（耗时 {ms} ms）。",
+    "@unifiedPushTestNotificationBody": {
+        "type": "String",
+        "placeholders": {
+            "ms": { "type": "int" }
+        }
+    },
+    "unifiedPushLocalTestNotificationTitle": "本地通知测试",
+    "unifiedPushLocalTestNotificationBody": "看到这条通知说明 Android 系统通知渠道工作正常。",
     "doubleTapToReact": "轻按两次回应",
     "doubleTapToReactDescription": "轻按消息两次进行回应而非选中文本",
     "doubleTapReaction": "轻按两次回应",

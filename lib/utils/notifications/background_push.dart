@@ -9,6 +9,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:math';
+import 'dart:typed_data';
 import 'dart:ui';
 
 //<GOOGLE_SERVICES>import 'package:fcm_shared_isolate/fcm_shared_isolate.dart';
@@ -53,6 +55,15 @@ class BackgroundPush {
   }
 
   final pendingTests = <String, Completer<void>>{};
+  final _endpointUpdatedController = StreamController<String>.broadcast();
+  Stream<String> get onUnifiedPushEndpointUpdated =>
+      _endpointUpdatedController.stream;
+
+  static const String defaultUnifiedPushGatewayUrl =
+      'https://matrix.gateway.unifiedpush.org/_matrix/push/v1/notify';
+  static const String unifiedPushTestPrefix = 'fluffychat_up_test:';
+  static const int _diagnosticNotificationId = 999001;
+
   bool firebaseEnabled = false;
 
   //<GOOGLE_SERVICES>final firebase = FcmSharedIsolate();
@@ -180,12 +191,7 @@ class BackgroundPush {
         [];
 
     // we need the deviceAppId to remove potential legacy pusher
-    var deviceAppId = '${AppConfig.pushNotificationsAppId}.${client.deviceID}';
-    // appId may only be up to 64 chars as per spec
-    if (deviceAppId.length > 64) {
-      deviceAppId = deviceAppId.substring(0, 64);
-    }
-    final thisAppId = deviceAppId;
+    final thisAppId = expectedDeviceAppId(client.deviceID);
     if (gatewayUrl == null || token == null) {
       Logs().w('[Push] Missing required push credentials');
       return;
@@ -379,23 +385,9 @@ class BackgroundPush {
       await _upUnregistered(i);
       return;
     }
-    var endpoint =
-        'https://matrix.gateway.unifiedpush.org/_matrix/push/v1/notify';
-    try {
-      final url = Uri.parse(newEndpoint)
-          .replace(path: '/_matrix/push/v1/notify', query: '')
-          .toString()
-          .split('?')
-          .first;
-      final res = json.decode(
-        utf8.decode((await http.get(Uri.parse(url))).bodyBytes),
-      );
-      if (res['gateway'] == 'matrix' ||
-          (res['unifiedpush'] is Map &&
-              res['unifiedpush']['gateway'] == 'matrix')) {
-        endpoint = url;
-      }
-    } catch (e) {
+    final probe = await probeMatrixGateway(newEndpoint);
+    final endpoint = probe.gatewayUrl;
+    if (!probe.isSelfHosted) {
       Logs().i(
         '[Push] No self-hosted unified push gateway present: $newEndpoint',
       );
@@ -411,6 +403,271 @@ class BackgroundPush {
     }
     await AppSettings.unifiedPushEndpoint.setItem(newEndpoint);
     await AppSettings.unifiedPushRegistered.setItem(true);
+    _endpointUpdatedController.add(newEndpoint);
+  }
+
+  static String expectedDeviceAppId(String? deviceId) {
+    var deviceAppId = '${AppConfig.pushNotificationsAppId}.$deviceId';
+    if (deviceAppId.length > 64) {
+      deviceAppId = deviceAppId.substring(0, 64);
+    }
+    return deviceAppId;
+  }
+
+  /// Extracts the diagnostic loopback nonce from a UnifiedPush message payload,
+  /// returning `null` for ordinary Matrix push notifications.
+  static String? extractUnifiedPushTestNonce(Uint8List bytes) {
+    final text = utf8.decode(bytes, allowMalformed: true).trim();
+    if (text.isEmpty) return null;
+    if (text.startsWith(unifiedPushTestPrefix)) {
+      final nonce = text.substring(unifiedPushTestPrefix.length).trim();
+      return nonce.isEmpty ? null : nonce;
+    }
+    if (text.startsWith('{')) {
+      try {
+        final decoded = json.decode(text);
+        if (decoded is Map) {
+          final raw = decoded['fluffychat_up_test'];
+          if (raw is String && raw.trim().isNotEmpty) {
+            return raw.trim();
+          }
+        }
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  /// Resolves and probes the Matrix Push Gateway corresponding to a
+  /// UnifiedPush [endpointUrl] (self-hosted `/_matrix/push/v1/notify` first,
+  /// falling back to the public UnifiedPush Matrix gateway).
+  static Future<UnifiedPushGatewayProbeResult> probeMatrixGateway(
+    String endpointUrl, {
+    http.Client? httpClient,
+    Duration timeout = const Duration(seconds: 8),
+  }) async {
+    final client = httpClient ?? http.Client();
+    final ownsClient = httpClient == null;
+    try {
+      String? selfHostedCandidate;
+      try {
+        final parsed = Uri.parse(endpointUrl);
+        if (parsed.hasScheme && parsed.host.isNotEmpty) {
+          selfHostedCandidate = parsed
+              .replace(path: '/_matrix/push/v1/notify', query: '')
+              .toString()
+              .split('?')
+              .first;
+        }
+      } catch (_) {}
+
+      if (selfHostedCandidate != null) {
+        final sw = Stopwatch()..start();
+        try {
+          final response = await client
+              .get(Uri.parse(selfHostedCandidate))
+              .timeout(timeout);
+          sw.stop();
+          if (response.statusCode >= 200 &&
+              response.statusCode < 300 &&
+              _isMatrixGatewayResponse(response.bodyBytes)) {
+            return UnifiedPushGatewayProbeResult(
+              gatewayUrl: selfHostedCandidate,
+              isSelfHosted: true,
+              reachable: true,
+              statusCode: response.statusCode,
+              latencyMs: sw.elapsedMilliseconds,
+            );
+          }
+        } catch (_) {
+          // Fall back to the public UnifiedPush Matrix gateway.
+        }
+      }
+
+      final sw = Stopwatch()..start();
+      try {
+        final response = await client
+            .get(Uri.parse(defaultUnifiedPushGatewayUrl))
+            .timeout(timeout);
+        sw.stop();
+        final ok =
+            response.statusCode >= 200 &&
+            response.statusCode < 300 &&
+            _isMatrixGatewayResponse(response.bodyBytes);
+        return UnifiedPushGatewayProbeResult(
+          gatewayUrl: defaultUnifiedPushGatewayUrl,
+          isSelfHosted: false,
+          reachable: ok,
+          statusCode: response.statusCode,
+          latencyMs: sw.elapsedMilliseconds,
+          error: ok ? null : 'HTTP ${response.statusCode}',
+        );
+      } catch (e) {
+        sw.stop();
+        return UnifiedPushGatewayProbeResult(
+          gatewayUrl: defaultUnifiedPushGatewayUrl,
+          isSelfHosted: false,
+          reachable: false,
+          latencyMs: sw.elapsedMilliseconds,
+          error: e.toString(),
+        );
+      }
+    } finally {
+      if (ownsClient) client.close();
+    }
+  }
+
+  static bool _isMatrixGatewayResponse(Uint8List bodyBytes) {
+    try {
+      final decoded = json.decode(utf8.decode(bodyBytes));
+      if (decoded is! Map) return false;
+      return decoded['gateway'] == 'matrix' ||
+          (decoded['unifiedpush'] is Map &&
+              decoded['unifiedpush']['gateway'] == 'matrix');
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool?> areAndroidNotificationsEnabled() async {
+    if (!PlatformInfos.isAndroid) return null;
+    return _flutterLocalNotificationsPlugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >()
+        ?.areNotificationsEnabled();
+  }
+
+  Future<bool?> requestAndroidNotificationsPermission() async {
+    if (!PlatformInfos.isAndroid) return null;
+    return _flutterLocalNotificationsPlugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >()
+        ?.requestNotificationsPermission();
+  }
+
+  Future<void> showDiagnosticTestNotification({
+    required String title,
+    required String body,
+    required String channelName,
+  }) async {
+    await _flutterLocalNotificationsPlugin.show(
+      id: _diagnosticNotificationId,
+      title: title,
+      body: body,
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          AppConfig.pushNotificationsChannelId,
+          channelName,
+          importance: Importance.high,
+          priority: Priority.high,
+          category: AndroidNotificationCategory.status,
+        ),
+        iOS: const DarwinNotificationDetails(),
+      ),
+    );
+  }
+
+  /// Sends a real test push directly to [endpoint] and waits for the Android
+  /// UnifiedPush distributor to deliver it back into [_onUpMessage].
+  Future<UnifiedPushLoopbackResult> runUnifiedPushLoopbackTest({
+    required String endpoint,
+    Duration requestTimeout = const Duration(seconds: 10),
+    Duration receiveTimeout = const Duration(seconds: 12),
+    http.Client? httpClient,
+    void Function(int httpStatusCode)? onServerAccepted,
+  }) async {
+    final uri = Uri.tryParse(endpoint.trim());
+    if (uri == null ||
+        !(uri.scheme == 'http' || uri.scheme == 'https') ||
+        uri.host.isEmpty) {
+      return const UnifiedPushLoopbackResult(
+        status: UnifiedPushLoopbackStatus.invalidEndpoint,
+      );
+    }
+
+    final nonce =
+        '${DateTime.now().microsecondsSinceEpoch}_${Random.secure().nextInt(1 << 30).toRadixString(36)}';
+    final completer = Completer<void>();
+    pendingTests[nonce] = completer;
+
+    final client = httpClient ?? http.Client();
+    final ownsClient = httpClient == null;
+    final sw = Stopwatch()..start();
+    var serverAccepted = false;
+    int? acceptedStatusCode;
+    try {
+      final response = await client
+          .post(
+            uri,
+            headers: const {
+              'Content-Type': 'application/octet-stream',
+              'TTL': '60',
+            },
+            body: utf8.encode('$unifiedPushTestPrefix$nonce'),
+          )
+          .timeout(requestTimeout);
+
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        pendingTests.remove(nonce);
+        sw.stop();
+        return UnifiedPushLoopbackResult(
+          status: UnifiedPushLoopbackStatus.httpError,
+          httpStatusCode: response.statusCode,
+          roundTripMs: sw.elapsedMilliseconds,
+          error: 'HTTP ${response.statusCode}',
+        );
+      }
+
+      serverAccepted = true;
+      acceptedStatusCode = response.statusCode;
+      onServerAccepted?.call(response.statusCode);
+      await completer.future.timeout(receiveTimeout);
+      sw.stop();
+      return UnifiedPushLoopbackResult(
+        status: UnifiedPushLoopbackStatus.delivered,
+        httpStatusCode: response.statusCode,
+        roundTripMs: sw.elapsedMilliseconds,
+      );
+    } on TimeoutException {
+      pendingTests.remove(nonce);
+      sw.stop();
+      if (!serverAccepted) {
+        return UnifiedPushLoopbackResult(
+          status: UnifiedPushLoopbackStatus.networkError,
+          roundTripMs: sw.elapsedMilliseconds,
+          error: 'Request timed out',
+        );
+      }
+      return UnifiedPushLoopbackResult(
+        status: UnifiedPushLoopbackStatus.receiveTimeout,
+        httpStatusCode: acceptedStatusCode,
+        roundTripMs: sw.elapsedMilliseconds,
+      );
+    } catch (e) {
+      pendingTests.remove(nonce);
+      sw.stop();
+      return UnifiedPushLoopbackResult(
+        status: UnifiedPushLoopbackStatus.networkError,
+        roundTripMs: sw.elapsedMilliseconds,
+        error: e.toString(),
+      );
+    } finally {
+      pendingTests.remove(nonce);
+      if (ownsClient) client.close();
+    }
+  }
+
+  /// Resolves a pending diagnostic loopback test if [bytes] carries a test
+  /// nonce. Returns `true` when the payload was a diagnostic test message.
+  bool handleTestUnifiedPushPayload(Uint8List bytes) {
+    final nonce = extractUnifiedPushTestNonce(bytes);
+    if (nonce == null) return false;
+    final completer = pendingTests.remove(nonce);
+    if (completer != null && !completer.isCompleted) {
+      completer.complete();
+    }
+    return true;
   }
 
   Future<void> _upUnregistered(String i) async {
@@ -425,9 +682,22 @@ class BackgroundPush {
   Future<void> _onUpMessage(PushMessage pushMessage, String i) async {
     final message = pushMessage.content;
     upAction = true;
-    final data = Map<String, dynamic>.from(
-      json.decode(utf8.decode(message))['notification'],
-    );
+    if (handleTestUnifiedPushPayload(message)) {
+      Logs().i('[Push] Received UnifiedPush diagnostic loopback payload');
+      return;
+    }
+    final Map<String, dynamic> data;
+    try {
+      final decoded = json.decode(utf8.decode(message));
+      if (decoded is! Map || decoded['notification'] is! Map) {
+        Logs().w('[Push] Ignoring non-Matrix UnifiedPush message');
+        return;
+      }
+      data = Map<String, dynamic>.from(decoded['notification'] as Map);
+    } catch (e, s) {
+      Logs().w('[Push] Failed to decode UnifiedPush payload', e, s);
+      return;
+    }
     // UP may strip the devices list
     data['devices'] ??= [];
     await pushHelper(
@@ -438,6 +708,46 @@ class BackgroundPush {
       flutterLocalNotificationsPlugin: _flutterLocalNotificationsPlugin,
     );
   }
+}
+
+class UnifiedPushGatewayProbeResult {
+  final String gatewayUrl;
+  final bool isSelfHosted;
+  final bool reachable;
+  final int? statusCode;
+  final int latencyMs;
+  final String? error;
+
+  const UnifiedPushGatewayProbeResult({
+    required this.gatewayUrl,
+    required this.isSelfHosted,
+    required this.reachable,
+    required this.latencyMs,
+    this.statusCode,
+    this.error,
+  });
+}
+
+enum UnifiedPushLoopbackStatus {
+  delivered,
+  invalidEndpoint,
+  httpError,
+  networkError,
+  receiveTimeout,
+}
+
+class UnifiedPushLoopbackResult {
+  final UnifiedPushLoopbackStatus status;
+  final int? httpStatusCode;
+  final int? roundTripMs;
+  final String? error;
+
+  const UnifiedPushLoopbackResult({
+    required this.status,
+    this.httpStatusCode,
+    this.roundTripMs,
+    this.error,
+  });
 }
 
 class UPFunctions extends UnifiedPushFunctions {

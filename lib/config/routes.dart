@@ -36,6 +36,7 @@ import 'package:fluffychat/pages/settings_homeserver/settings_homeserver.dart';
 import 'package:fluffychat/pages/settings_ignore_list/settings_ignore_list.dart';
 import 'package:fluffychat/pages/settings_notifications/settings_notifications.dart';
 import 'package:fluffychat/pages/settings_password/settings_password.dart';
+import 'package:fluffychat/pages/settings_push_diagnostics/settings_push_diagnostics_page.dart';
 import 'package:fluffychat/pages/settings_security/settings_security.dart';
 import 'package:fluffychat/pages/settings_style/settings_style.dart';
 import 'package:fluffychat/pages/settings_voice_dictation/settings_voice_dictation_page.dart';
@@ -346,6 +347,15 @@ abstract class AppRoutes {
                             context,
                             state,
                             const SettingsVoiceDictationPage(),
+                          ),
+                          redirect: loggedOutRedirect,
+                        ),
+                        GoRoute(
+                          path: 'push-diagnostics',
+                          pageBuilder: (context, state) => defaultPageBuilder(
+                            context,
+                            state,
+                            const SettingsPushDiagnosticsPage(),
                           ),
                           redirect: loggedOutRedirect,
                         ),
