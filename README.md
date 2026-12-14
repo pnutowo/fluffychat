@@ -14,6 +14,25 @@ A community fork of [FluffyChat](https://github.com/krille-chan/fluffychat) — 
 
 Built on upstream FluffyChat (`v2.11.6`), this fork remains a full standard Matrix client while adding an optional **Grok-inspired interface style** and power-user extensions. All added UI styles and integrations are optional — you can switch between the classic FluffyChat look and the Grok style at any time.
 
+## Screenshots
+
+### Desktop & Web (Grok Dark)
+
+![Desktop Grok Chat](docs/screenshots/desktop_chat_dark.png)
+
+### Mobile (Grok Dark)
+
+<table>
+  <tr>
+    <td align="center"><img alt="Mobile Chat List" src="docs/screenshots/mobile_chat_list_dark.png" width="320"></td>
+    <td align="center"><img alt="Mobile Chat View" src="docs/screenshots/mobile_chat_dark.png" width="320"></td>
+  </tr>
+</table>
+
+### CPA Quota Dashboard (Optional)
+
+![CPA Quota Dashboard](docs/screenshots/cpa_dashboard_desktop.png)
+
 ## What's Added
 
 - **Switchable Grok UI Style**: Floating headers, rounded surfaces, full-width assistant cards, unified multi-select actions, refined thread/topic views, and responsive desktop/mobile Web layouts.

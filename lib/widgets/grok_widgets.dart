@@ -1128,13 +1128,16 @@ class _GrokFilterChipState extends State<GrokFilterChip> {
                 child: AnimatedDefaultTextStyle(
                   duration: const Duration(milliseconds: 180),
                   curve: Curves.easeOutCubic,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: selected ? FontWeight.w500 : FontWeight.normal,
-                    color: selected
-                        ? theme.onGrokSelectedPillColor
-                        : theme.colorScheme.onSurface,
-                  ),
+                  style: (theme.textTheme.bodyMedium ?? const TextStyle())
+                      .copyWith(
+                        fontSize: 14,
+                        fontWeight: selected
+                            ? FontWeight.w500
+                            : FontWeight.normal,
+                        color: selected
+                            ? theme.onGrokSelectedPillColor
+                            : theme.colorScheme.onSurface,
+                      ),
                   child: Text(widget.label, maxLines: 1),
                 ),
               ),
