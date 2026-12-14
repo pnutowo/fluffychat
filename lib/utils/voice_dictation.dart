@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:fluffychat/config/setting_keys.dart';
+import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:fluffychat/utils/secure_storage.dart';
 import 'package:fluffychat/utils/web_credential_storage.dart';
@@ -375,9 +376,9 @@ class VoiceDictationSttPreset {
   static const List<VoiceDictationSttPreset> builtIn = [
     VoiceDictationSttPreset(
       id: 'siliconflow',
-      name: '硅基流动 SiliconFlow',
-      shortLabel: '硅基流动 · 免费',
-      badge: '免费 · 中文极快',
+      name: 'SiliconFlow',
+      shortLabel: 'SiliconFlow · Free',
+      badge: 'Free · Fast Chinese & Multilingual',
       baseUrl: 'https://api.siliconflow.cn/v1/audio/transcriptions',
       model: 'FunAudioLLM/SenseVoiceSmall',
       protocol: SttApiProtocol.audioTranscriptions,
@@ -387,8 +388,8 @@ class VoiceDictationSttPreset {
     VoiceDictationSttPreset(
       id: 'groq',
       name: 'Groq Whisper Turbo',
-      shortLabel: 'Groq · 免费',
-      badge: '免费额度 · 多语言极速',
+      shortLabel: 'Groq · Free',
+      badge: 'Free tier · Ultra-fast multilingual',
       baseUrl: 'https://api.groq.com/openai/v1/audio/transcriptions',
       model: 'whisper-large-v3-turbo',
       protocol: SttApiProtocol.audioTranscriptions,
@@ -397,9 +398,9 @@ class VoiceDictationSttPreset {
     ),
     VoiceDictationSttPreset(
       id: 'xiaomi_mimo',
-      name: '小米 MiMo-V2.5-ASR',
-      shortLabel: '小米 MiMo',
-      badge: '限时免费 / 低价 · 小米开放平台',
+      name: 'Xiaomi MiMo-V2.5-ASR',
+      shortLabel: 'Xiaomi MiMo',
+      badge: 'Free promo / low cost · Xiaomi Open Platform',
       baseUrl: 'https://api.xiaomimimo.com/v1/chat/completions',
       model: 'mimo-v2.5-asr',
       protocol: SttApiProtocol.chatCompletions,
@@ -408,9 +409,9 @@ class VoiceDictationSttPreset {
     ),
     VoiceDictationSttPreset(
       id: 'zhipu_glm',
-      name: '智谱 GLM-ASR',
-      shortLabel: '智谱 GLM',
-      badge: '新客免费额度 · 支持方言',
+      name: 'Zhipu GLM-ASR',
+      shortLabel: 'Zhipu GLM',
+      badge: 'Starter free quota · Dialect support',
       baseUrl: 'https://open.bigmodel.cn/api/paas/v4/audio/transcriptions',
       model: 'glm-asr-2512',
       protocol: SttApiProtocol.audioTranscriptions,
@@ -421,7 +422,7 @@ class VoiceDictationSttPreset {
       id: 'openai',
       name: 'OpenAI Whisper',
       shortLabel: 'OpenAI',
-      badge: '官方标准接口',
+      badge: 'Official standard API',
       baseUrl: 'https://api.openai.com/v1/audio/transcriptions',
       model: 'whisper-1',
       protocol: SttApiProtocol.audioTranscriptions,
@@ -430,15 +431,45 @@ class VoiceDictationSttPreset {
     ),
     VoiceDictationSttPreset(
       id: 'local_whisper',
-      name: '本地 / 自建 Whisper',
-      shortLabel: '本地 Whisper',
-      badge: '零成本 · faster-whisper / Speaches',
+      name: 'Local / Self-hosted Whisper',
+      shortLabel: 'Local Whisper',
+      badge: 'Zero cost · faster-whisper / Speaches',
       baseUrl: 'http://127.0.0.1:8000/v1/audio/transcriptions',
       model: 'whisper-1',
       protocol: SttApiProtocol.audioTranscriptions,
       requiresApiKey: false,
     ),
   ];
+
+  String localizedName(L10n l10n) => switch (id) {
+    'siliconflow' => l10n.voiceDictationPresetSiliconFlowName,
+    'groq' => l10n.voiceDictationPresetGroqName,
+    'xiaomi_mimo' => l10n.voiceDictationPresetXiaomiMimoName,
+    'zhipu_glm' => l10n.voiceDictationPresetZhipuGlmName,
+    'openai' => l10n.voiceDictationPresetOpenAiName,
+    'local_whisper' => l10n.voiceDictationPresetLocalWhisperName,
+    _ => name,
+  };
+
+  String localizedShortLabel(L10n l10n) => switch (id) {
+    'siliconflow' => l10n.voiceDictationPresetSiliconFlowShort,
+    'groq' => l10n.voiceDictationPresetGroqShort,
+    'xiaomi_mimo' => l10n.voiceDictationPresetXiaomiMimoShort,
+    'zhipu_glm' => l10n.voiceDictationPresetZhipuGlmShort,
+    'openai' => l10n.voiceDictationPresetOpenAiShort,
+    'local_whisper' => l10n.voiceDictationPresetLocalWhisperShort,
+    _ => shortLabel,
+  };
+
+  String localizedBadge(L10n l10n) => switch (id) {
+    'siliconflow' => l10n.voiceDictationPresetSiliconFlowBadge,
+    'groq' => l10n.voiceDictationPresetGroqBadge,
+    'xiaomi_mimo' => l10n.voiceDictationPresetXiaomiMimoBadge,
+    'zhipu_glm' => l10n.voiceDictationPresetZhipuGlmBadge,
+    'openai' => l10n.voiceDictationPresetOpenAiBadge,
+    'local_whisper' => l10n.voiceDictationPresetLocalWhisperBadge,
+    _ => badge,
+  };
 
   static VoiceDictationSttPreset? match(String rawBaseUrl, String rawModel) {
     final resolved = WhisperSttClient.resolveEndpoint(rawBaseUrl);

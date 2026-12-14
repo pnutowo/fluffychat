@@ -79,7 +79,7 @@ class SettingsFeaturesView extends StatelessWidget {
                       AppSettings.voiceDictationBackend.value == 'stt';
                   final voiceSubtitle = usesStt
                       ? (preset != null
-                            ? '${preset.name} · ${preset.model}'
+                            ? '${preset.localizedName(l10n)} · ${preset.model}'
                             : resolved != null
                             ? '${resolved.uri.host} · ${sttModel.isEmpty ? 'whisper-1' : sttModel}'
                             : l10n.voiceDictationSettingsDescription)

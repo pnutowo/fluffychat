@@ -789,7 +789,7 @@ class _SettingsVoiceDictationPageState
                   label: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(preset.shortLabel),
+                      Text(preset.localizedShortLabel(l10n)),
                       if (preset.requiresApiKey &&
                           _savedPresetKeys.contains(preset.id)) ...[
                         const SizedBox(width: 4),
@@ -816,7 +816,7 @@ class _SettingsVoiceDictationPageState
           if (matchedPreset != null && !_customMode) ...[
             const SizedBox(height: 10),
             Text(
-              '${matchedPreset.name} · ${matchedPreset.badge}',
+              '${matchedPreset.localizedName(l10n)} · ${matchedPreset.localizedBadge(l10n)}',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -908,7 +908,9 @@ class _SettingsVoiceDictationPageState
                     ).launchUrl(),
                     icon: const Icon(Icons.open_in_new_rounded, size: 16),
                     label: Text(
-                      l10n.voiceDictationOpenKeyPortal(matchedPreset.name),
+                      l10n.voiceDictationOpenKeyPortal(
+                        matchedPreset.localizedName(l10n),
+                      ),
                     ),
                   ),
               ],
@@ -1063,7 +1065,7 @@ class _SettingsVoiceDictationPageState
             (!(matchedPreset?.requiresApiKey ?? false) || _hasApiKey));
     final statusTitle = usingStt
         ? (matchedPreset != null
-              ? '${matchedPreset.name} · ${statusReady ? l10n.voiceDictationStatusReady : l10n.voiceDictationStatusAlmostReady}'
+              ? '${matchedPreset.localizedName(l10n)} · ${statusReady ? l10n.voiceDictationStatusReady : l10n.voiceDictationStatusAlmostReady}'
               : resolvedEndpoint != null
               ? '${resolvedEndpoint.uri.host} · ${l10n.voiceDictationStatusReady}'
               : l10n.voiceDictationSttNotConfigured)
@@ -1179,7 +1181,7 @@ class _SettingsVoiceDictationPageState
                   icon: Icons.cloud_outlined,
                   title: l10n.voiceDictationBackendCustomStt,
                   subtitle: matchedPreset != null
-                      ? '${matchedPreset.name} · ${matchedPreset.badge}'
+                      ? '${matchedPreset.localizedName(l10n)} · ${matchedPreset.localizedBadge(l10n)}'
                       : resolvedEndpoint != null
                       ? resolvedEndpoint.uri.host
                       : l10n.voiceDictationBackendCustomSttDescription,
