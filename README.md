@@ -36,7 +36,7 @@ Built on upstream FluffyChat (`v2.11.6`), this fork remains a full standard Matr
 ## What's Added
 
 - **Switchable Grok UI Style**: Floating headers, rounded surfaces, full-width assistant cards, unified multi-select actions, refined thread/topic views, and responsive desktop/mobile Web layouts.
-- **Hermes Agent Integration** *(optional)*: Multi-profile gateway management with local/remote failover, live Matrix status via SSE, quick action bar, model picker, and a structured session message viewer with collapsible tool calls, filters, and search.
+- **Hermes Agent Integration** *(optional)*: Multi-profile gateway management with local/remote failover, live Matrix status via SSE, quick action bar, model picker, and a structured session message viewer with collapsible tool calls, filters, and search. See the [Hermes Gateway API Contract](docs/HERMES_GATEWAY_API.md) to connect any Hermes version or compatible Matrix agent.
 - **CPA Quota Dashboard** *(optional)*: Built-in quota tracking for Codex, Claude, Antigravity, Kimi, and xAI accounts, with desktop two-column layout and encrypted management key storage.
 - **Multi-Endpoint Homeserver Pool**: Configure multiple homeserver URLs per account with automatic failover, per-endpoint TLS certificate pinning on native platforms, and safer startup/backup recovery flows.
 - **Voice-to-Text Dictation (Android)**: Supports Android native `SpeechRecognizer` and OpenAI-compatible STT providers.
