@@ -251,6 +251,15 @@ class SettingsView extends StatelessWidget {
         ),
         _buildRow(
           context,
+          key: const Key('quick_start_guide'),
+          icon: Icons.explore_outlined,
+          title: l10n.quickStartGuideTitle,
+          subtitle: GrokStyle.isActive ? l10n.quickStartGuideSubtitle : null,
+          selected: activeRoute.startsWith('/rooms/settings/guide'),
+          onTap: () => context.go('/rooms/settings/guide'),
+        ),
+        _buildRow(
+          context,
           icon: Icons.privacy_tip_outlined,
           title: l10n.privacy,
           chevron: false,

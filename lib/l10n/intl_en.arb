@@ -3678,6 +3678,63 @@
     },
     "unifiedPushLocalTestNotificationTitle": "Local notification test",
     "unifiedPushLocalTestNotificationBody": "If you can see this alert, Android notification channels are working.",
+    "quickStartGuideTitle": "Quick start guide",
+    "quickStartGuideSubtitle": "Interface style & feature setup",
+    "quickStartGuideHeroTitle": "Welcome to FluffyChat",
+    "quickStartGuideHeroBody": "A standard Matrix client with an optional Grok-style interface and built-in extensions. Configure only what you need.",
+    "quickStartGuideProgress": "{configured} of {total} configured",
+    "@quickStartGuideProgress": {
+        "type": "String",
+        "placeholders": {
+            "configured": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "quickStartGuideSectionAppearance": "Interface style",
+    "quickStartGuideSectionChecklist": "Feature checklist",
+    "quickStartGuideSectionTips": "Documentation",
+    "quickStartGuideStatusConfigured": "Configured",
+    "quickStartGuideStatusOptional": "Optional",
+    "quickStartGuideStatusReady": "Ready",
+    "quickStartGuideHermesConfigured": "{count, plural, =1{1 profile configured} other{{count} profiles configured}}",
+    "@quickStartGuideHermesConfigured": {
+        "type": "String",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "quickStartGuideHermesUnconfigured": "Connect a Hermes gateway for live status, history & model picker",
+    "quickStartGuideCpaConfigured": "Connected · {host}",
+    "@quickStartGuideCpaConfigured": {
+        "type": "String",
+        "placeholders": {
+            "host": {
+                "type": "String"
+            }
+        }
+    },
+    "quickStartGuideCpaHidden": "Hidden in Extensions · Tap to enable",
+    "quickStartGuideCpaUnconfigured": "Monitor Codex, Claude, Antigravity, Kimi & xAI quotas",
+    "quickStartGuideEndpointsConfigured": "{count} endpoints configured for automatic failover",
+    "@quickStartGuideEndpointsConfigured": {
+        "type": "String",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "quickStartGuideEndpointsSingle": "Single endpoint · Add backup URLs for automatic failover",
+    "quickStartGuideCommandsSummary": "Built-in chat slash commands, ready out of the box",
+    "quickStartGuidePushSummary": "6-step UnifiedPush health & loopback test",
+    "quickStartGuideHermesDocTitle": "Hermes Gateway API Guide",
+    "quickStartGuideHermesDocSubtitle": "Read-only API contract & cross-version AI setup prompt",
     "doubleTapToReact": "Double-tap to react",
     "doubleTapToReactDescription": "Double-tap a message to react instead of selecting text",
     "doubleTapReaction": "Double-tap reaction",

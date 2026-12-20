@@ -3632,6 +3632,63 @@
     },
     "unifiedPushLocalTestNotificationTitle": "本地通知测试",
     "unifiedPushLocalTestNotificationBody": "看到这条通知说明 Android 系统通知渠道工作正常。",
+    "quickStartGuideTitle": "快速上手指南",
+    "quickStartGuideSubtitle": "界面风格与扩展功能配置清单",
+    "quickStartGuideHeroTitle": "欢迎使用 FluffyChat",
+    "quickStartGuideHeroBody": "保留完整的标准 Matrix 聊天体验，内置可选的 Grok 风格界面与扩展能力。下方各项均为可选配置，按需启用即可。",
+    "quickStartGuideProgress": "已配置 {configured} / {total} 项",
+    "@quickStartGuideProgress": {
+        "type": "String",
+        "placeholders": {
+            "configured": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "quickStartGuideSectionAppearance": "界面风格",
+    "quickStartGuideSectionChecklist": "功能配置清单",
+    "quickStartGuideSectionTips": "文档",
+    "quickStartGuideStatusConfigured": "已配置",
+    "quickStartGuideStatusOptional": "可选",
+    "quickStartGuideStatusReady": "可用",
+    "quickStartGuideHermesConfigured": "已配置 {count} 个网关 Profile",
+    "@quickStartGuideHermesConfigured": {
+        "type": "String",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "quickStartGuideHermesUnconfigured": "连接 Hermes 网关，启用实时状态、会话历史与模型选择",
+    "quickStartGuideCpaConfigured": "已配置 · {host}",
+    "@quickStartGuideCpaConfigured": {
+        "type": "String",
+        "placeholders": {
+            "host": {
+                "type": "String"
+            }
+        }
+    },
+    "quickStartGuideCpaHidden": "已在扩展功能中隐藏 · 点击开启",
+    "quickStartGuideCpaUnconfigured": "查看 Codex、Claude、Antigravity、Kimi 与 xAI 额度",
+    "quickStartGuideEndpointsConfigured": "已配置 {count} 个节点，支持自动故障转移",
+    "@quickStartGuideEndpointsConfigured": {
+        "type": "String",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "quickStartGuideEndpointsSingle": "当前仅 1 个地址，可添加备用节点自动故障转移",
+    "quickStartGuideCommandsSummary": "内置聊天快捷指令，无需配置开箱即用",
+    "quickStartGuidePushSummary": "6 步检测 UnifiedPush 推送与端到端环回",
+    "quickStartGuideHermesDocTitle": "Hermes 网关接入文档",
+    "quickStartGuideHermesDocSubtitle": "查看只读 API 契约与跨版本 AI 接入提示词",
     "doubleTapToReact": "轻按两次回应",
     "doubleTapToReactDescription": "轻按消息两次进行回应而非选中文本",
     "doubleTapReaction": "轻按两次回应",

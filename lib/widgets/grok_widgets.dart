@@ -204,6 +204,21 @@ class GrokPage extends StatelessWidget {
     if (segments.length == 3 &&
         segments[0] == 'rooms' &&
         segments[1] == 'settings') {
+      final matches = GoRouter.maybeOf(
+        context,
+      )?.routerDelegate.currentConfiguration.matches;
+      final settingsSubpageDepth =
+          matches
+              ?.where(
+                (m) =>
+                    m is RouteMatch &&
+                    m.matchedLocation.startsWith('/rooms/settings/'),
+              )
+              .length ??
+          0;
+      if (settingsSubpageDepth > 1) {
+        return false;
+      }
       return true;
     }
     return false;

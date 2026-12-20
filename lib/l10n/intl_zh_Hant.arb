@@ -3302,5 +3302,62 @@
         }
     },
     "unifiedPushLocalTestNotificationTitle": "本地通知測試",
-    "unifiedPushLocalTestNotificationBody": "看到這則通知代表 Android 系統通知頻道運作正常。"
+    "unifiedPushLocalTestNotificationBody": "看到這則通知代表 Android 系統通知頻道運作正常。",
+    "quickStartGuideTitle": "快速上手指南",
+    "quickStartGuideSubtitle": "介面風格與擴充功能設定清單",
+    "quickStartGuideHeroTitle": "歡迎使用 FluffyChat",
+    "quickStartGuideHeroBody": "保留完整的標準 Matrix 聊天體驗，內建可選的 Grok 風格介面與擴充能力。下方各項皆為可選設定，依需求啟用即可。",
+    "quickStartGuideProgress": "已設定 {configured} / {total} 項",
+    "@quickStartGuideProgress": {
+        "type": "String",
+        "placeholders": {
+            "configured": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "quickStartGuideSectionAppearance": "介面風格",
+    "quickStartGuideSectionChecklist": "功能設定清單",
+    "quickStartGuideSectionTips": "文件",
+    "quickStartGuideStatusConfigured": "已設定",
+    "quickStartGuideStatusOptional": "可選",
+    "quickStartGuideStatusReady": "可用",
+    "quickStartGuideHermesConfigured": "已設定 {count} 個閘道 Profile",
+    "@quickStartGuideHermesConfigured": {
+        "type": "String",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "quickStartGuideHermesUnconfigured": "連線 Hermes 閘道，啟用即時狀態、會話歷史與模型選擇",
+    "quickStartGuideCpaConfigured": "已設定 · {host}",
+    "@quickStartGuideCpaConfigured": {
+        "type": "String",
+        "placeholders": {
+            "host": {
+                "type": "String"
+            }
+        }
+    },
+    "quickStartGuideCpaHidden": "已在擴充功能中隱藏 · 點擊開啟",
+    "quickStartGuideCpaUnconfigured": "查看 Codex、Claude、Antigravity、Kimi 與 xAI 額度",
+    "quickStartGuideEndpointsConfigured": "已設定 {count} 個節點，支援自動故障轉移",
+    "@quickStartGuideEndpointsConfigured": {
+        "type": "String",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "quickStartGuideEndpointsSingle": "目前僅 1 個網址，可新增備用節點自動故障轉移",
+    "quickStartGuideCommandsSummary": "內建聊天快捷指令，無需設定開箱即用",
+    "quickStartGuidePushSummary": "6 步檢測 UnifiedPush 推播與端到端環回",
+    "quickStartGuideHermesDocTitle": "Hermes 閘道接入文件",
+    "quickStartGuideHermesDocSubtitle": "查看唯讀 API 契約與跨版本 AI 接入提示詞"
 }

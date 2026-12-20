@@ -31,6 +31,7 @@ import 'package:fluffychat/pages/settings_chat_commands/settings_chat_commands.d
 import 'package:fluffychat/pages/settings_emotes/settings_emotes.dart';
 import 'package:fluffychat/pages/settings_endpoint_pool/settings_endpoint_pool_page.dart';
 import 'package:fluffychat/pages/settings_features/settings_features_view.dart';
+import 'package:fluffychat/pages/settings_guide/settings_guide_page.dart';
 import 'package:fluffychat/pages/settings_hermes/settings_hermes_page.dart';
 import 'package:fluffychat/pages/settings_homeserver/settings_homeserver.dart';
 import 'package:fluffychat/pages/settings_ignore_list/settings_ignore_list.dart';
@@ -360,6 +361,15 @@ abstract class AppRoutes {
                           redirect: loggedOutRedirect,
                         ),
                       ],
+                      redirect: loggedOutRedirect,
+                    ),
+                    GoRoute(
+                      path: 'guide',
+                      pageBuilder: (context, state) => defaultPageBuilder(
+                        context,
+                        state,
+                        const SettingsGuidePage(),
+                      ),
                       redirect: loggedOutRedirect,
                     ),
                     GoRoute(
