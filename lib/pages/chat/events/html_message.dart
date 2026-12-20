@@ -389,7 +389,8 @@ class HtmlMessage extends StatelessWidget {
           return TextSpan(
             text: node.text,
             style: TextStyle(
-              fontFamily: 'monospace',
+              fontFamily: FluffyThemes.codeFontFamily,
+              fontFamilyFallback: FluffyThemes.codeFontFamilyFallback,
               fontSize: fontSize * 0.95,
               color: textColor,
             ),
@@ -404,7 +405,13 @@ class HtmlMessage extends StatelessWidget {
             : atomOneBackgroundColor;
 
         final codeText = Text.rich(
-          TextSpan(children: [_renderCodeBlockNode(element, tokenTheme)]),
+          TextSpan(
+            style: TextStyle(
+              fontFamily: FluffyThemes.codeFontFamily,
+              fontFamilyFallback: FluffyThemes.codeFontFamilyFallback,
+            ),
+            children: [_renderCodeBlockNode(element, tokenTheme)],
+          ),
           selectionColor: hightlightTextColor.withAlpha(128),
         );
 

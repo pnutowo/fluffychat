@@ -6,6 +6,7 @@
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/message_style.dart';
 import 'package:fluffychat/config/setting_keys.dart';
+import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,6 +14,30 @@ abstract class FluffyThemes {
   static const double columnWidth = 380.0;
 
   static const double maxTimelineWidth = columnWidth * 2;
+
+  /// Windows defaults to Latin-only Segoe UI without an explicit CJK fallback,
+  /// causing blurry or mismatched Chinese glyphs. Prefer Microsoft YaHei UI
+  /// with clean Windows fallbacks on Windows while leaving other platforms
+  /// untouched.
+  static String? get platformFontFamily =>
+      PlatformInfos.isWindows ? 'Microsoft YaHei UI' : null;
+
+  static List<String>? get platformFontFamilyFallback =>
+      PlatformInfos.isWindows
+      ? const [
+          'Segoe UI',
+          'Microsoft YaHei',
+          'Segoe UI Emoji',
+          'Segoe UI Symbol',
+        ]
+      : null;
+
+  static String get codeFontFamily =>
+      PlatformInfos.isWindows ? 'Cascadia Mono' : 'monospace';
+
+  static List<String>? get codeFontFamilyFallback => PlatformInfos.isWindows
+      ? const ['Consolas', 'Microsoft YaHei UI', 'Segoe UI Emoji']
+      : null;
 
   /// Message cards keep a Grok-like maximum width so the card edge stays
   /// visible instead of stretching across the whole pane. Grok measures
@@ -197,6 +222,8 @@ abstract class FluffyThemes {
       useMaterial3: true,
       brightness: brightness,
       colorScheme: colorScheme,
+      fontFamily: platformFontFamily,
+      fontFamilyFallback: platformFontFamilyFallback,
       dividerColor: dividerColor,
       // Keep Flutter's defaults when enabled. When disabled, replace only the
       // Android Material route transition; system-level back animations and

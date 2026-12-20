@@ -29,8 +29,11 @@ set(CMAKE_SHARED_LINKER_FLAGS_PROFILE "${CMAKE_SHARED_LINKER_FLAGS_RELEASE}")
 set(CMAKE_C_FLAGS_PROFILE "${CMAKE_C_FLAGS_RELEASE}")
 set(CMAKE_CXX_FLAGS_PROFILE "${CMAKE_CXX_FLAGS_RELEASE}")
 
-# Use Unicode for all projects.
+# Use Unicode for all projects and UTF-8 source/execution charset on MSVC so
+# non-English Windows codepages (e.g. CP936) do not fail with C4819 under /WX.
 add_definitions(-DUNICODE -D_UNICODE)
+add_compile_options("$<$<CXX_COMPILER_ID:MSVC>:/utf-8>")
+add_compile_options("$<$<C_COMPILER_ID:MSVC>:/utf-8>")
 
 # local_auth_windows still uses <experimental/coroutine>, which is an error
 # since MSVC 14.51 (Visual Studio 2026) unless explicitly silenced.
