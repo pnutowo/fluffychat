@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <img alt="FluffyChat Banner" src="https://raw.githubusercontent.com/krille-chan/fluffychat/refs/heads/main/assets/logo/img/banner.png">
 
-# FluffyChat (Grok Edition)
+# FluffyChat
 
 [English](../README.md) | **简体中文**
 

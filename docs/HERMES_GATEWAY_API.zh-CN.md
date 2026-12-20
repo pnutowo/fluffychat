@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 [English](HERMES_GATEWAY_API.md) | **简体中文**
 
-FluffyChat (Grok Edition) 通过一组精简的 **只读 HTTP / SSE 接口** 与 **Hermes Agent**（或任意兼容的 Matrix Agent 网关）协作。
+本 FluffyChat 分支通过一组精简的 **只读 HTTP / SSE 接口** 与 **Hermes Agent**（或任意兼容的 Matrix Agent 网关）协作。
 
 由于 Hermes 迭代较快、不同用户部署的版本和分支各不相同，FluffyChat 刻意不依赖绑定某版本的源码补丁，而是将所有接口设计为 **按档位渐进启用、彼此解耦**：你可以只实现需要的部分，既可以挂进任意版本的 Hermes，也可以做成独立的只读 Sidecar 伴生服务。
 
@@ -373,7 +373,7 @@ data: {"snapshot":{"schema_version":1,"gateway_epoch":"boot_1766220000","revisio
 如果你在维护自己的 Hermes（任意版本）并使用 AI 编程助手（Claude Code、Codex、Cursor 等），可以把本文件放进你的 Hermes 仓库并直接复制下面这段 Prompt：
 
 ```text
-请参照 HERMES_GATEWAY_API.zh-CN.md 中的接口契约，为当前 Hermes 仓库补充 FluffyChat (Grok Edition) 网关兼容支持。
+请参照 HERMES_GATEWAY_API.zh-CN.md 中的接口契约，为当前 Hermes 仓库补充 FluffyChat 网关兼容支持。
 
 要求：
 1. 先检查当前仓库的 Web 框架、鉴权中间件、会话存储结构（如 SQLite 表结构）、模型/服务商配置加载方式以及 Matrix 适配器。
