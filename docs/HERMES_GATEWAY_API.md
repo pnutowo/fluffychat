@@ -6,6 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Hermes Gateway Integration Guide & API Contract
 
+**English** | [简体中文](HERMES_GATEWAY_API.zh-CN.md)
+
 FluffyChat (Grok Edition) integrates with **Hermes Agent** (or any compatible Matrix agent gateway) through a small set of **read-only HTTP/SSE endpoints**.
 
 Because Hermes evolves rapidly across versions and forks, FluffyChat intentionally avoids tight source-level patches. Instead, all endpoints are **progressive and independently optional**: implement only the tiers you need, in any Hermes version or even as a standalone read-only sidecar.

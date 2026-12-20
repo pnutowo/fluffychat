@@ -10,6 +10,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # FluffyChat (Grok Edition)
 
+**English** | [简体中文](docs/README.zh-CN.md)
+
 A community fork of [FluffyChat](https://github.com/krille-chan/fluffychat) — the open source, nonprofit [[matrix](https://matrix.org)] client built with [Flutter](https://flutter.dev).
 
 Built on upstream FluffyChat (`v2.11.6`), this fork remains a full standard Matrix client while adding an optional **Grok-inspired interface style** and power-user extensions. All added UI styles and integrations are optional — you can switch between the classic FluffyChat look and the Grok style at any time.
