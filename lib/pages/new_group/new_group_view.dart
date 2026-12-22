@@ -45,7 +45,9 @@ class NewGroupView extends StatelessWidget {
           .contains(filter);
     }).toList();
 
-    return GrokPage(
+    return PopScope(
+      canPop: !controller.loading,
+      child: GrokPage(
       scrollBehindHeader: true,
       title: controller.createGroupType == CreateGroupType.space
           ? L10n.of(context).newSpace
@@ -285,6 +287,7 @@ class NewGroupView extends StatelessWidget {
             const SizedBox(height: 24),
           ],
         ),
+      ),
       ),
     );
   }

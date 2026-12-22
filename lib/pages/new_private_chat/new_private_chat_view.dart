@@ -210,7 +210,7 @@ class NewPrivateChatView extends StatelessWidget {
                             ),
                       icon: Icons.group_add_outlined,
                       title: L10n.of(context).createGroup,
-                      onTap: () => context.go('/rooms/newgroup'),
+                      onTap: () => context.push('/rooms/newgroup'),
                     ),
                     GrokRow(
                       leading: GrokStyle.isActive
@@ -224,7 +224,7 @@ class NewPrivateChatView extends StatelessWidget {
                             ),
                       icon: Icons.workspaces_outlined,
                       title: L10n.of(context).createNewSpace,
-                      onTap: () => context.go('/rooms/newspace'),
+                      onTap: () => context.push('/rooms/newspace'),
                     ),
                     if (PlatformInfos.isMobile)
                       GrokRow(

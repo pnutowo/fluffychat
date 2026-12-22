@@ -180,6 +180,30 @@ class GrokPage extends StatelessWidget {
     this.classicLeading,
   });
 
+  bool _hasImperativeMatch(Iterable<RouteMatchBase> matches) {
+    for (final match in matches) {
+      if (match is ImperativeRouteMatch) return true;
+      if (match is ShellRouteMatch && _hasImperativeMatch(match.matches)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  Iterable<RouteMatch> _flattenRouteMatches(
+    Iterable<RouteMatchBase> matches,
+  ) sync* {
+    for (final match in matches) {
+      if (match is ShellRouteMatch) {
+        yield* _flattenRouteMatches(match.matches);
+      } else if (match is ImperativeRouteMatch) {
+        yield* _flattenRouteMatches(match.matches.matches);
+      } else if (match is RouteMatch) {
+        yield match;
+      }
+    }
+  }
+
   bool _shouldHideDefaultLeading(BuildContext context) {
     if (classicBareAppBar || !FluffyThemes.isColumnMode(context)) {
       return false;
@@ -188,10 +212,13 @@ class GrokPage extends StatelessWidget {
     if (route != null && route.settings is! Page) {
       return false;
     }
-    final path = GoRouter.maybeOf(
-      context,
-    )?.routeInformationProvider.value.uri.path;
+    final router = GoRouter.maybeOf(context);
+    final path = router?.routeInformationProvider.value.uri.path;
     if (path == null) return false;
+    final topMatches = router?.routerDelegate.currentConfiguration.matches;
+    if (topMatches != null && _hasImperativeMatch(topMatches)) {
+      return false;
+    }
     final segments = path.split('/').where((s) => s.isNotEmpty).toList();
     if (segments.length == 2 && segments[0] == 'rooms') {
       return const {
@@ -204,18 +231,12 @@ class GrokPage extends StatelessWidget {
     if (segments.length == 3 &&
         segments[0] == 'rooms' &&
         segments[1] == 'settings') {
-      final matches = GoRouter.maybeOf(
-        context,
-      )?.routerDelegate.currentConfiguration.matches;
-      final settingsSubpageDepth =
-          matches
-              ?.where(
-                (m) =>
-                    m is RouteMatch &&
-                    m.matchedLocation.startsWith('/rooms/settings/'),
-              )
-              .length ??
-          0;
+      final flattened = topMatches == null
+          ? const <RouteMatch>[]
+          : _flattenRouteMatches(topMatches).toList();
+      final settingsSubpageDepth = flattened
+          .where((m) => m.matchedLocation.startsWith('/rooms/settings/'))
+          .length;
       if (settingsSubpageDepth > 1) {
         return false;
       }

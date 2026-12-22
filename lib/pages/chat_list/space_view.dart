@@ -608,13 +608,13 @@ class _SpaceViewState extends State<SpaceView> {
                                 ),
                                 itemBuilder: (context) => [
                                   PopupMenuItem(
-                                    onTap: () => context.go(
+                                    onTap: () => context.push(
                                       '/rooms/newgroup?space_id=$spaceId',
                                     ),
                                     child: Text(L10n.of(context).newGroup),
                                   ),
                                   PopupMenuItem(
-                                    onTap: () => context.go(
+                                    onTap: () => context.push(
                                       '/rooms/newspace?space_id=$spaceId',
                                     ),
                                     child: Text(L10n.of(context).newSpace),

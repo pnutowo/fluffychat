@@ -164,11 +164,7 @@ class NewGroupController extends State<NewGroup> {
     );
     await _addToSpace(spaceId);
     if (!mounted) return;
-    if (widget.spaceId != null) {
-      context.go('/rooms?spaceId=${widget.spaceId}');
-    } else {
-      context.pop<String>(spaceId);
-    }
+    context.go('/rooms?spaceId=${widget.spaceId ?? spaceId}');
   }
 
   Future<void> _addToSpace(String roomId) async {
