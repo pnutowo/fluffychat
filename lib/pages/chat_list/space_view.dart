@@ -18,6 +18,7 @@ import 'package:fluffychat/widgets/adaptive_dialogs/public_room_dialog.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/show_ok_cancel_alert_dialog.dart';
 import 'package:fluffychat/widgets/avatar.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
+import 'package:fluffychat/widgets/grok_widgets.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -442,7 +443,9 @@ class _SpaceViewState extends State<SpaceView> {
         room?.getLocalizedDisplayname() ?? L10n.of(context).nothingFound;
     const avatarSize = Avatar.defaultSize / 2;
     final isAdmin = room?.canChangeStateEvent(EventTypes.SpaceChild) == true;
+    final isGrok = GrokStyle.isActive;
     return Scaffold(
+      backgroundColor: isGrok ? theme.chatRootColor : null,
       body: room == null
           ? const Center(child: Icon(Icons.search_outlined, size: 80))
           : StreamBuilder(
@@ -456,7 +459,10 @@ class _SpaceViewState extends State<SpaceView> {
                       toolbarHeight: 72,
                       floating: true,
                       scrolledUnderElevation: 0,
-                      backgroundColor: Colors.transparent,
+                      surfaceTintColor: isGrok ? Colors.transparent : null,
+                      backgroundColor: isGrok
+                          ? theme.chatRootColor
+                          : Colors.transparent,
                       automaticallyImplyLeading: false,
                       title: TextField(
                         controller: _filterController,
@@ -464,15 +470,33 @@ class _SpaceViewState extends State<SpaceView> {
                         textInputAction: TextInputAction.search,
                         decoration: InputDecoration(
                           filled: true,
-                          fillColor: theme.colorScheme.secondaryContainer,
+                          fillColor: isGrok
+                              ? theme.composerColor
+                              : theme.colorScheme.secondaryContainer,
                           border: OutlineInputBorder(
-                            borderSide: BorderSide.none,
+                            borderSide: isGrok
+                                ? BorderSide(color: theme.composerBorderColor)
+                                : BorderSide.none,
+                            borderRadius: BorderRadius.circular(99),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderSide: isGrok
+                                ? BorderSide(color: theme.composerBorderColor)
+                                : BorderSide.none,
+                            borderRadius: BorderRadius.circular(99),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderSide: isGrok
+                                ? BorderSide(color: theme.composerBorderColor)
+                                : BorderSide.none,
                             borderRadius: BorderRadius.circular(99),
                           ),
                           contentPadding: EdgeInsets.zero,
                           hintText: L10n.of(context).search,
                           hintStyle: TextStyle(
-                            color: theme.colorScheme.onPrimaryContainer,
+                            color: isGrok
+                                ? theme.composerHintColor
+                                : theme.colorScheme.onPrimaryContainer,
                             fontWeight: FontWeight.normal,
                           ),
                           floatingLabelBehavior: FloatingLabelBehavior.never,
@@ -480,7 +504,9 @@ class _SpaceViewState extends State<SpaceView> {
                             onPressed: () {},
                             icon: Icon(
                               Icons.search_outlined,
-                              color: theme.colorScheme.onPrimaryContainer,
+                              color: isGrok
+                                  ? theme.composerIconColor
+                                  : theme.colorScheme.onPrimaryContainer,
                             ),
                           ),
                           suffixIcon: PopupMenuButton<SpaceActions>(

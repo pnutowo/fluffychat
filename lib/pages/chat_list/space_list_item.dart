@@ -4,12 +4,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:fluffychat/config/app_config.dart';
+import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat_list/active_call_indicator.dart';
 import 'package:fluffychat/pages/chat_list/unread_bubble.dart';
 import 'package:fluffychat/utils/matrix_live_kit_calls/matrix_live_kit_call.dart';
 import 'package:fluffychat/utils/string_color.dart';
 import 'package:fluffychat/widgets/avatar.dart';
+import 'package:fluffychat/widgets/grok_widgets.dart';
 import 'package:fluffychat/widgets/hover_builder.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -49,6 +51,7 @@ class SpaceListItem extends StatelessWidget {
       joinedRoom = null;
     }
     final theme = Theme.of(context);
+    final isGrok = GrokStyle.isActive;
     const avatarSize = Avatar.defaultSize / 2;
     final isSpace = item.roomType == 'm.space';
 
@@ -62,7 +65,9 @@ class SpaceListItem extends StatelessWidget {
             : BorderRadius.circular(AppConfig.borderRadius / 2),
         clipBehavior: Clip.hardEdge,
         color: joinedRoom != null && activeChat == joinedRoom.id
-            ? theme.colorScheme.secondaryContainer
+            ? (isGrok
+                  ? theme.grokSelectedRowColor
+                  : theme.colorScheme.secondaryContainer)
             : Colors.transparent,
         child: HoverBuilder(
           builder: (context, hovered) => GestureDetector(

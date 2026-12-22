@@ -120,6 +120,8 @@ class NewGroupView extends StatelessWidget {
                 autofocus: true,
                 readOnly: controller.loading,
                 decoration: InputDecoration(
+                  filled: true,
+                  fillColor: theme.grokCardColor,
                   suffixIcon: IconButton(
                     onPressed: controller.loading
                         ? null
@@ -182,7 +184,7 @@ class NewGroupView extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+              padding: const EdgeInsets.only(top: 16, bottom: 12),
               child: GrokSearchField(
                 controller: controller.searchController,
                 hintText: L10n.of(context).searchForUsers,
@@ -233,6 +235,7 @@ class NewGroupView extends StatelessWidget {
                 },
               ),
             ),
+            if (controller.selectedUsers.isNotEmpty) const SizedBox(height: 8),
             if (visibleUsers.isNotEmpty)
               GrokColumn(
                 children: [
