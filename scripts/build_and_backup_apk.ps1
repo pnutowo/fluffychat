@@ -3,6 +3,7 @@ param(
   [string]$FallbackBackupDir = $(if ($env:FLUFFYCHAT_FALLBACK_BACKUP_DIR) { $env:FLUFFYCHAT_FALLBACK_BACKUP_DIR } else { "" }),
   [string]$DeviceId = "",
   [string]$FlutterBin = "$PSScriptRoot\..\.fvm\flutter_sdk\bin\flutter.bat",
+  [switch]$RunPubGet,
   [switch]$SkipBuild,
   [switch]$SkipVerify
 )
@@ -38,36 +39,25 @@ try {
     $env:PATH = ($pathAdditions -join ";") + ";" + $env:PATH
   }
 
-  $gradlePath = Join-Path $repoRoot "android\app\build.gradle.kts"
   $apkSource = Join-Path $repoRoot "build\app\outputs\flutter-apk\app-release.apk"
 
   if (-not $SkipBuild) {
     if (-not (Test-Path $FlutterBin)) {
       throw "Flutter SDK binary not found at: $FlutterBin"
     }
-    Write-Host "Building FluffyChat arm64 release APK ($fullVersion) using $FlutterBin ..."
-
-    # Temporarily restrict jniLibs to arm64-v8a & skip Gradle's auto-backup so we
-    # never overwrite non-arm64 archive files; ALWAYS restore exact original bytes.
-    $origBytes = [System.IO.File]::ReadAllBytes($gradlePath)
-    try {
-      $gradleText = [System.Text.Encoding]::UTF8.GetString($origBytes)
-      $injected = $gradleText.Replace(
-        "    buildTypes {",
-        "    packaging {`r`n        jniLibs { excludes += listOf(`"lib/armeabi-v7a/**`", `"lib/x86_64/**`", `"lib/x86/**`") }`r`n    }`r`n`r`n    buildTypes {"
-      ).Replace(
-        "if (apkBackupDirPath.isNotEmpty()) {",
-        "if (false && apkBackupDirPath.isNotEmpty()) {"
-      )
-      [System.IO.File]::WriteAllText($gradlePath, $injected, (New-Object System.Text.UTF8Encoding($false)))
-
-      & $FlutterBin build apk --release --target-platform android-arm64
-      if ($LASTEXITCODE -ne 0) {
-        throw "flutter build apk failed with exit code $LASTEXITCODE"
-      }
-    } finally {
-      [System.IO.File]::WriteAllBytes($gradlePath, $origBytes)
-      Write-Host "Restored exact original android/app/build.gradle.kts bytes."
+    $buildArgs = @(
+      "build", "apk", "--release",
+      "--target-platform", "android-arm64",
+      "--android-project-arg", "arm64Only=true",
+      "--android-project-arg", "skipApkBackup=true"
+    )
+    if (-not $RunPubGet -and (Test-Path (Join-Path $repoRoot "pubspec.lock"))) {
+      $buildArgs += "--no-pub"
+    }
+    Write-Host "Building FluffyChat arm64 release APK ($fullVersion) with: flutter $($buildArgs -join ' ')"
+    & $FlutterBin @buildArgs
+    if ($LASTEXITCODE -ne 0) {
+      throw "flutter build apk failed with exit code $LASTEXITCODE"
     }
   }
 

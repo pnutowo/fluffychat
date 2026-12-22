@@ -68,6 +68,9 @@ android {
         }
     }
 
+    val arm64Only = project.findProperty("arm64Only")?.toString()?.toBoolean() == true
+    val splitAllAbis = project.findProperty("splitAllAbis")?.toString()?.toBoolean() == true
+
     defaultConfig {
         applicationId = "chat.fluffy.fluffychat.nutuwu"
         minSdk = flutter.minSdkVersion
@@ -75,8 +78,33 @@ android {
         versionCode = flutter.versionCode
         // Keep a valid Dart SemVer while displaying the fork revision on Android (e.g. 2.11.5-r1.0).
         versionName = flutter.versionName.replace("-fork.", "-r")
-        ndk { // Workaround for https://github.com/flutter/flutter/issues/162153#issuecomment-2612443642
-            abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86_64", "x86")
+        if (!splitAllAbis && !project.hasProperty("split-per-abi")) {
+            ndk { // Workaround for https://github.com/flutter/flutter/issues/162153#issuecomment-2612443642
+                abiFilters += if (arm64Only) {
+                    listOf("arm64-v8a")
+                } else {
+                    listOf("armeabi-v7a", "arm64-v8a", "x86_64", "x86")
+                }
+            }
+        }
+    }
+
+    if (arm64Only) {
+        packaging {
+            jniLibs {
+                excludes += listOf("lib/armeabi-v7a/**", "lib/x86_64/**", "lib/x86/**")
+            }
+        }
+    }
+
+    if (splitAllAbis) {
+        splits {
+            abi {
+                isEnable = true
+                reset()
+                include("arm64-v8a", "armeabi-v7a", "x86_64")
+                isUniversalApk = true
+            }
         }
     }
 
@@ -106,7 +134,8 @@ val localPropertiesFile = rootProject.file("local.properties")
 if (localPropertiesFile.exists()) {
     FileInputStream(localPropertiesFile).use { localProperties.load(it) }
 }
-val apkBackupDirPath = localProperties.getProperty("apk.backup.dir")?.trim().orEmpty()
+val skipGradleApkBackup = project.findProperty("skipApkBackup")?.toString()?.toBoolean() == true
+val apkBackupDirPath = if (skipGradleApkBackup) "" else localProperties.getProperty("apk.backup.dir")?.trim().orEmpty()
 if (apkBackupDirPath.isNotEmpty()) {
     val releaseVersionName = flutter.versionName.replace("-fork.", "-r")
     val releaseApkFile = layout.buildDirectory.file("outputs/apk/release/app-release.apk")
