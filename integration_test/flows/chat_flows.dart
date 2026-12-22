@@ -21,12 +21,19 @@ extension ChatFlows on FluffyChatTester {
     if (await isVisible(groupChatName)) return;
     await tapOn(FloatingActionButton);
     await tapOn('Create group');
-    await enterText(TextField, groupChatName);
-    await scrollUntilVisible('Create a group and invite users');
-    await tapOn('Create a group and invite users');
-    await waitFor('Invite contact');
+    await enterText(TextField, groupChatName, index: 0);
+    await tapOn('Create');
+    await waitFor(Key('chat_input_field'));
     await goBack();
-    await goBack();
+  }
+
+  Future<void> sendMessage(String text, {bool confirmTrust = false}) async {
+    await enterText(Key('chat_input_field'), text);
+    await tapOn(Key('send_button'));
+    // Trust the crypto identity of a new contact:
+    if (confirmTrust) await tapOn('Continue');
+    await waitUntilGone(Key('send_button'));
+    await waitFor(text);
   }
 
   Future<void> _archiveChats() async {
@@ -38,5 +45,13 @@ extension ChatFlows on FluffyChatTester {
     await waitFor('Are you sure?');
     await tapOn('Leave');
     await waitFor(ChatList);
+
+    await tapOn(Key('accounts_and_settings_buttons'));
+    await tapOn('Archive');
+    await waitFor(groupChatName);
+    await tapOn('Clear archive');
+    await tapOn('Yes');
+    await waitUntilGone(groupChatName);
+    await goBack();
   }
 }

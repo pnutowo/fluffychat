@@ -41,7 +41,9 @@ class ChatDetailsView extends StatelessWidget {
 
     final theme = Theme.of(context);
 
-    final room = Matrix.of(context).client.getRoomById(controller.roomId!);
+    final room = Matrix.of(
+      context,
+    ).client.getRoomById(RoomId(controller.roomId!));
     if (room == null) {
       return GrokPage(
         title: L10n.of(context).oopsSomethingWentWrong,
@@ -224,7 +226,9 @@ class ChatDetailsView extends StatelessWidget {
   Widget _buildClassic(BuildContext context) {
     final theme = Theme.of(context);
 
-    final room = Matrix.of(context).client.getRoomById(controller.roomId!);
+    final room = Matrix.of(
+      context,
+    ).client.getRoomById(RoomId(controller.roomId!));
     if (room == null) {
       return Scaffold(
         appBar: AppBar(title: Text(L10n.of(context).oopsSomethingWentWrong)),

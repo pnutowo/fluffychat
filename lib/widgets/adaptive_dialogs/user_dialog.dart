@@ -46,10 +46,7 @@ class UserDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final client = Matrix.of(context).client;
     final directChatRoomId = client.getDirectChatFromUserId(profile.userId);
-    final displayname =
-        profile.displayName ??
-        profile.userId.localpart ??
-        L10n.of(context).user;
+    final displayname = profile.displayName ?? profile.userId.localpart;
     var copied = false;
     final theme = Theme.of(context);
     final avatar = profile.avatarUrl;
@@ -251,7 +248,8 @@ class UserDialog extends StatelessWidget {
                         final router = GoRouter.of(context);
                         final roomIdResult = await showFutureLoadingDialog(
                           context: context,
-                          future: () => client.startDirectChat(profile.userId),
+                          future: () =>
+                              client.startDirectChat(UserId(profile.userId)),
                         );
                         final roomId = roomIdResult.result;
                         if (roomId == null) return;

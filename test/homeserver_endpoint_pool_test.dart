@@ -25,10 +25,10 @@ class _EndpointTestClient extends Client {
   });
 
   @override
-  String? get userID => '@alice:example.test';
+  UserId? get userID => const UserId('@alice:example.test');
 
   @override
-  String? get deviceID => 'DEVICE';
+  DeviceId? get deviceID => const DeviceId('DEVICE');
 }
 
 void main() {
@@ -59,8 +59,8 @@ void main() {
         homeserverUrl: 'https://primary.example.test/',
         token: 'test-access-token',
         refreshToken: 'test-refresh-token',
-        userId: '@alice:example.test',
-        deviceId: 'DEVICE',
+        userId: const UserId('@alice:example.test'),
+        deviceId: const DeviceId('DEVICE'),
         olmAccount: 'test-encryption-account',
       );
       final httpClient = MockClient((request) async {

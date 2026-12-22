@@ -48,6 +48,7 @@ analyzer:
     # Retained fork source; chat now uses the upstream swipe-to-reply widget.
     - third_party/swipe_to_action/**
     - android/**
+    - scripts/firebase/**
     - ios/**
     - web/**
     - windows/**

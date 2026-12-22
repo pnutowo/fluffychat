@@ -475,11 +475,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "spaceIsPublic": "இடம் பொது",
-    "@spaceIsPublic": {
-        "type": "String",
-        "placeholders": {}
-    },
     "visibleForEveryone": "அனைவருக்கும் தெரியும்",
     "@visibleForEveryone": {
         "type": "String",
@@ -619,11 +614,6 @@
     },
     "unblockDevice": "சாதனத்தைத் தடைசெய்க",
     "@unblockDevice": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "unknownDevice": "தெரியாத சாதனம்",
-    "@unknownDevice": {
         "type": "String",
         "placeholders": {}
     },
@@ -1351,11 +1341,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "directChats": "நேரடி அரட்டைகள்",
-    "@directChats": {
-        "type": "String",
-        "placeholders": {}
-    },
     "displaynameHasBeenChanged": "காட்சி பெயர் மாற்றப்பட்டுள்ளது",
     "@displaynameHasBeenChanged": {
         "type": "String",
@@ -1438,11 +1423,6 @@
         "placeholders": {}
     },
     "chatDescription": "அரட்டை விளக்கம்",
-    "groupIsPublic": "குழு பொது",
-    "@groupIsPublic": {
-        "type": "String",
-        "placeholders": {}
-    },
     "hideInvalidOrUnknownMessageFormats": "தவறான அல்லது அறியப்படாத செய்தி வடிவங்களை மறைக்கவும்",
     "block": "தொகுதி",
     "inviteContactToGroup": "{groupName} க்கு தொடர்பை அழை",
@@ -1885,15 +1865,12 @@
     "searchChatsRooms": "#Chats, Us பயனர்களைத் தேடுங்கள் ...",
     "nothingFound": "எதுவும் கிடைக்கவில்லை ...",
     "groupName": "குழு பெயர்",
-    "createGroupAndInviteUsers": "ஒரு குழுவை உருவாக்கி பயனர்களை அழைக்கவும்",
-    "groupCanBeFoundViaSearch": "தேடல் வழியாக குழுவை காணலாம்",
     "wrongRecoveryKey": "மன்னிக்கவும் ... இது சரியான மீட்பு விசையாகத் தெரியவில்லை.",
     "databaseMigrationBody": "தயவுசெய்து காத்திருங்கள். இது ஒரு கணம் ஆகலாம்.",
     "newPassword": "புதிய கடவுச்சொல்",
     "pleaseChooseAStrongPassword": "வலுவான கடவுச்சொல்லைத் தேர்வுசெய்க",
     "passwordsDoNotMatch": "கடவுச்சொற்கள் பொருந்தவில்லை",
     "joinSpace": "விண்வெளியில் சேரவும்",
-    "addChatOrSubSpace": "அரட்டை அல்லது துணை இடத்தைச் சேர்க்கவும்",
     "initAppError": "பயன்பாட்டைத் தொடங்கும்போது பிழை ஏற்பட்டது",
     "sessionLostBody": "உங்கள் அமர்வு தொலைந்துவிட்டது. {url} இல் டெவலப்பர்களிடம் இந்தப் பிழையைப் புகாரளிக்கவும். பிழை செய்தி: {error}",
     "@sessionLostBody": {
@@ -2100,11 +2077,6 @@
     "gallery": "கேலரி",
     "files": "கோப்புகள்",
     "noDatabaseEncryption": "இந்த மேடையில் தரவுத்தள குறியாக்கம் ஆதரிக்கப்படவில்லை",
-    "goToSpace": "இடைவெளிக்குச் செல்லுங்கள்: {space}",
-    "@goToSpace": {
-        "type": "String",
-        "space": {}
-    },
     "markAsUnread": "படிக்காத எனக் குறிக்கவும்",
     "userLevel": "{level} - பயனர்",
     "@userLevel": {
@@ -2466,7 +2438,6 @@
     "signUpGreeting": "மத்தைஅரட்டை பரவலாக்கப்பட்டது! உங்கள் கணக்கை உருவாக்க விரும்பும் சேவையகத்தைத் தேர்ந்தெடுத்து, செல்லலாம்!",
     "signInGreeting": "உங்களிடம் ஏற்கனவே அணி இல் கணக்கு உள்ளதா? மீண்டும் வருக! உங்கள் ஓம் சர்வரைத் தேர்ந்தெடுத்து உள்நுழையவும்.",
     "theProcessWasCanceled": "செயல்முறை கைவிடப்பட்டது.",
-    "join": "சேர்",
     "searchOrEnterHomeserverAddress": "வீட்டுசேவையக முகவரியைத் தேடவும் அல்லது உள்ளிடவும்",
     "matrixId": "மேட்ரிக்ச் அடையாளம்",
     "setPowerLevel": "ஆற்றல் அளவை அமை",

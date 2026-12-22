@@ -406,7 +406,7 @@ class _SettingsEndpointPoolPageState extends State<SettingsEndpointPoolPage> {
     final latency = probe?.latency;
     final subtitle = [
       if (isCurrent) l10n.homeserverEndpointCurrent,
-      if (tlsLabel != null) tlsLabel,
+      ?tlsLabel,
       if (probeLabel != null)
         latency == null
             ? probeLabel

@@ -44,7 +44,7 @@ class QrCodeViewer extends StatelessWidget {
 
     MatrixImageFile(
       bytes: bytes,
-      name: 'QR_Code_$content.png',
+      name: 'QR_Code_${content.replaceAll(RegExp(r'[^\w.-]'), '_')}.png',
       mimeType: 'image/png',
     ).save(context);
   }
@@ -94,7 +94,7 @@ class QrCodeViewer extends StatelessWidget {
       body: Stack(
         children: [
           if (!MediaQuery.disableAnimationsOf(context))
-            ParticleNetwork(maxSpeed: 0.25),
+            ParticleNetwork(particles: ParticleFeatures(maxSpeed: 0.25)),
           Center(
             child: Container(
               margin: const EdgeInsets.all(32.0),

@@ -493,11 +493,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "directChats": "צ'אטים ישירים",
-    "@directChats": {
-        "type": "String",
-        "placeholders": {}
-    },
     "downloadFile": "הורד קובץ",
     "@downloadFile": {
         "type": "String",
@@ -555,11 +550,6 @@
     },
     "fromTheInvitation": "מההזמנה",
     "@fromTheInvitation": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "groupIsPublic": "הקבוצה ציבורית",
-    "@groupIsPublic": {
         "type": "String",
         "placeholders": {}
     },
@@ -1376,10 +1366,6 @@
         "placeholders": {}
     },
     "@reportMessage": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "@spaceIsPublic": {
         "type": "String",
         "placeholders": {}
     },

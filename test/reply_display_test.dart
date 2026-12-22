@@ -43,8 +43,8 @@ class _Event extends Event {
   _Event(Room room, String body)
     : super(
         room: room,
-        eventId: r'$original',
-        senderId: '@sender:example.org',
+        eventId: EventId(r'$original'),
+        senderId: UserId('@sender:example.org'),
         originServerTs: DateTime.utc(2025),
         type: EventTypes.Message,
         content: {'msgtype': 'm.text', 'body': body},
@@ -66,7 +66,7 @@ void main() {
   });
   setUp(() {
     room = Room(
-      id: '!room:example.org',
+      id: RoomId('!room:example.org'),
       client: Client('test', database: _Database()),
     );
     timeline = Timeline(room: room, chunk: TimelineChunk(events: []));

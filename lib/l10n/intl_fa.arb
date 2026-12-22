@@ -748,11 +748,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "directChats": "چت های مستقیم",
-    "@directChats": {
-        "type": "String",
-        "placeholders": {}
-    },
     "emoteShortcode": "کد کوتاه شکلک",
     "@emoteShortcode": {
         "type": "String",
@@ -858,11 +853,6 @@
     },
     "group": "گروه",
     "@group": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "groupIsPublic": "گروه عمومی است",
-    "@groupIsPublic": {
         "type": "String",
         "placeholders": {}
     },
@@ -1735,11 +1725,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "spaceIsPublic": "فضا عمومی است",
-    "@spaceIsPublic": {
-        "type": "String",
-        "placeholders": {}
-    },
     "synchronizingPleaseWait": "در حال همگام‌سازی... لطفا صبر کنید.",
     "@synchronizingPleaseWait": {
         "type": "String",
@@ -1835,11 +1820,6 @@
     },
     "status": "وضعیت",
     "@status": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "unknownDevice": "دستگاه ناشناس",
-    "@unknownDevice": {
         "type": "String",
         "placeholders": {}
     },
@@ -2044,8 +2024,6 @@
     "searchChatsRooms": "جستجو برای #چت ها، @کاربران...",
     "nothingFound": "چیزی پیدا نشد...",
     "groupName": "نام گروه",
-    "createGroupAndInviteUsers": "ساختن گروه و دعوت کاربران",
-    "groupCanBeFoundViaSearch": "گروه با جستجو قابل یافتن است",
     "wrongRecoveryKey": "متأسفیم... به نظر میرسد این کلید بازیابی درست نباشد.",
     "commandHint_sendraw": "فرستادن json خام",
     "databaseMigrationTitle": "پایگاه داده بهینه‌سازی شد",
@@ -2062,7 +2040,6 @@
     "createNewAddress": "ساختن نشانی جدید",
     "joinSpace": "پیوستن به فضا",
     "publicSpaces": "فضاهای عمومی",
-    "addChatOrSubSpace": "افزودن چت یا زیرفضا",
     "thisDevice": "این دستگاه:",
     "searchIn": "جستجو در چت «{chat}»...",
     "@searchIn": {
@@ -2185,11 +2162,6 @@
     "@thereAreCountUsersBlocked": {
         "type": "String",
         "count": {}
-    },
-    "goToSpace": "رفتن به فضا: {space}",
-    "@goToSpace": {
-        "type": "String",
-        "space": {}
     },
     "markAsUnread": "علامت‌گذاری به‌عنوان خوانده‌نشده",
     "userLevel": "{level} - کاربر",
@@ -2464,7 +2436,6 @@
     "signUpGreeting": "فلافی چت غیرمتمرکز است! یک سرور که میخواهید در آن حسابتان را بسازید را انتخاب کنید و شروع کنید!",
     "signInGreeting": "از قبل در ماتریکس حساب کاربری دارید؟ خوش برگشتید! سرور خانه خود را انتخاب و لاگین کنید.",
     "theProcessWasCanceled": "فرآیند لغو شد.",
-    "join": "عضویت",
     "searchOrEnterHomeserverAddress": "جستجو یا وارد کردن آدرس سرور خانه",
     "matrixId": "شناسه ماتریکس",
     "setPowerLevel": "انتخاب سطح قدرت",

@@ -40,11 +40,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "unknownDevice": "Nezināma ierīce",
-    "@unknownDevice": {
-        "type": "String",
-        "placeholders": {}
-    },
     "emoteShortcode": "Emocijas īskods",
     "@emoteShortcode": {
         "type": "String",
@@ -61,11 +56,6 @@
         "placeholders": {}
     },
     "reportErrorDescription": "😭 Ak nē! Kaut kas nogāja greizi. Ja ir vēlēšanas, par šo nepilnību var ziņot izstrādātājiem.",
-    "directChats": "Tiešās tērzēšanas",
-    "@directChats": {
-        "type": "String",
-        "placeholders": {}
-    },
     "inviteContactToGroup": "Uzaicināt kontaktpersonu {groupName}",
     "@inviteContactToGroup": {
         "type": "String",
@@ -478,11 +468,6 @@
     "addToBundle": "Pievienot komplektam",
     "reportMessage": "Ziņot par ziņu",
     "@reportMessage": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "spaceIsPublic": "Vieta ir publiska",
-    "@spaceIsPublic": {
         "type": "String",
         "placeholders": {}
     },
@@ -1286,11 +1271,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "groupIsPublic": "Kopa ir publiska",
-    "@groupIsPublic": {
-        "type": "String",
-        "placeholders": {}
-    },
     "verifyStart": "Uzsākt apliecināšanu",
     "@verifyStart": {
         "type": "String",
@@ -1964,8 +1944,6 @@
     "pleaseEnterYourCurrentPassword": "Lūgums ievadīt savu pašreizējo paroli",
     "publicSpaces": "Publiskas vietas",
     "joinSpace": "Pievienoties vietai",
-    "createGroupAndInviteUsers": "Izveidot kopu un uzaicināt lietotājus",
-    "groupCanBeFoundViaSearch": "Kopu var atrast meklēšanā",
     "commandHint_sendraw": "Nosūtīt neapstrādātu JSON",
     "newPassword": "Jauna parole",
     "sendReadReceipts": "Nosūtīt lasīšanas atskaites",
@@ -2072,7 +2050,6 @@
             }
         }
     },
-    "addChatOrSubSpace": "Pievienot tērzēšanu vai apakškopienu",
     "formattedMessagesDescription": "Attēlot bagātinātu ziņu saturu, piemēram, ar Markdown iezīmētu treknrakstu.",
     "sessionLostBody": "Sesija ir zaudēta. Lūgums ziņot par šo kļūdu izstrādātājiem {url}. Kļūdas ziņojums ir: {error}",
     "@sessionLostBody": {
@@ -2161,11 +2138,6 @@
                 "type": "int"
             }
         }
-    },
-    "goToSpace": "Doties uz vietu: {space}",
-    "@goToSpace": {
-        "type": "String",
-        "space": {}
     },
     "changeGeneralChatSettings": "Mainīt vispārējos tērzēšanas iestatījumus",
     "inviteOtherUsers": "Uzaicināt šajā tērzēšanā citus lietotājus",
@@ -2459,7 +2431,6 @@
     "signInGreeting": "Jau ir Matrix konts? Laipni lūdzam atpakaļ! Jāatlasa savs mājasserveris un jāpiesakās.",
     "reset": "Atiestatīt",
     "createNewTag": "Izveidot jaunu birku",
-    "join": "Pievienoties",
     "createNewChat": "Izveidot jaunu tērzēšanu",
     "makeModerator": "Padarīt par satura pārraudzītāju",
     "tagName": "Birkas nosaukums",
@@ -2806,5 +2777,31 @@
             }
         }
     },
-    "preferSpeaker": "Priekšroku dot skaļrunim"
+    "preferSpeaker": "Priekšroku dot skaļrunim",
+    "updateAvailable": "Pieejams atjauninājums {version}",
+    "@updateAvailable": {
+        "type": "String",
+        "placeholders": {
+            "version": {
+                "type": "String"
+            }
+        }
+    },
+    "download": "Lejupielādēt",
+    "sharedLocation": "Kopīgota atrašanās vieta",
+    "pasteImage": "Ielīmēt attēlu",
+    "noImageInClipboard": "Starpliktuvē nav attēlu",
+    "doYouAlsoWantToBlock": "Vai vēlies arī liegt šo lietotāju?",
+    "declineAndBlock": "Noraidīt un liegt",
+    "senderMessage": "{sender}: {message}",
+    "@senderMessage": {
+        "placeholders": {
+            "sender": {
+                "type": "String"
+            },
+            "message": {
+                "type": "String"
+            }
+        }
+    }
 }

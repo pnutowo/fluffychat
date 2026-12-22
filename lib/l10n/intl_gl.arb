@@ -569,11 +569,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "directChats": "Conversas Directas",
-    "@directChats": {
-        "type": "String",
-        "placeholders": {}
-    },
     "displaynameHasBeenChanged": "O nome público mudou",
     "@displaynameHasBeenChanged": {
         "type": "String",
@@ -704,11 +699,6 @@
     },
     "group": "Grupo",
     "@group": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "groupIsPublic": "O grupo é público",
-    "@groupIsPublic": {
         "type": "String",
         "placeholders": {}
     },
@@ -1402,11 +1392,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "spaceIsPublic": "O Espazo é público",
-    "@spaceIsPublic": {
-        "type": "String",
-        "placeholders": {}
-    },
     "spaceName": "Nome do Espazo",
     "@spaceName": {
         "type": "String",
@@ -1483,11 +1468,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "unknownDevice": "Dispositivo descoñecido",
-    "@unknownDevice": {
-        "type": "String",
-        "placeholders": {}
-    },
     "unknownEncryptionAlgorithm": "Algoritmo de cifraxe descoñecido",
     "@unknownEncryptionAlgorithm": {
         "type": "String",
@@ -1507,7 +1487,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "unpin": "Desafixar",
+    "unpin": "Desprender",
     "@unpin": {
         "type": "String",
         "placeholders": {}
@@ -1727,7 +1707,7 @@
         }
     },
     "pinMessage": "Fixar na sala",
-    "confirmEventUnpin": "Tes a certeza de querer desafixar o evento?",
+    "confirmEventUnpin": "Tes a certeza de querer desprender definitivamente o evento?",
     "bundleName": "Nome do feixe",
     "editBundlesForAccount": "Editar os feixes desta conta",
     "addToBundle": "Engadir ao feixe",
@@ -1962,8 +1942,6 @@
     "roomUpgradeDescription": "Vaise recrear a charla coa nova versión da sala. Todas as participantes recibirán unha notificación para que cambien á nova charla. Podes ler máis información acerca das versións das salas en https://spec.matrix.org/latest/rooms/",
     "pleaseEnterANumber": "Escribe un número maior de cero",
     "kickUserDescription": "A usuaria foi expulsada pero non vetada. En conversas públicas a usuaria pode volver cando queira.",
-    "createGroupAndInviteUsers": "Crear un grupo e convidar usuarias",
-    "groupCanBeFoundViaSearch": "O grupo pódese atopar ao buscar",
     "noUsersFoundWithQuery": "Lamentamos non atopar ningunha usuaria con \"{query}\". Comproba se está ben escrito.",
     "@noUsersFoundWithQuery": {
         "type": "String",
@@ -1991,7 +1969,6 @@
     "passwordsDoNotMatch": "Os contrasinais non concordan",
     "select": "Escolle",
     "pleaseChooseAStrongPassword": "Elixe un contrasinal forte",
-    "addChatOrSubSpace": "Engadir charla ou sub espazo",
     "leaveEmptyToClearStatus": "Deixa baleiro para limpar o teu estado.",
     "joinSpace": "Únete ao espazo",
     "searchForUsers": "Buscar @persoas...",
@@ -2149,11 +2126,6 @@
     "noMoreChatsFound": "Non se atopan máis charlas…",
     "unread": "Sen ler",
     "space": "Espazo",
-    "goToSpace": "Ir ao espazo: {space}",
-    "@goToSpace": {
-        "type": "String",
-        "space": {}
-    },
     "markAsUnread": "Marcar como non lido",
     "userLevel": "{level} - Usuaria",
     "@userLevel": {
@@ -2474,7 +2446,6 @@
     "signUpGreeting": "FluffyChat é descentralizada! Elixe un servidor para crear a conta e xa podes utilizar a app!",
     "signInGreeting": "Xa tes unha conta en Matrix? Benvida! Selecciona o teu servidor de orixe e accede.",
     "theProcessWasCanceled": "Desbotouse o proceso.",
-    "join": "Unirse",
     "searchOrEnterHomeserverAddress": "Busca ou escribe o enderezo do servidor de inicio",
     "matrixId": "ID en Matrix",
     "setPowerLevel": "Establecer responsabilidade",
@@ -2863,5 +2834,53 @@
                 "type": "String"
             }
         }
-    }
+    },
+    "senderMessage": "{sender}: {message}",
+    "@senderMessage": {
+        "placeholders": {
+            "sender": {
+                "type": "String"
+            },
+            "message": {
+                "type": "String"
+            }
+        }
+    },
+    "startedAPoll": "{username} creou unha enquisa",
+    "@startedAPoll": {
+        "type": "String",
+        "placeholders": {
+            "username": {
+                "type": "String"
+            }
+        }
+    },
+    "votedInAPoll": "{username} votou nunha enquisa",
+    "@votedInAPoll": {
+        "type": "String",
+        "placeholders": {
+            "username": {
+                "type": "String"
+            }
+        }
+    },
+    "add": "Engadir",
+    "willBeCreatedInSpace": "Vaise crear no espazo {space}.",
+    "@willBeCreatedInSpace": {
+        "placeholders": {
+            "space": {
+                "type": "String"
+            }
+        }
+    },
+    "newGroup": "Novo grupo",
+    "countUsersSelected": "{count} contas seleccionadas.",
+    "@countUsersSelected": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "spoiler": "Espóiler"
 }

@@ -432,11 +432,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "directChats": "Direktesludringer",
-    "@directChats": {
-        "type": "String",
-        "placeholders": {}
-    },
     "displaynameHasBeenChanged": "Visningsnavn endret",
     "@displaynameHasBeenChanged": {
         "type": "String",
@@ -553,11 +548,6 @@
     },
     "group": "Gruppe",
     "@group": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "groupIsPublic": "Gruppen er offentlig",
-    "@groupIsPublic": {
         "type": "String",
         "placeholders": {}
     },
@@ -1221,11 +1211,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "unknownDevice": "Ukjent enhet",
-    "@unknownDevice": {
-        "type": "String",
-        "placeholders": {}
-    },
     "unknownEncryptionAlgorithm": "Ukjent krypteringsalgoritme",
     "@unknownEncryptionAlgorithm": {
         "type": "String",
@@ -1607,11 +1592,6 @@
         }
     },
     "approve": "Godkjenn",
-    "goToSpace": "Gå til romgruppe: {space}",
-    "@goToSpace": {
-        "type": "String",
-        "space": {}
-    },
     "userLevel": "{level} - Bruker",
     "@userLevel": {
         "type": "String",
@@ -1739,7 +1719,6 @@
     "yourGlobalUserIdIs": "Din globale bruker-ID er: ",
     "searchChatsRooms": "Søk etter #chatter, @brukere...",
     "groupName": "Gruppenavn",
-    "createGroupAndInviteUsers": "Opprett en gruppe og inviter brukere",
     "invite": "Inviter",
     "wrongPinEntered": "Feil PIN-kode oppgitt! Prøv igjen om {seconds} sekunder...",
     "@wrongPinEntered": {
@@ -2312,7 +2291,6 @@
     "allowMultipleAnswers": "Tillat flere svar",
     "pollHasBeenEnded": "Avstemningen er avsluttet",
     "roomUpgradeDescription": "Chatten vil deretter bli gjenskapt med den nye romversjonen. Alle deltakere vil bli varslet om at de må bytte til den nye chatten. Du kan finne ut mer om romversjoner på https://spec.matrix.org/latest/rooms/",
-    "groupCanBeFoundViaSearch": "Gruppen kan finnes via søk",
     "commandHint_sendraw": "Send raw json",
     "replyInThread": "Svar i tråden",
     "sessionLostBody": "Sesjonen din er tapt. Vennligst rapporter denne feilen til utviklerne på {url}. Feilmeldingen er: {error}",
@@ -2351,11 +2329,6 @@
     "commandHint_markasdm": "Marker som rom for direktemeldinger for den angitte Matrix-IDen",
     "setAsCanonicalAlias": "Angi som hovedalias",
     "@setAsCanonicalAlias": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "spaceIsPublic": "Romgruppen er offentlig",
-    "@spaceIsPublic": {
         "type": "String",
         "placeholders": {}
     },
@@ -2480,7 +2453,6 @@
     "signUpGreeting": "FluffyChat er desentralisert! Velg en server der du vil opprette kontoen din, så kjører vi på!",
     "signInGreeting": "Har du allerede en Matrix-konto? Velkommen tilbake! Velg hjemmeserveren din og logg inn.",
     "theProcessWasCanceled": "Prosessen ble avbrutt.",
-    "join": "Bli med",
     "searchOrEnterHomeserverAddress": "Søk eller angi adresse til hjemmeserver",
     "matrixId": "Matrix ID",
     "setPowerLevel": "Angi styrkenivå",
@@ -2879,5 +2851,37 @@
                 "type": "String"
             }
         }
-    }
+    },
+    "senderMessage": "{sender}: {message}",
+    "@senderMessage": {
+        "placeholders": {
+            "sender": {
+                "type": "String"
+            },
+            "message": {
+                "type": "String"
+            }
+        }
+    },
+    "startedAPoll": "{username} startet en avstemning",
+    "@startedAPoll": {
+        "type": "String",
+        "placeholders": {
+            "username": {
+                "type": "String"
+            }
+        }
+    },
+    "votedInAPoll": "{username} stemte i en avstemning",
+    "@votedInAPoll": {
+        "type": "String",
+        "placeholders": {
+            "username": {
+                "type": "String"
+            }
+        }
+    },
+    "add": "Legg til",
+    "newGroup": "Ny gruppe",
+    "spoiler": "Spoiler"
 }

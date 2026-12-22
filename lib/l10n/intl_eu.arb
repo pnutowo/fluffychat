@@ -452,11 +452,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "groupIsPublic": "Taldea publikoa da",
-    "@groupIsPublic": {
-        "type": "String",
-        "placeholders": {}
-    },
     "groupWith": "{displayname} duen taldea",
     "@groupWith": {
         "type": "String",
@@ -978,11 +973,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "unknownDevice": "Gailu ezezaguna",
-    "@unknownDevice": {
-        "type": "String",
-        "placeholders": {}
-    },
     "unknownEncryptionAlgorithm": "Zifratze-algoritmo ezezaguna",
     "@unknownEncryptionAlgorithm": {
         "type": "String",
@@ -1446,11 +1436,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "directChats": "Banakako txatak",
-    "@directChats": {
-        "type": "String",
-        "placeholders": {}
-    },
     "enableEncryption": "Gaitu zifratzea",
     "@enableEncryption": {
         "type": "String",
@@ -1684,11 +1669,6 @@
     },
     "shareLocation": "Partekatu kokapena",
     "@shareLocation": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "spaceIsPublic": "Gunea publikoa da",
-    "@spaceIsPublic": {
         "type": "String",
         "placeholders": {}
     },
@@ -1962,8 +1942,6 @@
     "roomUpgradeDescription": "Gela bertsio berri gisa birsortuko da txata. Partaide guztiei jakinaraziko zaie txat berrira aldatu behar direla. Gehiago irakur dezakezu gela bertsioei buruz ondorengo estekan: https://spec.matrix.org/latest/rooms/",
     "pleaseEnterANumber": "Sartu 0 baino zenbaki handiago bat",
     "kickUserDescription": "Erabiltzailea txatetik kanporatu da baina ez zaio debekua ezarri. Txat publikoen kasuan, edozein momentutan batu daiteke berriro.",
-    "createGroupAndInviteUsers": "Sortu talde bat eta gonbidatu partaideak",
-    "groupCanBeFoundViaSearch": "Bilaketa erabiliz aurkitu daiteke taldea",
     "noUsersFoundWithQuery": "Zoritxarrez ez da \"{query}\" duen erabiltzailerik aurkitu. Egiaztatu zuzen idatzi duzula.",
     "@noUsersFoundWithQuery": {
         "type": "String",
@@ -1992,7 +1970,6 @@
     "passwordsDoNotMatch": "Pasahitzak ez datoz bat",
     "select": "Hautatu",
     "pleaseChooseAStrongPassword": "Aukeratu pasahitz sendo bat",
-    "addChatOrSubSpace": "Gehitu txata edo azpi-gunea",
     "leaveEmptyToClearStatus": "Utzi hutsik zure egoera garbitzeko.",
     "joinSpace": "Batu gunera",
     "searchForUsers": "Bilatu @erabiltzaileak…",
@@ -2149,11 +2126,6 @@
     "noMoreChatsFound": "Ez da beste txatik aurkitu...",
     "unread": "Irakurtzeke",
     "space": "Gunea",
-    "goToSpace": "Joan {space} gunera",
-    "@goToSpace": {
-        "type": "String",
-        "space": {}
-    },
     "markAsUnread": "Markatu irakurri gabetzat",
     "adminLevel": "{level} - Administratzailea",
     "@adminLevel": {
@@ -2474,7 +2446,6 @@
     "signUpGreeting": "FluffyChat deszentralizatua da! Hautatu zure kontua zein zerbitzaritan sortu nahi duzun, eta hasi erabiltzen!",
     "signInGreeting": "Baduzu dagoeneko Matrix kontu bat? Ongi etorri berriro ere! Hautatu zure zerbitzaria eta hasi saioa.",
     "theProcessWasCanceled": "Eragiketa bertan behera utzi da.",
-    "join": "Batu",
     "searchOrEnterHomeserverAddress": "Bilatu edo sartu zerbitzariaren helbidea",
     "matrixId": "Matrix IDa",
     "setPowerLevel": "Ezarri botere-maila",

@@ -480,11 +480,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "directChats": "Tiesioginiai pokalbiai",
-    "@directChats": {
-        "type": "String",
-        "placeholders": {}
-    },
     "encrypted": "Užšifruotas",
     "@encrypted": {
         "type": "String",
@@ -517,11 +512,6 @@
     },
     "group": "Grupė",
     "@group": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "groupIsPublic": "Grupė yra vieša",
-    "@groupIsPublic": {
         "type": "String",
         "placeholders": {}
     },
@@ -723,11 +713,6 @@
     },
     "sourceCode": "Programinis kodas",
     "@sourceCode": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "spaceIsPublic": "Erdvė yra vieša",
-    "@spaceIsPublic": {
         "type": "String",
         "placeholders": {}
     },
@@ -1000,11 +985,6 @@
         "placeholders": {}
     },
     "openGallery": "Atverti galeriją",
-    "unknownDevice": "Nežinomas įrenginys",
-    "@unknownDevice": {
-        "type": "String",
-        "placeholders": {}
-    },
     "voiceMessage": "Balso žinutė",
     "@voiceMessage": {
         "type": "String",

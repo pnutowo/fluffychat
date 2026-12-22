@@ -379,11 +379,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "directChats": "Idiwenniyen Usriden",
-    "@directChats": {
-        "type": "String",
-        "placeholders": {}
-    },
     "displaynameHasBeenChanged": "Isem n uskan yettusnifel",
     "@displaynameHasBeenChanged": {
         "type": "String",
@@ -470,11 +465,6 @@
     },
     "chatDescription": "Aglam n udiwenni",
     "chatDescriptionHasBeenChanged": "Aglam n udiwenni yettwabeddel",
-    "groupIsPublic": "Agraw d azayez",
-    "@groupIsPublic": {
-        "type": "String",
-        "placeholders": {}
-    },
     "groups": "Igrawen",
     "@groups": {
         "type": "String",
@@ -1633,11 +1623,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "unknownDevice": "Ibenk arussin",
-    "@unknownDevice": {
-        "type": "String",
-        "placeholders": {}
-    },
     "skip": "Zgel",
     "@skip": {
         "type": "String",
@@ -1645,11 +1630,6 @@
     },
     "sourceCode": "Tangalt taɣbalutt",
     "@sourceCode": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "spaceIsPublic": "Tallunt d tazayezt",
-    "@spaceIsPublic": {
         "type": "String",
         "placeholders": {}
     },
@@ -1756,7 +1736,6 @@
     "notificationRuleJitsi": "Jitsi",
     "more": "Ugar",
     "logs": "Iɣmisen",
-    "join": "Ttekki",
     "owner": "Amli",
     "changePassword": "Asnifel n wawal n uɛeddi",
     "@changePassword": {

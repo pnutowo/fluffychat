@@ -928,11 +928,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "directChats": "直接傳訊",
-    "@directChats": {
-        "type": "String",
-        "placeholders": {}
-    },
     "displaynameHasBeenChanged": "顯示名稱已被變更",
     "@displaynameHasBeenChanged": {
         "type": "String",
@@ -1049,11 +1044,6 @@
     },
     "group": "群組",
     "@group": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "groupIsPublic": "群組是公開的",
-    "@groupIsPublic": {
         "type": "String",
         "placeholders": {}
     },
@@ -1737,11 +1727,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "unknownDevice": "未知裝置",
-    "@unknownDevice": {
-        "type": "String",
-        "placeholders": {}
-    },
     "unknownEncryptionAlgorithm": "未知的加密演算法",
     "@unknownEncryptionAlgorithm": {
         "type": "String",
@@ -2344,7 +2329,6 @@
     "sender": "傳送者",
     "blockUsername": "無視使用者名稱",
     "noBackupWarning": "警告！如果不啟用聊天室備份，您將失去對加密訊息的訪問。強烈建議在登出前先啟用聊天室備份。",
-    "addChatOrSubSpace": "新增聊天室或子空間",
     "thisDevice": "這個裝置：",
     "commandHint_markasdm": "將給定的 Matrix ID 標示為直接訊息房間",
     "commandHint_html": "傳送 HTML 格式的文字",
@@ -2484,8 +2468,6 @@
     "custom": "自訂",
     "setColorTheme": "設定主題顏色：",
     "makeAdminDescription": "一旦您讓這個使用者成為管理員，您可能無法撤銷此操作，因為他們將擁有與您相同的權限。",
-    "createGroupAndInviteUsers": "建立群組並邀請使用者",
-    "groupCanBeFoundViaSearch": "可以透過搜尋找到群組",
     "pleaseEnterYourCurrentPassword": "請輸入您當前的密碼",
     "createGroup": "建立群組",
     "shareLocation": "分享位置",
@@ -2710,11 +2692,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "spaceIsPublic": "空間是公開的",
-    "@spaceIsPublic": {
-        "type": "String",
-        "placeholders": {}
-    },
     "reactedWith": "{sender} 以 {reaction} 回應",
     "@reactedWith": {
         "type": "String",
@@ -2839,11 +2816,6 @@
     "gallery": "畫廊",
     "sendReadReceiptsDescription": "聊天室中的其他參與者可以看到您已讀取一條訊息。",
     "formattedMessages": "格式化訊息",
-    "goToSpace": "前往空間：{space}",
-    "@goToSpace": {
-        "type": "String",
-        "space": {}
-    },
     "markAsUnread": "標示為未讀",
     "noDatabaseEncryption": "此平台不支援資料庫加密",
     "openGallery": "開啟畫廊",
@@ -3359,5 +3331,17 @@
     "quickStartGuideCommandsSummary": "內建聊天快捷指令，無需設定開箱即用",
     "quickStartGuidePushSummary": "6 步檢測 UnifiedPush 推播與端到端環回",
     "quickStartGuideHermesDocTitle": "Hermes 閘道接入文件",
-    "quickStartGuideHermesDocSubtitle": "查看唯讀 API 契約與跨版本 AI 接入提示詞"
+    "quickStartGuideHermesDocSubtitle": "查看唯讀 API 契約與跨版本 AI 接入提示詞",
+    "add": "新增",
+    "willBeCreatedInSpace": "將在 {space} 空間中建立。",
+    "@willBeCreatedInSpace": {
+        "placeholders": {
+            "space": {
+                "type": "String"
+            }
+        }
+    },
+    "newGroup": "新建群組",
+    "spoiler": "劇透",
+    "groupNameHint": "閒聊小分隊"
 }

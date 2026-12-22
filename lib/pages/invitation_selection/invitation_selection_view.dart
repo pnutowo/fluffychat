@@ -25,7 +25,7 @@ class InvitationSelectionView extends StatelessWidget {
   Widget build(BuildContext context) {
     final room = Matrix.of(
       context,
-    ).client.getRoomById(controller.widget.roomId);
+    ).client.getRoomById(RoomId(controller.widget.roomId));
     if (room == null) {
       // The classic style keeps the stock error page it always had.
       if (!GrokStyle.isActive) {
@@ -53,10 +53,9 @@ class InvitationSelectionView extends StatelessWidget {
         (update) => update.roomId == room.id,
       ),
       builder: (context, snapshot) {
-        final participants = room
-            .getParticipants()
-            .map((user) => user.id)
-            .toSet();
+        final participants = {
+          for (final user in room.getParticipants()) user.id: user.membership,
+        };
         if (controller.foundProfiles.isNotEmpty) {
           // The classic style keeps the stock list of invite tiles.
           if (!GrokStyle.isActive) {
@@ -66,15 +65,12 @@ class InvitationSelectionView extends StatelessWidget {
               itemCount: controller.foundProfiles.length,
               itemBuilder: (BuildContext context, int i) => _InviteContactRow(
                 profile: controller.foundProfiles[i],
-                isMember: participants.contains(
-                  controller.foundProfiles[i].userId,
-                ),
+                membership: participants[controller.foundProfiles[i].userId],
                 onTap: () => controller.inviteAction(
                   context,
                   controller.foundProfiles[i].userId,
                   controller.foundProfiles[i].displayName ??
-                      controller.foundProfiles[i].userId.localpart ??
-                      L10n.of(context).user,
+                      controller.foundProfiles[i].userId.localpart,
                 ),
               ),
             );
@@ -90,13 +86,11 @@ class InvitationSelectionView extends StatelessWidget {
                   for (final profile in controller.foundProfiles)
                     _InviteContactRow(
                       profile: profile,
-                      isMember: participants.contains(profile.userId),
+                      membership: participants[profile.userId],
                       onTap: () => controller.inviteAction(
                         context,
                         profile.userId,
-                        profile.displayName ??
-                            profile.userId.localpart ??
-                            L10n.of(context).user,
+                        profile.displayName ?? profile.userId.localpart,
                       ),
                     ),
                 ],
@@ -121,21 +115,18 @@ class InvitationSelectionView extends StatelessWidget {
                 shrinkWrap: true,
                 itemCount: contacts.length,
                 itemBuilder: (BuildContext context, int i) => _InviteContactRow(
+                  user: contacts[i],
                   profile: Profile(
                     avatarUrl: contacts[i].avatarUrl,
                     displayName:
-                        contacts[i].displayName ??
-                        contacts[i].id.localpart ??
-                        L10n.of(context).user,
+                        contacts[i].displayName ?? contacts[i].id.localpart,
                     userId: contacts[i].id,
                   ),
-                  isMember: participants.contains(contacts[i].id),
+                  membership: participants[contacts[i].id],
                   onTap: () => controller.inviteAction(
                     context,
                     contacts[i].id,
-                    contacts[i].displayName ??
-                        contacts[i].id.localpart ??
-                        L10n.of(context).user,
+                    contacts[i].displayName ?? contacts[i].id.localpart,
                   ),
                 ),
               );
@@ -156,21 +147,18 @@ class InvitationSelectionView extends StatelessWidget {
                   children: [
                     for (final contact in contacts)
                       _InviteContactRow(
+                        user: contact,
                         profile: Profile(
                           avatarUrl: contact.avatarUrl,
                           displayName:
-                              contact.displayName ??
-                              contact.id.localpart ??
-                              L10n.of(context).user,
+                              contact.displayName ?? contact.id.localpart,
                           userId: contact.id,
                         ),
-                        isMember: participants.contains(contact.id),
+                        membership: participants[contact.id],
                         onTap: () => controller.inviteAction(
                           context,
                           contact.id,
-                          contact.displayName ??
-                              contact.id.localpart ??
-                              L10n.of(context).user,
+                          contact.displayName ?? contact.id.localpart,
                         ),
                       ),
                   ],
@@ -266,12 +254,14 @@ class InvitationSelectionView extends StatelessWidget {
 /// a trailing pill instead of a stock text button.
 class _InviteContactRow extends StatelessWidget implements GrokRowInset {
   final Profile profile;
-  final bool isMember;
+  final User? user;
+  final Membership? membership;
   final void Function() onTap;
 
   const _InviteContactRow({
     required this.profile,
-    required this.isMember,
+    this.user,
+    required this.membership,
     required this.onTap,
   });
 
@@ -283,7 +273,10 @@ class _InviteContactRow extends StatelessWidget implements GrokRowInset {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = L10n.of(context);
-    final name = profile.displayName ?? profile.userId.localpart ?? l10n.user;
+    final name = profile.displayName ?? profile.userId.localpart;
+    final statusLabel = membership == Membership.invite
+        ? l10n.invited
+        : l10n.participant;
 
     // The classic style keeps the stock tile, whose invitation sits in a
     // trailing text button and whose row itself is not tappable.
@@ -303,8 +296,8 @@ class _InviteContactRow extends StatelessWidget implements GrokRowInset {
           style: TextStyle(color: theme.colorScheme.secondary),
         ),
         trailing: TextButton(
-          onPressed: isMember ? null : onTap,
-          child: Text(isMember ? l10n.participant : l10n.invite),
+          onPressed: membership == null ? onTap : null,
+          child: Text(membership == null ? l10n.invite : statusLabel),
         ),
       );
     }
@@ -321,10 +314,10 @@ class _InviteContactRow extends StatelessWidget implements GrokRowInset {
       chevron: false,
       verticalPadding: GrokStyle.avatarRowVerticalPadding,
       dividerInset: GrokStyle.avatarRowDividerInset,
-      onTap: isMember ? null : onTap,
-      trailing: isMember
+      onTap: membership == null ? onTap : null,
+      trailing: membership != null
           ? Text(
-              l10n.participant,
+              statusLabel,
               style: TextStyle(fontSize: 14, color: theme.grokSubtitleColor),
             )
           : Container(

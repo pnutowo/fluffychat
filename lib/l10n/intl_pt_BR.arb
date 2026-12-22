@@ -568,11 +568,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "directChats": "Conversas diretas",
-    "@directChats": {
-        "type": "String",
-        "placeholders": {}
-    },
     "displaynameHasBeenChanged": "O nome de exibição foi alterado",
     "@displaynameHasBeenChanged": {
         "type": "String",
@@ -703,11 +698,6 @@
     },
     "group": "Grupo",
     "@group": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "groupIsPublic": "O grupo é público",
-    "@groupIsPublic": {
         "type": "String",
         "placeholders": {}
     },
@@ -1401,11 +1391,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "spaceIsPublic": "O espaço é público",
-    "@spaceIsPublic": {
-        "type": "String",
-        "placeholders": {}
-    },
     "spaceName": "Nome do espaço",
     "@spaceName": {
         "type": "String",
@@ -1479,11 +1464,6 @@
     },
     "unblockDevice": "Desbloquear dispositivo",
     "@unblockDevice": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "unknownDevice": "Dispositivo desconhecido",
-    "@unknownDevice": {
         "type": "String",
         "placeholders": {}
     },
@@ -1962,13 +1942,11 @@
     "kickUserDescription": "O usuário foi expulso da conversa, mas não banido. Em conversas públicas, o usuário pode entrar novamente a qualquer momento.",
     "invite": "Convidar",
     "blockListDescription": "Você pode bloquear usuários que estejam te perturbando. Você não receberá mensagens ou convites de usuários na sua lista pessoal de bloqueios.",
-    "createGroupAndInviteUsers": "Criar um grupo e convidar pessoas",
     "thisDevice": "Este dispositivo:",
     "publicSpaces": "Espaços públicos",
     "blockedUsers": "Usuários bloqueados",
     "passwordIsWrong": "A senha digitada está incorreta",
     "pleaseEnterYourCurrentPassword": "Digite sua senha atual",
-    "groupCanBeFoundViaSearch": "Grupos podem ser encontrados por pesquisa",
     "noUsersFoundWithQuery": "Infelizmente, não foi encontrado usuário com \"{query}\". Verifique se digitou corretamente.",
     "@noUsersFoundWithQuery": {
         "type": "String",
@@ -1988,7 +1966,6 @@
     "select": "Selecionar",
     "pleaseChooseAStrongPassword": "Escolha uma senha forte",
     "blockUsername": "Ignorar nome de usuário",
-    "addChatOrSubSpace": "Adicionar conversa ou subespaço",
     "groupName": "Nome do grupo",
     "leaveEmptyToClearStatus": "Deixe em branco para limpar seu estado.",
     "joinSpace": "Entrar no espaço",
@@ -2281,11 +2258,6 @@
                 "type": "int"
             }
         }
-    },
-    "goToSpace": "Ir ao espaço: {space}",
-    "@goToSpace": {
-        "type": "String",
-        "space": {}
     },
     "loginWithMatrixId": "Conectar com ID Matrix",
     "calculatingFileSize": "Calculando o tamanho do arquivo...",

@@ -459,11 +459,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "directChats": "Chat dirette",
-    "@directChats": {
-        "type": "String",
-        "placeholders": {}
-    },
     "displaynameHasBeenChanged": "Il nominativo è stato cambiato",
     "@displaynameHasBeenChanged": {
         "type": "String",
@@ -580,11 +575,6 @@
     },
     "group": "Gruppo",
     "@group": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "groupIsPublic": "Il gruppo è pubblico",
-    "@groupIsPublic": {
         "type": "String",
         "placeholders": {}
     },
@@ -1273,11 +1263,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "unknownDevice": "Dispositivo sconosciuto",
-    "@unknownDevice": {
-        "type": "String",
-        "placeholders": {}
-    },
     "unknownEncryptionAlgorithm": "Algoritmo di crittografia sconosciuto",
     "@unknownEncryptionAlgorithm": {
         "type": "String",
@@ -1651,11 +1636,6 @@
     "encryptThisChat": "Cifra questa chat",
     "reopenChat": "Riapri la chat",
     "addToBundle": "Aggiungi al bundle",
-    "spaceIsPublic": "Lo spazio è pubblico",
-    "@spaceIsPublic": {
-        "type": "String",
-        "placeholders": {}
-    },
     "countFiles": "{count} file",
     "@countFiles": {
         "placeholders": {
@@ -1964,8 +1944,6 @@
     "blockListDescription": "Puoi bloccare gli utenti che ti disturbano. Non sarai più in grado di ricevere messaggi o inviti alle stanze dalle persone che hai bloccato.",
     "blockedUsers": "Utenti bloccati",
     "blockUsername": "Nome utente da ignorare",
-    "createGroupAndInviteUsers": "Crea un gruppo e invita gli utenti",
-    "groupCanBeFoundViaSearch": "Il gruppo può essere cercato",
     "noUsersFoundWithQuery": "Sfortunatamente non è stato trovato nessun utente con \"{query}\". Per favore controlla se hai fatto un errore di battitura.",
     "@noUsersFoundWithQuery": {
         "type": "String",
@@ -1983,7 +1961,6 @@
     "databaseMigrationTitle": "Il database è ottimizzato",
     "searchChatsRooms": "Cerca per #chat, @utenti...",
     "databaseMigrationBody": "Attendere prego. L'operazione potrebbe richiedere un momento.",
-    "addChatOrSubSpace": "Aggiungi chat o sottospazio",
     "publicSpaces": "Spazio pubblico",
     "pleaseEnterYourCurrentPassword": "Per favore inserisci la tua password attuale",
     "passwordIsWrong": "La password inserita è sbagliata",
@@ -2200,11 +2177,6 @@
     "loginWithMatrixId": "Accedi con il Matrix ID",
     "changelog": "Registro delle modifiche",
     "doesNotSeemToBeAValidHomeserver": "Non sembra essere un homeserver compatibile. URL sbagliato?",
-    "goToSpace": "Vai allo spazio: {space}",
-    "@goToSpace": {
-        "type": "String",
-        "space": {}
-    },
     "markAsUnread": "Contrassegna come non letto",
     "aboutHomeserver": "Informazioni su {homeserver}",
     "@aboutHomeserver": {
@@ -2521,7 +2493,6 @@
     "signIn": "Accedi",
     "createNewAccount": "Crea un nuovo account",
     "signInGreeting": "Hai già un account su Matrix? Bentornato! Seleziona il tuo homeserver e accedi.",
-    "join": "Unisciti",
     "searchOrEnterHomeserverAddress": "Cerca o inserisci l'indirizzo di un homeserver",
     "matrixId": "ID Matrix",
     "makeModerator": "Rendi moderatore",
@@ -2544,5 +2515,25 @@
     "removeTag": "Rimuovi l'etichetta",
     "tagName": "Nome dell'etichetta",
     "createNewTag": "Crea una nuova etichetta",
-    "hideRoomsInSpaces": "Nascondi le stanze che sono in uno spazio"
+    "hideRoomsInSpaces": "Nascondi le stanze che sono in uno spazio",
+    "accountsAndSettings": "Account e impostazioni",
+    "@accountsAndSettings": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "openFile": "Apri file",
+    "@openFile": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "updateAvailable": "Aggiornamento {version} disponibile",
+    "@updateAvailable": {
+        "type": "String",
+        "placeholders": {
+            "version": {
+                "type": "String"
+            }
+        }
+    },
+    "download": "Scarica"
 }

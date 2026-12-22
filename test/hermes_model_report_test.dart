@@ -5,10 +5,10 @@ import 'package:fluffychat/utils/hermes_model_history.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:matrix/matrix.dart';
 
-const _botId = '@hermes:example.test';
-const _userId = '@me:example.test';
-const _roomId = '!room:example.test';
-const _threadId = r'$thread';
+const _botId = UserId('@hermes:example.test');
+const _userId = UserId('@me:example.test');
+const _roomId = RoomId('!room:example.test');
+const _threadId = EventId(r'$thread');
 
 class _Room extends Fake implements Room {
   _Room([this.joinedMembers = 3]);
@@ -16,7 +16,7 @@ class _Room extends Fake implements Room {
   final int joinedMembers;
 
   @override
-  String get id => _roomId;
+  RoomId get id => _roomId;
 
   @override
   RoomSummary get summary =>
@@ -25,7 +25,7 @@ class _Room extends Fake implements Room {
 
 class _User extends Fake implements User {
   @override
-  String get id => _botId;
+  UserId get id => _botId;
 
   @override
   Membership get membership => Membership.join;
@@ -61,9 +61,9 @@ Event _event(
   String? thread,
   bool fallback = false,
 }) => Event(
-  eventId: id,
+  eventId: EventId(id),
   room: _Room(),
-  senderId: sender,
+  senderId: UserId(sender),
   originServerTs: DateTime.utc(2026, 11, 23).add(Duration(seconds: offset)),
   type: EventTypes.Message,
   status: EventStatus.sent,
@@ -199,7 +199,7 @@ void main() {
     () {
       String status(String id, String room) =>
           '📊 **Hermes Gateway Status**\n\n'
-          '**Session ID:** \`$id\`\nModel: gpt-6.1-terra (custom:newapi)\n'
+          '**Session ID:** `$id`\nModel: gpt-6.1-terra (custom:newapi)\n'
           'Context: 23,258 / 256,000 (9%)\n'
           'Matrix scope:\nroom_id: $room\nthread_id: none';
       final controller = _Controller()

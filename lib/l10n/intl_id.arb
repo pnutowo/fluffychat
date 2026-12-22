@@ -192,11 +192,6 @@
             }
         }
     },
-    "groupIsPublic": "Grup bersifat publik",
-    "@groupIsPublic": {
-        "type": "String",
-        "placeholders": {}
-    },
     "group": "Grup",
     "@group": {
         "type": "String",
@@ -293,11 +288,6 @@
     },
     "displaynameHasBeenChanged": "Nama tampilan telah diubah",
     "@displaynameHasBeenChanged": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "directChats": "Chat Langsung",
-    "@directChats": {
         "type": "String",
         "placeholders": {}
     },
@@ -1072,11 +1062,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "unknownDevice": "Perangkat tidak dikenal",
-    "@unknownDevice": {
-        "type": "String",
-        "placeholders": {}
-    },
     "unblockDevice": "Hilangkan Pemblokiran Perangkat",
     "@unblockDevice": {
         "type": "String",
@@ -1150,11 +1135,6 @@
     },
     "spaceName": "Nama space",
     "@spaceName": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "spaceIsPublic": "Space publik",
-    "@spaceIsPublic": {
         "type": "String",
         "placeholders": {}
     },
@@ -1961,10 +1941,8 @@
     "roomUpgradeDescription": "Percakapannya akan dibuat ulang dengan versi ruangan yang baru. Semua anggota akan diberi tahu bahwa mereka harus ganti ke percakapan yang baru. Kamu bisa mempelajari lebih lanjut tentang versi ruangan di https://spec.matrix.org/latest/rooms/",
     "pleaseEnterANumber": "Silakan masukkan angka lebih dari 0",
     "kickUserDescription": "Pengguna ini dikeluarkan dari percakapan tetapi tidak dicekal. Dalam percakapan publik, penggunanya dapat bergabung ulang kapan pun.",
-    "groupCanBeFoundViaSearch": "Grup dapat dicari melalui pencarian",
     "groupName": "Nama grup",
     "wrongRecoveryKey": "Maaf... ini sepertinya bukan kunci pemulihan yang benar.",
-    "addChatOrSubSpace": "Tambahkan percakapan atau subspace",
     "pleaseChooseAStrongPassword": "Silakan pilih kata sandi yang kuat",
     "joinSpace": "Bergabung ke space",
     "acceptedKeyVerification": "{sender} menerima verifikasi kunci",
@@ -2025,7 +2003,6 @@
     },
     "passwordIsWrong": "Kata sandi yang kamu masukkan salah",
     "searchChatsRooms": "Cari #percakapan, @pengguna...",
-    "createGroupAndInviteUsers": "Buat sebuah grup dan undang pengguna",
     "pleaseEnterYourCurrentPassword": "Silakan masukkan kata sandimu saat ini",
     "passwordsDoNotMatch": "Kata sandi tidak cocok",
     "sendTypingNotificationsDescription": "Anggota lain dalam percakapan dapat melihat ketika kamu sedang mengetik sebuah pesan baru.",
@@ -2148,11 +2125,6 @@
     "sendCanceled": "Pengiriman dibatalkan",
     "noChatsFoundHere": "Belum ada chat di sini. Mulai chat baru dengan seseorang menggunakan tombol di bawah. ⤵️",
     "markAsUnread": "Tandai sebagai belum dibaca",
-    "goToSpace": "Pergi ke space: {space}",
-    "@goToSpace": {
-        "type": "String",
-        "space": {}
-    },
     "changeTheChatPermissions": "Ubah perizinan chat",
     "changeTheCanonicalRoomAlias": "Ubah alamat chat publik utama",
     "changeTheVisibilityOfChatHistory": "Ubah keterlihatan riwayat chat",
@@ -2473,7 +2445,6 @@
     "signUpGreeting": "FluffyChat terdesentralisasi! Pilih server tempat Anda ingin membuat akun dan mari kita mulai!",
     "signInGreeting": "Anda sudah memiliki akun di Matrix? Selamat datang kembali! Pilih homeserver Anda dan masuk.",
     "theProcessWasCanceled": "Proses dibatalkan.",
-    "join": "Bergabung",
     "searchOrEnterHomeserverAddress": "Cari atau masukkan alamat homeserver",
     "matrixId": "Matrix ID",
     "setPowerLevel": "Atur level kekuasaan",
@@ -2702,7 +2673,7 @@
         "type": "String",
         "placeholders": {}
     },
-    "undo": "Batalkan",
+    "undo": "Urungkan",
     "@undo": {
         "type": "String",
         "placeholders": {}
@@ -2739,7 +2710,7 @@
     "biometricsDescription": "Dengan autentikasi biometrik, Anda dapat membuka kunci aplikasi dengan wajah atau sidik jari. Kemampuan ini bergantung pada perangkat Anda.",
     "useAppLock": "Gunakan kunci aplikasi",
     "unlockWithBiometrics": "Buka kunci dengan autentikasi biometrik",
-    "resetPin": "Setel ulang PIN",
+    "resetPin": "Atur ulang PIN",
     "forwardCountMessages": "Teruskan {count, plural, =1{satu pesan} other{{count} pesan}}?",
     "@forwardCountMessages": {
         "placeholders": {
@@ -2796,5 +2767,71 @@
     "stopScreensharing": "Hentikan berbagi layar",
     "raiseHand": "Angkat tangan",
     "stopRaiseHand": "Turunkan tangan",
-    "preferSpeaker": "Utamakan pengeras suara"
+    "preferSpeaker": "Utamakan pengeras suara",
+    "accountsAndSettings": "Akun dan pengaturan",
+    "@accountsAndSettings": {
+        "type": "String",
+        "placeholders": {}
+    },
+    "updateAvailable": "Pembaruan {version} tersedia",
+    "@updateAvailable": {
+        "type": "String",
+        "placeholders": {
+            "version": {
+                "type": "String"
+            }
+        }
+    },
+    "download": "Unduh",
+    "pasteImage": "Tempel gambar",
+    "noImageInClipboard": "Tidak ada gambar di papan klip",
+    "senderHasInvitedYouToTheChat": "{sender} telah mengundang Anda ke obrolan '{nameOrAlias}'.",
+    "@senderHasInvitedYouToTheChat": {
+        "placeholders": {
+            "sender": {
+                "type": "String"
+            },
+            "nameOrAlias": {
+                "type": "String"
+            }
+        }
+    },
+    "senderHasInvitedYouToTheSpace": "{sender} telah mengundang Anda ke space '{nameOrAlias}'.",
+    "@senderHasInvitedYouToTheSpace": {
+        "placeholders": {
+            "sender": {
+                "type": "String"
+            },
+            "nameOrAlias": {
+                "type": "String"
+            }
+        }
+    },
+    "unexpectedErrorOccurded": "Sayangnya, telah terjadi kesalahan yang tidak terduga: {msg}",
+    "@unexpectedErrorOccurded": {
+        "placeholders": {
+            "msg": {
+                "type": "String"
+            }
+        }
+    },
+    "incomingCallFrom": "Panggilan masuk dari {user}",
+    "@incomingCallFrom": {
+        "placeholders": {
+            "user": {
+                "type": "String"
+            }
+        }
+    },
+    "serverRespondedWithError": "Server telah membalas dengan pesan kesalahan: {error}",
+    "@serverRespondedWithError": {
+        "placeholders": {
+            "error": {
+                "type": "String"
+            }
+        }
+    },
+    "sharedLocation": "Lokasi yang dibagikan",
+    "doYouAlsoWantToBlock": "Apakah Anda juga ingin memblokir pengguna ini?",
+    "declineAndBlock": "Tolak dan blokir"
 }

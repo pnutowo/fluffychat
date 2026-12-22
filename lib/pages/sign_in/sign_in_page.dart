@@ -244,10 +244,6 @@ class _HomeserverTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isGrok = GrokStyle.isActive;
-    final compact =
-        MediaQuery.sizeOf(context).height -
-            MediaQuery.viewInsetsOf(context).bottom <
-        540;
     // The Grok style mutes the badges to grey pills so the name stays the
     // loudest line of the row, while the classic style keeps its tinted ones.
     final languageChipColor = isGrok

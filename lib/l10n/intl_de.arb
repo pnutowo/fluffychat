@@ -564,11 +564,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "directChats": "Direkte Chats",
-    "@directChats": {
-        "type": "String",
-        "placeholders": {}
-    },
     "displaynameHasBeenChanged": "Anzeigename wurde geändert",
     "@displaynameHasBeenChanged": {
         "type": "String",
@@ -699,11 +694,6 @@
     },
     "group": "Gruppe",
     "@group": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "groupIsPublic": "Öffentliche Gruppe",
-    "@groupIsPublic": {
         "type": "String",
         "placeholders": {}
     },
@@ -1385,11 +1375,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "spaceIsPublic": "Space ist öffentlich",
-    "@spaceIsPublic": {
-        "type": "String",
-        "placeholders": {}
-    },
     "spaceName": "Space-Name",
     "@spaceName": {
         "type": "String",
@@ -1463,11 +1448,6 @@
     },
     "unblockDevice": "Geräteblockierung aufheben",
     "@unblockDevice": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "unknownDevice": "Unbekanntes Gerät",
-    "@unknownDevice": {
         "type": "String",
         "placeholders": {}
     },
@@ -1962,9 +1942,7 @@
     "roomUpgradeDescription": "Der Chat wird dann mit der neuen Raumversion neu erstellt. Alle Teilnehmer werden benachrichtigt, dass sie zum neuen Chat wechseln müssen. Mehr über Raumversionen erfährst du unter https://spec.matrix.org/latest/rooms/",
     "kickUserDescription": "Der Benutzer wird aus dem Chat geworfen, aber nicht gebannt. In öffentlichen Chats kann der Benutzer jederzeit wieder beitreten.",
     "blockListDescription": "Du kannst Benutzer blockieren, die dich stören. Von Benutzern auf deiner persönlichen Blocklierliste kannst du keine Nachrichten oder Raumeinladungen mehr erhalten.",
-    "createGroupAndInviteUsers": "Gruppe erstellen und Nutzer einladen",
     "blockedUsers": "Blockierte Benutzer",
-    "groupCanBeFoundViaSearch": "Gruppe kann über die Suche gefunden werden",
     "noUsersFoundWithQuery": "Leider konnte mit \"{query}\" kein Benutzer gefunden werden. Bitte schau nach, ob dir ein Tippfehler unterlaufen ist.",
     "@noUsersFoundWithQuery": {
         "type": "String",
@@ -1992,7 +1970,6 @@
     "passwordsDoNotMatch": "Passwörter stimmen nicht überein",
     "select": "Auswählen",
     "pleaseChooseAStrongPassword": "Bitte wähle ein starkes Passwort",
-    "addChatOrSubSpace": "Chat oder Sub-Space hinzufügen",
     "leaveEmptyToClearStatus": "Leer lassen, um den Status zu löschen.",
     "joinSpace": "Space beitreten",
     "searchForUsers": "Suche nach @benutzer ...",
@@ -2147,11 +2124,6 @@
     "unread": "Ungelesen",
     "noMoreChatsFound": "Keine weiteren Chats gefunden ...",
     "space": "Space",
-    "goToSpace": "Geh zum Space: {space}",
-    "@goToSpace": {
-        "type": "String",
-        "space": {}
-    },
     "markAsUnread": "Als ungelesen markieren",
     "swipeRightToLeftToReply": "Wische von rechts nach links zum Antworten",
     "changeGeneralChatSettings": "Allgemeine Chat-Einstellungen ändern",
@@ -2482,7 +2454,6 @@
     "theProcessWasCanceled": "Der Vorgang wurde abgebrochen.",
     "federationBaseUrl": "Basis-URL der Föderation",
     "clientWellKnownInformation": "Bekannte Informationen zum Client:",
-    "join": "Beitreten",
     "searchOrEnterHomeserverAddress": "Homeserver-Adresse suchen oder eingeben",
     "matrixId": "Matrix ID",
     "reset": "Zurücksetzen",
@@ -2871,5 +2842,6 @@
                 "type": "String"
             }
         }
-    }
+    },
+    "groupNameHint": "Cupcake-Fanclub"
 }

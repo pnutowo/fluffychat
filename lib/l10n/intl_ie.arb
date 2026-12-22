@@ -90,11 +90,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "groupIsPublic": "Gruppe es public",
-    "@groupIsPublic": {
-        "type": "String",
-        "placeholders": {}
-    },
     "help": "Auxilie",
     "@help": {
         "type": "String",
@@ -237,11 +232,6 @@
     },
     "unblockDevice": "Deblocar li aparate",
     "@unblockDevice": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "unknownDevice": "Ínconosset aparate",
-    "@unknownDevice": {
         "type": "String",
         "placeholders": {}
     },
@@ -457,11 +447,6 @@
     },
     "configureChat": "Configurar li conversation",
     "@configureChat": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "directChats": "Direct conversationes",
-    "@directChats": {
         "type": "String",
         "placeholders": {}
     },
@@ -1100,10 +1085,6 @@
         }
     },
     "@incorrectPassphraseOrKey": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "@spaceIsPublic": {
         "type": "String",
         "placeholders": {}
     },

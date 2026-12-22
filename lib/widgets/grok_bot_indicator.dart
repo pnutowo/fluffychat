@@ -2,7 +2,6 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -730,7 +729,7 @@ class _GrokBotBlobAvatarState extends State<GrokBotBlobAvatar>
     if (!widget.interactive) return painted;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => _triggerReaction(),
+      onTap: _triggerReaction,
       child: painted,
     );
   }
@@ -981,7 +980,7 @@ class _GrokBotPainter extends CustomPainter {
     final hasBehindDecor =
         projectedArcs.isNotEmpty || (frame.dotsBehind && frame.dots.isNotEmpty);
     final punchCutout = isDark || color.computeLuminance() < 0.25;
-    final Color? opaqueEyeFill = hasBehindDecor
+    final opaqueEyeFill = hasBehindDecor
         ? (punchCutout ? backgroundColor : const Color(0xFF141518))
         : null;
 

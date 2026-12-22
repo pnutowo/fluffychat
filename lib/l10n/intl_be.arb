@@ -668,11 +668,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "directChats": "Асобныя чаты",
-    "@directChats": {
-        "type": "String",
-        "placeholders": {}
-    },
     "displaynameHasBeenChanged": "Адлюстроўваемае імя было зменена",
     "@displaynameHasBeenChanged": {
         "type": "String",
@@ -819,11 +814,6 @@
     },
     "chatDescription": "Апісанне чату",
     "chatDescriptionHasBeenChanged": "Апісанне чату зменена",
-    "groupIsPublic": "Група публічная",
-    "@groupIsPublic": {
-        "type": "String",
-        "placeholders": {}
-    },
     "groups": "Групы",
     "@groups": {
         "type": "String",
@@ -1195,11 +1185,6 @@
     },
     "sourceCode": "Зыходны код",
     "@sourceCode": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "spaceIsPublic": "Прастора публічна",
-    "@spaceIsPublic": {
         "type": "String",
         "placeholders": {}
     },
@@ -1936,11 +1921,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "unknownDevice": "Невядомая прылада",
-    "@unknownDevice": {
-        "type": "String",
-        "placeholders": {}
-    },
     "unknownEncryptionAlgorithm": "Невядомы алгарытм шыфравання",
     "@unknownEncryptionAlgorithm": {
         "type": "String",
@@ -2126,8 +2106,6 @@
     "searchChatsRooms": "Пошук #чатаў, @карыстальнікаў...",
     "nothingFound": "Нічога не знойдзена...",
     "groupName": "Назва групы",
-    "createGroupAndInviteUsers": "Стварыць групу і запрасіць карыстальнікаў",
-    "groupCanBeFoundViaSearch": "Група можа быць знойдзена праз пошук",
     "commandHint_sendraw": "Даслаць толькі json",
     "databaseMigrationTitle": "База даных аптымізавана",
     "databaseMigrationBody": "Калі ласка, пачакайце. Гэта можа заняць некаторы час.",
@@ -2143,7 +2121,6 @@
     "createNewAddress": "Стварыць новы адрас",
     "joinSpace": "Далучыцца да прасторы",
     "publicSpaces": "Публічныя прасторы",
-    "addChatOrSubSpace": "Дадаць чат ці пад-прастору",
     "thisDevice": "Гэта прылада:",
     "initAppError": "Адбылася памылка пры ініцыялізацыі праграмы",
     "searchIn": "Пошук у чаце \"{chat}\"...",
@@ -2250,11 +2227,6 @@
     "@thereAreCountUsersBlocked": {
         "type": "String",
         "count": {}
-    },
-    "goToSpace": "Перайсці да прасторы: {space}",
-    "@goToSpace": {
-        "type": "String",
-        "space": {}
     },
     "markAsUnread": "Адзначыць як непрачытанае",
     "userLevel": "{level} - Карыстальнік",
@@ -2461,7 +2433,6 @@
     "signUpGreeting": "FluffyChat дэцэнтралізаваны! Выберыце свой сервер, дзе вы хаціце стварыць уліковы запіс і прайягвайце!",
     "signInGreeting": "Вы ўжо маеце ўліковы запіс у Matrix? З вяртаннем! Выберыце свой хатні сервер і аўтарызуйцеся.",
     "theProcessWasCanceled": "Працэс быў скасаваны.",
-    "join": "Далучыцца",
     "searchOrEnterHomeserverAddress": "Пашукайце ці ўвядзіце адрас хатняга сервера",
     "matrixId": "Matrix ID",
     "setPowerLevel": "Прызначыць узровень магчымасцей",

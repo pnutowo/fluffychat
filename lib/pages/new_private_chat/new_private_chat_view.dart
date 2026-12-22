@@ -16,7 +16,6 @@ import 'package:fluffychat/widgets/layouts/max_width_body.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:matrix/matrix.dart';
 import 'package:pretty_qr_code/pretty_qr_code.dart';
 
 import '../../widgets/qr_code_viewer.dart';
@@ -213,15 +212,29 @@ class NewPrivateChatView extends StatelessWidget {
                       title: L10n.of(context).createGroup,
                       onTap: () => context.go('/rooms/newgroup'),
                     ),
+                    GrokRow(
+                      leading: GrokStyle.isActive
+                          ? null
+                          : CircleAvatar(
+                              backgroundColor:
+                                  theme.colorScheme.primaryContainer,
+                              foregroundColor:
+                                  theme.colorScheme.onPrimaryContainer,
+                              child: const Icon(Icons.workspaces_outlined),
+                            ),
+                      icon: Icons.workspaces_outlined,
+                      title: L10n.of(context).createNewSpace,
+                      onTap: () => context.go('/rooms/newspace'),
+                    ),
                     if (PlatformInfos.isMobile)
                       GrokRow(
                         leading: GrokStyle.isActive
                             ? null
                             : CircleAvatar(
                                 backgroundColor:
-                                    theme.colorScheme.primaryContainer,
+                                    theme.colorScheme.primaryFixedDim,
                                 foregroundColor:
-                                    theme.colorScheme.onPrimaryContainer,
+                                    theme.colorScheme.onPrimaryFixed,
                                 child: const Icon(
                                   Icons.qr_code_scanner_outlined,
                                 ),
@@ -374,9 +387,7 @@ class NewPrivateChatView extends StatelessWidget {
                     itemBuilder: (context, i) {
                       final contact = result[i];
                       final displayname =
-                          contact.displayName ??
-                          contact.userId.localpart ??
-                          contact.userId;
+                          contact.displayName ?? contact.userId.localpart;
                       return ListTile(
                         leading: Avatar(
                           name: displayname,
@@ -403,15 +414,12 @@ class NewPrivateChatView extends StatelessWidget {
                             leading: Avatar(
                               name:
                                   contact.displayName ??
-                                  contact.userId.localpart ??
-                                  contact.userId,
+                                  contact.userId.localpart,
                               mxContent: contact.avatarUrl,
                               presenceUserId: contact.userId,
                             ),
                             title:
-                                contact.displayName ??
-                                contact.userId.localpart ??
-                                contact.userId,
+                                contact.displayName ?? contact.userId.localpart,
                             subtitle: contact.userId,
                             chevron: false,
                             verticalPadding: GrokStyle.avatarRowVerticalPadding,

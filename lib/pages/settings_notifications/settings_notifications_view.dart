@@ -189,7 +189,7 @@ class SettingsNotificationsView extends StatelessWidget {
                                     unifiedPushFunctions: UPFunctions(),
                                     showNoDistribDialog: false,
                                     onNoDistribDialogDismissed: () {},
-                                  ).registerAppWithDialog(),
+                                  ).onManyDistributorFound(distributors),
                                   icon: const Icon(Icons.edit_outlined),
                                   style: IconButton.styleFrom(
                                     backgroundColor:

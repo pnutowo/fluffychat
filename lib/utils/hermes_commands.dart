@@ -505,7 +505,7 @@ class HermesBotHelper {
     if (configured.isNotEmpty) {
       return configured.contains(userId);
     }
-    final localpart = (user.id.localpart ?? '').toLowerCase();
+    final localpart = user.id.localpart.toLowerCase();
     if (localpart == 'hermes' ||
         localpart.startsWith('hermes_') ||
         localpart.startsWith('hermes-') ||

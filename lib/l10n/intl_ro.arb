@@ -154,11 +154,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "directChats": "Chaturi directe",
-    "@directChats": {
-        "type": "String",
-        "placeholders": {}
-    },
     "endedTheCall": "{senderName} a terminat apelul",
     "@endedTheCall": {
         "type": "String",
@@ -283,11 +278,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "spaceIsPublic": "Spațiul este public",
-    "@spaceIsPublic": {
-        "type": "String",
-        "placeholders": {}
-    },
     "spaceName": "Numele spațiului",
     "@spaceName": {
         "type": "String",
@@ -295,11 +285,6 @@
     },
     "unblockDevice": "Debloca dispozitiv",
     "@unblockDevice": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "unknownDevice": "Dispozitiv necunoscut",
-    "@unknownDevice": {
         "type": "String",
         "placeholders": {}
     },
@@ -1030,11 +1015,6 @@
     },
     "group": "Grup",
     "@group": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "groupIsPublic": "Grupul este public",
-    "@groupIsPublic": {
         "type": "String",
         "placeholders": {}
     },

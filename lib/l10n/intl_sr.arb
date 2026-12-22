@@ -530,11 +530,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "directChats": "Директна ћаскања",
-    "@directChats": {
-        "type": "String",
-        "placeholders": {}
-    },
     "displaynameHasBeenChanged": "Име за приказ је измењено",
     "@displaynameHasBeenChanged": {
         "type": "String",
@@ -656,11 +651,6 @@
     },
     "group": "Група",
     "@group": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "groupIsPublic": "Група је јавна",
-    "@groupIsPublic": {
         "type": "String",
         "placeholders": {}
     },
@@ -1374,11 +1364,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "unknownDevice": "Непознат уређај",
-    "@unknownDevice": {
-        "type": "String",
-        "placeholders": {}
-    },
     "unknownEncryptionAlgorithm": "Непознат алгоритам шифровања",
     "@unknownEncryptionAlgorithm": {
         "type": "String",
@@ -1673,10 +1658,6 @@
                 "type": "int"
             }
         }
-    },
-    "@spaceIsPublic": {
-        "type": "String",
-        "placeholders": {}
     },
     "@userLevel": {
         "type": "String",

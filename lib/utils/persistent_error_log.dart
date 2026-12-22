@@ -55,7 +55,7 @@ abstract final class PersistentErrorLog {
           if (exception != null) 'exception': exception.runtimeType.toString(),
           if (matrixException != null)
             'matrixError': matrixException.error.name,
-          if (status != null) 'httpStatus': status,
+          'httpStatus': ?status,
           'stack': stack.length > 6000 ? stack.substring(0, 6000) : stack,
         });
         unawaited(

@@ -19,7 +19,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class _Database implements DatabaseApi {
   @override
-  Future<User?> getUser(String id, Room room) async => User(id, room: room);
+  Future<User?> getUser(String id, Room room) async =>
+      User(UserId(id), room: room);
   @override
   Future<CachedPresence?> getPresence(String userId) async => null;
   @override
@@ -44,12 +45,12 @@ class _SelectionController extends ChatController {
 class _Room extends Room {
   bool allowed = true;
   String? reaction;
-  _Room(Client client) : super(id: '!room:example.org', client: client);
+  _Room(Client client) : super(id: RoomId('!room:example.org'), client: client);
   @override
   bool get canSendDefaultMessages => allowed;
   @override
-  Future<String?> sendReaction(
-    String eventId,
+  Future<EventId?> sendReaction(
+    EventId eventId,
     String key, {
     String? txid,
   }) async {
@@ -62,8 +63,8 @@ class _Event extends Event {
   _Event(Room room, {super.status = EventStatus.sent})
     : super(
         room: room,
-        eventId: r'$message',
-        senderId: '@sender:example.org',
+        eventId: EventId(r'$message'),
+        senderId: UserId('@sender:example.org'),
         originServerTs: DateTime.utc(2025),
         type: EventTypes.Message,
         content: {'msgtype': 'm.text', 'body': 'Hello message'},

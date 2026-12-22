@@ -434,11 +434,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "groupIsPublic": "Skupina je verejná",
-    "@groupIsPublic": {
-        "type": "String",
-        "placeholders": {}
-    },
     "groupWith": "Skupina s {displayname}",
     "@groupWith": {
         "type": "String",
@@ -914,11 +909,6 @@
     },
     "unblockDevice": "Odblokovať zariadenie",
     "@unblockDevice": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "unknownDevice": "Neznáme zariadenie",
-    "@unknownDevice": {
         "type": "String",
         "placeholders": {}
     },

@@ -1377,7 +1377,7 @@ abstract class HomeserverEndpointPoolStore {
           store: store,
           endpoint: endpoint,
           accessToken: accessToken,
-          userId: userId,
+          userId: UserId(userId),
           generation: generation,
           requireEndpointInPool: requireEndpointInPool,
         );
@@ -1498,7 +1498,7 @@ abstract class HomeserverEndpointPoolStore {
         token: accessToken,
         tokenExpiresAt: client.accessTokenExpiresAt,
         refreshToken: account?['refresh_token']?.toString(),
-        userId: userId,
+        userId: UserId(userId),
         deviceId: client.deviceID,
         deviceName: client.deviceName,
         prevBatch: client.prevBatch,

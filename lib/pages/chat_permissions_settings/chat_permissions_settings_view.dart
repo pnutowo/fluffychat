@@ -36,7 +36,7 @@ class ChatPermissionsSettingsView extends StatelessWidget {
             final roomId = controller.roomId;
             final room = roomId == null
                 ? null
-                : Matrix.of(context).client.getRoomById(roomId);
+                : Matrix.of(context).client.getRoomById(RoomId(roomId));
             if (room == null) {
               return GrokEmptyState(
                 icon: Icons.info_outline,

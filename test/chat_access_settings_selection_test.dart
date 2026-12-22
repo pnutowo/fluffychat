@@ -18,7 +18,7 @@ class _Database implements DatabaseApi {
 }
 
 class _Room extends Room {
-  _Room(Client client) : super(id: '!room:example.org', client: client);
+  _Room(Client client) : super(id: RoomId('!room:example.org'), client: client);
   bool allowed = true;
   @override
   HistoryVisibility get historyVisibility => HistoryVisibility.shared;

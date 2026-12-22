@@ -782,8 +782,9 @@ class _CpaDashboardPageState extends State<CpaDashboardPage> {
         ),
         itemBuilder: (context, index) {
           if (index > 0) {
-            if (!twoColumns)
+            if (!twoColumns) {
               return _buildAccountCard(context, visibleAccounts[index - 1]);
+            }
             final first = (index - 1) * 2;
             return Row(
               crossAxisAlignment: CrossAxisAlignment.start,

@@ -24,7 +24,7 @@ class _Client extends Client {
 
   // The style preview builds a status message for the signed in user.
   @override
-  String? get userID => '@test:example.org';
+  UserId? get userID => const UserId('@test:example.org');
 }
 
 class _MatrixState extends MatrixState {

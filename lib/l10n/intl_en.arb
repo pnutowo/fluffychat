@@ -1473,11 +1473,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "directChats": "Direct Chats",
-    "@directChats": {
-        "type": "String",
-        "placeholders": {}
-    },
     "displaynameHasBeenChanged": "Displayname has been changed",
     "@displaynameHasBeenChanged": {
         "type": "String",
@@ -1624,11 +1619,6 @@
     },
     "chatDescription": "Chat description",
     "chatDescriptionHasBeenChanged": "Chat description changed",
-    "groupIsPublic": "Group is public",
-    "@groupIsPublic": {
-        "type": "String",
-        "placeholders": {}
-    },
     "groups": "Groups",
     "@groups": {
         "type": "String",
@@ -2373,11 +2363,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "spaceIsPublic": "Space is public",
-    "@spaceIsPublic": {
-        "type": "String",
-        "placeholders": {}
-    },
     "spaceName": "Space name",
     "@spaceName": {
         "type": "String",
@@ -2460,11 +2445,6 @@
     },
     "unblockDevice": "Unblock Device",
     "@unblockDevice": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "unknownDevice": "Unknown device",
-    "@unknownDevice": {
         "type": "String",
         "placeholders": {}
     },
@@ -2677,7 +2657,7 @@
         }
     },
     "pinMessage": "Pin to room",
-    "confirmEventUnpin": "Are you sure to permanently unpin the event?",
+    "confirmEventUnpin": "Are you sure you want to permanently unpin the event?",
     "emojis": "Emojis",
     "unsupportedAndroidVersion": "Unsupported Android version",
     "unsupportedAndroidVersionLong": "This feature requires a newer Android version. Please check for updates or Lineage OS support.",
@@ -2855,8 +2835,6 @@
     "searchChatsRooms": "Search for #chats, @users...",
     "nothingFound": "Nothing found...",
     "groupName": "Group name",
-    "createGroupAndInviteUsers": "Create a group and invite users",
-    "groupCanBeFoundViaSearch": "Group can be found via search",
     "wrongRecoveryKey": "Sorry... this does not seem to be the correct recovery key.",
     "commandHint_sendraw": "Send raw json",
     "databaseMigrationTitle": "Database is optimized",
@@ -2873,7 +2851,6 @@
     "createNewAddress": "Create new address",
     "joinSpace": "Join space",
     "publicSpaces": "Public spaces",
-    "addChatOrSubSpace": "Add chat or sub space",
     "thisDevice": "This device:",
     "initAppError": "An error occured while init the app",
     "searchIn": "Search in chat \"{chat}\"...",
@@ -2997,11 +2974,6 @@
     "@thereAreCountUsersBlocked": {
         "type": "String",
         "count": {}
-    },
-    "goToSpace": "Go to space: {space}",
-    "@goToSpace": {
-        "type": "String",
-        "space": {}
     },
     "markAsUnread": "Mark as unread",
     "userLevel": "{level} - User",
@@ -3231,6 +3203,24 @@
     "addAnswerOption": "Add answer option",
     "allowMultipleAnswers": "Allow multiple answers",
     "pollHasBeenEnded": "Poll has been ended",
+    "startedAPoll": "{username} started a poll",
+    "@startedAPoll": {
+        "type": "String",
+        "placeholders": {
+            "username": {
+                "type": "String"
+            }
+        }
+    },
+    "votedInAPoll": "{username} voted in a poll",
+    "@votedInAPoll": {
+        "type": "String",
+        "placeholders": {
+            "username": {
+                "type": "String"
+            }
+        }
+    },
     "countVotes": "{count, plural, =1{One vote} other{{count} votes}}",
     "@countVotes": {
         "type": "int",
@@ -3335,7 +3325,6 @@
     "signUpGreeting": "FluffyChat is decentralized! Select a server where you want to create your account and let's go!",
     "signInGreeting": "You already have an account in Matrix? Welcome back! Select your homeserver and sign in.",
     "theProcessWasCanceled": "The process was canceled.",
-    "join": "Join",
     "searchOrEnterHomeserverAddress": "Search or enter homeserver address",
     "matrixId": "Matrix ID",
     "setPowerLevel": "Set power level",
@@ -3831,5 +3820,17 @@
                 "type": "String"
             }
         }
-    }
+    },
+    "add": "Add",
+    "willBeCreatedInSpace": "Will be created in space {space}.",
+    "@willBeCreatedInSpace": {
+        "placeholders": {
+            "space": {
+                "type": "String"
+            }
+        }
+    },
+    "newGroup": "New group",
+    "spoiler": "Spoiler",
+    "groupNameHint": "Cupcake fan club"
 }

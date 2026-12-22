@@ -14,7 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 基于开源非营利 [[matrix](https://matrix.org)] 客户端 [FluffyChat](https://github.com/krille-chan/fluffychat)（[Flutter](https://flutter.dev) 构建）的社区分支版本。
 
-本项目基于上游 FluffyChat（`v2.11.6`），保留了完整的标准 Matrix 聊天体验，并加入了可选的 **Grok 风格界面** 与进阶扩展功能。所有新增的界面风格与集成能力均为可选项，随时可以在设置中于经典 FluffyChat 风格和 Grok 风格之间自由切换。
+本项目基于上游 FluffyChat（`v2.12.0`），保留了完整的标准 Matrix 聊天体验，并加入了可选的 **Grok 风格界面** 与进阶扩展功能。所有新增的界面风格与集成能力均为可选项，随时可以在设置中于经典 FluffyChat 风格和 Grok 风格之间自由切换。
 
 ## 界面预览
 
@@ -53,7 +53,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## 从源码构建
 
-1. 安装 [Flutter](https://flutter.dev)（版本由 `.fvmrc` 固定，当前为 `3.47.9`）以及 [Rust](https://www.rust-lang.org/tools/install)。
+1. 安装 [Flutter](https://flutter.dev)（版本由 `.fvmrc` 固定，当前为 `3.50.3`）以及 [Rust](https://www.rust-lang.org/tools/install)。
 2. 拉取依赖并生成多语言代码：
    ```sh
    flutter pub get

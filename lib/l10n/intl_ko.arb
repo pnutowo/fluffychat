@@ -98,11 +98,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "groupIsPublic": "그룹 채팅 공개",
-    "@groupIsPublic": {
-        "type": "String",
-        "placeholders": {}
-    },
     "group": "그룹 채팅",
     "@group": {
         "type": "String",
@@ -756,11 +751,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "directChats": "다이렉트 채팅",
-    "@directChats": {
-        "type": "String",
-        "placeholders": {}
-    },
     "dateAndTimeOfDay": "{date}, {timeOfDay}",
     "@dateAndTimeOfDay": {
         "type": "String",
@@ -1138,11 +1128,6 @@
             }
         }
     },
-    "unknownDevice": "알 수 없는 기기",
-    "@unknownDevice": {
-        "type": "String",
-        "placeholders": {}
-    },
     "unbannedUser": "{username}님이 {targetName}님에대한 영구추방을 해제함",
     "@unbannedUser": {
         "type": "String",
@@ -1211,11 +1196,6 @@
     },
     "spaceName": "스페이스 이름",
     "@spaceName": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "spaceIsPublic": "스페이스 공개",
-    "@spaceIsPublic": {
         "type": "String",
         "placeholders": {}
     },
@@ -1967,7 +1947,6 @@
     "groupName": "그룹 채팅 이름",
     "commandHint_sendraw": "raw json 전송",
     "pleaseChooseAStrongPassword": "강력한 비밀번호를 사용하세요",
-    "addChatOrSubSpace": "채팅 또는 하위 스페이스 추가",
     "databaseMigrationBody": "잠시만 기다리세요. 시간이 걸릴 수 있습니다.",
     "select": "선택",
     "joinSpace": "스페이스 참가",
@@ -1990,7 +1969,6 @@
             }
         }
     },
-    "createGroupAndInviteUsers": "그룹 채팅을 생성하고 유저를 초대",
     "passwordsDoNotMatch": "비밀번호가 일치하지 않습니다",
     "passwordIsWrong": "비밀번호가 틀립니다",
     "thisDevice": "이 기기:",
@@ -1998,7 +1976,6 @@
     "sendReadReceiptsDescription": "채팅의 다른 참가자들이 당신이 메시지를 읽었는지 볼 수 있습니다.",
     "verifyOtherUser": "🔐 다른 유저 확인",
     "searchChatsRooms": "#chats, @users 검색...",
-    "groupCanBeFoundViaSearch": "검색으로 그룹 채팅을 찾을 수 있음",
     "restoreSessionBody": "앱이 백업에서 세션을 복원하려 시도중입니다. {url} 에서 개발자에게 오류를 신고하세요. 오류 메시지는 다음과 같습니다: {error}",
     "@restoreSessionBody": {
         "type": "String",
@@ -2147,11 +2124,6 @@
     "swipeRightToLeftToReply": "오른쪽에서 왼쪽으로 스와이프해서 답장",
     "unread": "읽지 않은",
     "space": "스페이스",
-    "goToSpace": "스페이스로: {space}",
-    "@goToSpace": {
-        "type": "String",
-        "space": {}
-    },
     "markAsUnread": "읽지 않음으로 표시",
     "noMoreChatsFound": "채팅을 찾을 수 없습니다...",
     "moderatorLevel": "{level} - 관리자",

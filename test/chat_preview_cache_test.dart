@@ -17,8 +17,8 @@ class CountingEvent extends Event {
     required super.content,
     super.type = EventTypes.Message,
   }) : super(
-         eventId: r'$event',
-         senderId: '@sender:example.org',
+         eventId: EventId(r'$event'),
+         senderId: UserId('@sender:example.org'),
          originServerTs: DateTime.utc(2025),
        );
 
@@ -48,7 +48,7 @@ void main() {
 
   setUp(() {
     room = Room(
-      id: '!room:example.org',
+      id: RoomId('!room:example.org'),
       client: Client('test', database: _Database()),
     );
     cache = ChatPreviewCache();

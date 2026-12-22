@@ -461,11 +461,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "directChats": "ダイレクトチャット",
-    "@directChats": {
-        "type": "String",
-        "placeholders": {}
-    },
     "displaynameHasBeenChanged": "表示名が変更されました",
     "@displaynameHasBeenChanged": {
         "type": "String",
@@ -587,11 +582,6 @@
     },
     "group": "グループ",
     "@group": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "groupIsPublic": "グループは公開されています",
-    "@groupIsPublic": {
         "type": "String",
         "placeholders": {}
     },
@@ -1290,11 +1280,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "unknownDevice": "未知デバイス",
-    "@unknownDevice": {
-        "type": "String",
-        "placeholders": {}
-    },
     "unknownEncryptionAlgorithm": "未知の暗号化アルゴリズム",
     "@unknownEncryptionAlgorithm": {
         "type": "String",
@@ -1623,11 +1608,6 @@
     },
     "saveFile": "ファイルを保存",
     "@saveFile": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "spaceIsPublic": "スペースは公開されています",
-    "@spaceIsPublic": {
         "type": "String",
         "placeholders": {}
     },
@@ -2018,8 +1998,6 @@
     "searchChatsRooms": "#チャット，@ユーザーで検索…",
     "nothingFound": "何も見つかりませんでした…",
     "groupName": "グループ名",
-    "createGroupAndInviteUsers": "グループを作成してユーザーを招待する",
-    "groupCanBeFoundViaSearch": "グループは検索で見つけることができます",
     "commandHint_sendraw": "生のJSONを送信する",
     "databaseMigrationTitle": "データベースは最適化されています",
     "databaseMigrationBody": "しばらくお待ちください。この操作は時間がかかります。",
@@ -2116,7 +2094,6 @@
     "notificationRuleMasterDescription": "全ルールを上書きして通知をすべて無効にします。",
     "notificationRuleIsUserMention": "ユーザーの言及",
     "notificationRuleIsUserMentionDescription": "ユーザーがメッセージ内で直接言及されたときに通知します。",
-    "join": "参加",
     "today": "今日",
     "yesterday": "昨日",
     "replyInThread": "スレッドで返信",

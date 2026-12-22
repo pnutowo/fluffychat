@@ -38,7 +38,7 @@ extension ClientDownloadContentExtension on Client {
     final cachedData = await database.getFile(cacheKey);
     if (cachedData != null) return cachedData;
 
-    Uint8List? imageData = rounded ? await database.getFile(baseCacheKey) : null;
+    var imageData = rounded ? await database.getFile(baseCacheKey) : null;
     if (imageData == null) {
       final httpUri = isThumbnail
           ? await mxc.getThumbnailUri(

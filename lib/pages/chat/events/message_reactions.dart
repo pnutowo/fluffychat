@@ -6,6 +6,7 @@
 import 'package:collection/collection.dart' show IterableExtension;
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/themes.dart';
+import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/widgets/avatar.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
 import 'package:fluffychat/widgets/matrix.dart';
@@ -45,48 +46,53 @@ class MessageReactions extends StatelessWidget {
         reactionMap[key]!.count++;
         reactionMap[key]!.reactors!.add(e.senderFromMemoryOrFallback);
         reactionMap[key]!.reacted |= e.senderId == e.room.client.userID;
+        reactionMap[key]!.sending |= e.status.isSending;
       }
     }
 
     final reactionList = reactionMap.values.toList();
     reactionList.sort((a, b) => b.count - a.count > 0 ? 1 : -1);
     final ownMessage = event.senderId == event.room.client.userID;
-    return Wrap(
-      spacing: 4.0,
-      runSpacing: 4.0,
-      alignment: ownMessage ? WrapAlignment.end : WrapAlignment.start,
-      children: [
-        ...reactionList.map(
-          (r) => _Reaction(
-            reactionKey: r.key,
-            count: r.count,
-            reacted: r.reacted,
-            onTap: () {
-              if (r.reacted) {
-                final evt = allReactionEvents.firstWhereOrNull(
-                  (e) =>
-                      e.senderId == e.room.client.userID &&
-                      e.content.tryGetMap('m.relates_to')?['key'] == r.key,
-                );
-                if (evt != null) {
-                  showFutureLoadingDialog(
-                    context: context,
-                    future: evt.status.isSent
-                        ? evt.redactEvent
-                        : evt.cancelSend,
+    return SelectionContainer.disabled(
+      child: Wrap(
+        spacing: 4.0,
+        runSpacing: 4.0,
+        alignment: ownMessage ? WrapAlignment.end : WrapAlignment.start,
+        children: [
+          ...reactionList.map(
+            (r) => _Reaction(
+              reactionKey: r.key,
+              count: r.count,
+              reacted: r.reacted,
+              sending: r.sending,
+              onTap: () {
+                if (r.reacted) {
+                  final evt = allReactionEvents.firstWhereOrNull(
+                    (e) =>
+                        e.senderId == e.room.client.userID &&
+                        e.content.tryGetMap('m.relates_to')?['key'] == r.key,
                   );
+                  if (evt != null) {
+                    if (evt.status.isSending) return;
+                    showFutureLoadingDialog(
+                      context: context,
+                      future: evt.status.isSent
+                          ? evt.redactEvent
+                          : evt.cancelSend,
+                    );
+                  }
+                } else {
+                  event.room.sendReaction(event.eventId, r.key);
                 }
-              } else {
-                event.room.sendReaction(event.eventId, r.key);
-              }
-            },
-            onLongPress: () async => await _AdaptableReactorsDialog(
-              client: client,
-              reactionEntry: r,
-            ).show(context),
+              },
+              onLongPress: () async => await _AdaptableReactorsDialog(
+                client: client,
+                reactionEntry: r,
+              ).show(context),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -95,6 +101,7 @@ class _Reaction extends StatefulWidget {
   final String reactionKey;
   final int count;
   final bool? reacted;
+  final bool sending;
   final void Function()? onTap;
   final void Function()? onLongPress;
 
@@ -102,6 +109,7 @@ class _Reaction extends StatefulWidget {
     required this.reactionKey,
     required this.count,
     required this.reacted,
+    required this.sending,
     required this.onTap,
     required this.onLongPress,
   });
@@ -124,7 +132,7 @@ class _ReactionState extends State<_Reaction> {
     final reactionKey = widget.reactionKey;
     final count = widget.count;
     final reacted = widget.reacted == true;
-
+    const textStyle = TextStyle(fontSize: 14);
     Widget content;
     if (reactionKey.startsWith('mxc://')) {
       content = MxcImage(
@@ -139,13 +147,13 @@ class _ReactionState extends State<_Reaction> {
       if (renderKey.length > 10) {
         renderKey = renderKey.getRange(0, 9) + Characters('…');
       }
-      content = Text(renderKey.toString(), style: TextStyle(fontSize: 14));
+      content = Text(renderKey.toString(), style: textStyle);
     }
     final grok = FluffyThemes.isGrokComposer;
     final radius = BorderRadius.circular(
       grok ? 16 : AppConfig.borderRadius / 2,
     );
-    return Listener(
+    final reaction = Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (_) => _setPressed(true),
       onPointerUp: (_) => _setPressed(false),
@@ -221,6 +229,9 @@ class _ReactionState extends State<_Reaction> {
         ),
       ),
     );
+    return widget.sending
+        ? Tooltip(message: L10n.of(context).sending, child: reaction)
+        : reaction;
   }
 }
 
@@ -228,6 +239,7 @@ class _ReactionEntry {
   String key;
   int count;
   bool reacted;
+  bool sending = false;
   List<User>? reactors;
 
   _ReactionEntry({
@@ -267,7 +279,7 @@ class _AdaptableReactorsDialog extends StatelessWidget {
                 client: client,
                 presenceUserId: reactor.stateKey,
               ),
-              label: Text(reactor.displayName!),
+              label: Text(reactor.calcDisplayname()),
             ),
         ],
       ),

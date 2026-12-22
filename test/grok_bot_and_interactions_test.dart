@@ -443,7 +443,7 @@ void main() {
       // Corner (0,0) clipped transparent
       expect(cRgba!.getUint8(3), 0);
       // Center (128,128) opaque green from center square crop
-      final centerOffset = (128 * 256 + 128) * 4;
+      const centerOffset = (128 * 256 + 128) * 4;
       expect(cRgba.getUint8(centerOffset + 1), greaterThan(180));
       expect(cRgba.getUint8(centerOffset + 3), 255);
       cImg.dispose();
@@ -461,7 +461,7 @@ void main() {
       // Corner (0,0) must be opaque (no transparent corner gap in adaptive mask)
       expect(aRgba!.getUint8(3), 255);
       // Center (192,192) opaque green
-      final aCenter = (192 * 384 + 192) * 4;
+      const aCenter = (192 * 384 + 192) * 4;
       expect(aRgba.getUint8(aCenter + 1), greaterThan(180));
       expect(aRgba.getUint8(aCenter + 3), 255);
       aImg.dispose();

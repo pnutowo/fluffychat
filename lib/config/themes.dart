@@ -413,8 +413,7 @@ abstract class FluffyThemes {
           : null,
       progressIndicatorTheme: ProgressIndicatorThemeData(
         strokeCap: StrokeCap.round,
-        color: colorScheme.primary,
-        refreshBackgroundColor: colorScheme.primaryContainer,
+        circularTrackColor: colorScheme.primaryContainer,
       ),
       popupMenuTheme: isGrok
           ? PopupMenuThemeData(
@@ -435,9 +434,11 @@ abstract class FluffyThemes {
                 ),
               ),
             )
-          // The classic style keeps Flutter's stock menu theme so it matches
-          // upstream, where the custom popup menu theme was removed.
-          : null,
+          : PopupMenuThemeData(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppConfig.borderRadius),
+              ),
+            ),
       snackBarTheme: isColumnMode
           ? const SnackBarThemeData(
               showCloseIcon: true,

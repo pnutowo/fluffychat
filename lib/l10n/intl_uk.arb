@@ -452,11 +452,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "groupIsPublic": "Загальнодоступна група",
-    "@groupIsPublic": {
-        "type": "String",
-        "placeholders": {}
-    },
     "groupWith": "Група з {displayname}",
     "@groupWith": {
         "type": "String",
@@ -935,11 +930,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "unknownDevice": "Невідомий пристрій",
-    "@unknownDevice": {
-        "type": "String",
-        "placeholders": {}
-    },
     "unknownEncryptionAlgorithm": "Невідомий алгоритм шифрування",
     "@unknownEncryptionAlgorithm": {
         "type": "String",
@@ -1110,11 +1100,6 @@
     },
     "edit": "Редагувати",
     "@edit": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "directChats": "Особисті бесіди",
-    "@directChats": {
         "type": "String",
         "placeholders": {}
     },
@@ -1661,11 +1646,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "spaceIsPublic": "Простір загальнодоступний",
-    "@spaceIsPublic": {
-        "type": "String",
-        "placeholders": {}
-    },
     "status": "Статус",
     "@status": {
         "type": "String",
@@ -1963,9 +1943,7 @@
     "pleaseEnterANumber": "Введіть число більше ніж 0",
     "kickUserDescription": "Користувача вигнали з бесіди, але не заблокували. До загальнодоступних бесід користувач може приєднатися будь-коли.",
     "blockListDescription": "Ви можете заблокувати користувачів, які вас турбують. Ви не зможете отримувати жодних повідомлень або запрошень до кімнати від користувачів з вашого персонального списку блокування.",
-    "createGroupAndInviteUsers": "Створити групу та запросити користувачів",
     "blockedUsers": "Заблоковані користувачі",
-    "groupCanBeFoundViaSearch": "Групу можна знайти через пошук",
     "noUsersFoundWithQuery": "На жаль, не знайдено жодного користувача з запитом \"{query}\".Перевірте, чи не було допущено помилки.",
     "@noUsersFoundWithQuery": {
         "type": "String",
@@ -1993,7 +1971,6 @@
     "passwordsDoNotMatch": "Паролі відрізняються",
     "select": "Вибрати",
     "pleaseChooseAStrongPassword": "Виберіть надійний пароль",
-    "addChatOrSubSpace": "Додати бесіду або підпростір",
     "leaveEmptyToClearStatus": "Лишіть порожнім, щоб оновити статус.",
     "joinSpace": "Приєднатися до простору",
     "searchForUsers": "Пошук @користувачів...",
@@ -2180,11 +2157,6 @@
     "changeTheCanonicalRoomAlias": "Змінити основну адресу загальнодоступного чату",
     "sendRoomNotifications": "Надсилати сповіщення @room",
     "space": "Простір",
-    "goToSpace": "Перейти до простору: {space}",
-    "@goToSpace": {
-        "type": "String",
-        "space": {}
-    },
     "markAsUnread": "Позначити непрочитаним",
     "changeTheDescriptionOfTheGroup": "Змінити опис чату",
     "updateInstalled": "🎉 Оновлення {version} встановлено!",
@@ -2474,7 +2446,6 @@
     "signUpGreeting": "FluffyChat децентралізований! Виберіть сервер, на якому ви хочете створити свій обліковий запис, і почнімо!",
     "signInGreeting": "Ви вже маєте обліковий запис у Matrix? Ласкаво просимо! Виберіть свій домашній сервер і ввійдіть.",
     "theProcessWasCanceled": "Процес скасовано.",
-    "join": "Приєднатись",
     "searchOrEnterHomeserverAddress": "Знайдіть або введіть адресу домашнього сервера",
     "matrixId": "Matrix-ідентифікатор",
     "setPowerLevel": "Встановити рівень можливостей",

@@ -18,7 +18,8 @@ class ChatSearchPage extends StatefulWidget {
 
 class ChatSearchController extends State<ChatSearchPage>
     with SingleTickerProviderStateMixin {
-  Room? get room => Matrix.of(context).client.getRoomById(widget.roomId);
+  Room? get room =>
+      Matrix.of(context).client.getRoomById(RoomId(widget.roomId));
 
   final TextEditingController searchController = TextEditingController();
   late final TabController tabController;
@@ -111,10 +112,14 @@ class ChatSearchController extends State<ChatSearchPage>
   }
 
   void _onTabChanged() {
+    // TabController notifies during and after the animation.
+    if (tabController.indexIsChanging) return;
     switch (tabController.index) {
       case 1:
+        if (images.isEmpty && !imagesEndReached) startSearch();
+        break;
       case 2:
-        startSearch();
+        if (files.isEmpty && !filesEndReached) startSearch();
         break;
       case 0:
       default:

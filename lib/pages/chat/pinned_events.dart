@@ -81,7 +81,9 @@ class PinnedEvents extends StatelessWidget {
         final event = snapshot.data;
         return ChatAppBarListTile(
           title: event == null
-              ? L10n.of(context).loadingPleaseWait
+              ? snapshot.connectionState == ConnectionState.done
+                    ? L10n.of(context).oopsSomethingWentWrong
+                    : L10n.of(context).loadingPleaseWait
               : L10n.of(context).senderMessage(
                   event.senderId == event.room.client.userID
                       ? L10n.of(context).you
@@ -99,10 +101,8 @@ class PinnedEvents extends StatelessWidget {
             color: theme.colorScheme.onSurfaceVariant,
             icon: const Icon(Icons.push_pin),
             tooltip: L10n.of(context).unpin,
-            onPressed:
-                event != null &&
-                    controller.room.canSendEvent(EventTypes.RoomPinnedEvents)
-                ? () => controller.unpinEvent(event.eventId)
+            onPressed: controller.room.canSendEvent(EventTypes.RoomPinnedEvents)
+                ? () => controller.unpinEvent(pinnedEventIds.last)
                 : null,
           ),
           onTap: () => _displayPinnedEventsDialog(context),

@@ -520,11 +520,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "directChats": "Czaty bezpośrednie",
-    "@directChats": {
-        "type": "String",
-        "placeholders": {}
-    },
     "displaynameHasBeenChanged": "Nazwa wyświetlana została zmieniona",
     "@displaynameHasBeenChanged": {
         "type": "String",
@@ -626,11 +621,6 @@
     },
     "group": "Grupa",
     "@group": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "groupIsPublic": "Grupa jest publiczna",
-    "@groupIsPublic": {
         "type": "String",
         "placeholders": {}
     },
@@ -1142,11 +1132,6 @@
             }
         }
     },
-    "unknownDevice": "Nieznane urządzenie",
-    "@unknownDevice": {
-        "type": "String",
-        "placeholders": {}
-    },
     "unknownEncryptionAlgorithm": "Nieznany algorytm szyfrowania",
     "@unknownEncryptionAlgorithm": {
         "type": "String",
@@ -1489,11 +1474,6 @@
     },
     "withTheseAddressesRecoveryDescription": "Dzięki tym adresom możesz odzyskać swoje hasło.",
     "@withTheseAddressesRecoveryDescription": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "spaceIsPublic": "Ustaw jako publiczną",
-    "@spaceIsPublic": {
         "type": "String",
         "placeholders": {}
     },
@@ -2057,11 +2037,6 @@
         "type": "String",
         "count": {}
     },
-    "goToSpace": "Przejdź do przestrzeni {space}",
-    "@goToSpace": {
-        "type": "String",
-        "space": {}
-    },
     "markAsUnread": "Oznacz jako nieprzeczytane",
     "moderatorLevel": "{level} - Moderator",
     "@moderatorLevel": {
@@ -2227,14 +2202,11 @@
     "removeDevicesDescription": "Nastąpi wylogowanie z tego urządzenia. Nie będziesz w stanie odbierać na nim wiadomości.",
     "makeAdminDescription": "Kiedy użytkownik zostanie adminem, nie będziesz móc tego cofnąć, bo nabierze takich samych uprawnień, jak Ty.",
     "searchChatsRooms": "Szukaj #czatów, @użytkowników...",
-    "createGroupAndInviteUsers": "Utwórz grupę i zaproś użytkowników",
-    "groupCanBeFoundViaSearch": "Grupa może być znaleziona poprzez wyszukiwanie",
     "wrongRecoveryKey": "Niestety to nie wygląda na poprawny klucz odzyskiwania.",
     "searchForUsers": "Szukaj @użytkowników...",
     "pleaseEnterYourCurrentPassword": "Proszę podać swoje obecne hasło",
     "passwordIsWrong": "Podano niepoprawne hasło",
     "joinSpace": "Dołącz do przestrzeni",
-    "addChatOrSubSpace": "Dodaj czat lub podprzestrzeń",
     "initAppError": "Wystąpił błąd podczas inicjalizacji aplikacji",
     "searchIn": "Szukaj w czacie \"{chat}\"...",
     "@searchIn": {
@@ -2438,7 +2410,6 @@
     "signUpGreeting": "FluffyChat jest zdecentralizowany! Wybierz serwer, na którym chcesz utworzyć konto i zaczynamy!",
     "signInGreeting": "Masz już konto w sieci Matrix? Witaj z powrotem! Wybierz swój serwer macierzysty i zaloguj się.",
     "theProcessWasCanceled": "Proces został anulowany.",
-    "join": "Dołącz",
     "searchOrEnterHomeserverAddress": "Wyszukaj lub wprowadź adres serwera macierzystego",
     "matrixId": "Identyfikator Matrix",
     "setPowerLevel": "Ustaw poziom uprawnień",

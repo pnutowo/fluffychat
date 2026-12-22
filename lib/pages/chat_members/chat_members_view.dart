@@ -24,7 +24,7 @@ class ChatMembersView extends StatelessWidget {
   Widget build(BuildContext context) {
     final room = Matrix.of(
       context,
-    ).client.getRoomById(controller.widget.roomId);
+    ).client.getRoomById(RoomId(controller.widget.roomId));
     if (room == null) {
       if (!GrokStyle.isActive) {
         return Scaffold(

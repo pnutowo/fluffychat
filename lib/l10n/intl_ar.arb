@@ -453,11 +453,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "groupIsPublic": "المجموعة عامة",
-    "@groupIsPublic": {
-        "type": "String",
-        "placeholders": {}
-    },
     "groupWith": "في مجموعة مع {displayname}",
     "@groupWith": {
         "type": "String",
@@ -994,11 +989,6 @@
         "type": "String",
         "placeholders": {}
     },
-    "unknownDevice": "جهز مجهول",
-    "@unknownDevice": {
-        "type": "String",
-        "placeholders": {}
-    },
     "unknownEncryptionAlgorithm": "خوارزمية تشفير مجهولة",
     "@unknownEncryptionAlgorithm": {
         "type": "String",
@@ -1247,11 +1237,6 @@
     },
     "edit": "عدّل",
     "@edit": {
-        "type": "String",
-        "placeholders": {}
-    },
-    "directChats": "محادثات مباشرة",
-    "@directChats": {
         "type": "String",
         "placeholders": {}
     },
@@ -1509,11 +1494,6 @@
                 "type": "int"
             }
         }
-    },
-    "spaceIsPublic": "عام في المساحة",
-    "@spaceIsPublic": {
-        "type": "String",
-        "placeholders": {}
     },
     "whyDoYouWantToReportThis": "لماذا تريد الإبلاغ عنه؟",
     "@whyDoYouWantToReportThis": {
@@ -1953,8 +1933,6 @@
     "learnMore": "تعلم المزيد",
     "roomUpgradeDescription": "سيتم بعد ذلك إعادة إنشاء المحادثة باستخدام إصدار الغرفة الجديد. سيتم إخطار جميع المشاركين بأنهم بحاجة إلى التبديل إلى المحادثة الجديدة. يمكنك معرفة المزيد حول إصدارات الغرف على https://spec.matrix.org/latest/rooms/",
     "kickUserDescription": "يتم طرد المستخدم من المحادثة ولكن لا يتم حظره. في المحادثات العامة، يمكن للمستخدم الانضمام مرة أخرى في أي وقت.",
-    "createGroupAndInviteUsers": "إنشاء مجموعة ودعوة المستخدمين",
-    "groupCanBeFoundViaSearch": "يمكن العثور على المجموعة عبر البحث",
     "noUsersFoundWithQuery": "لسوء الحظ، لا يمكن العثور على مستخدم لديه \"{query}\". يرجى التحقق مما إذا كنت قد ارتكبت خطأ كتابي.",
     "@noUsersFoundWithQuery": {
         "type": "String",
@@ -1984,7 +1962,6 @@
     "passwordsDoNotMatch": "كلمات المرور لا تتطابق",
     "select": "اختر",
     "pleaseChooseAStrongPassword": "الرجاء اختيار كلمة مرور قوية",
-    "addChatOrSubSpace": "إضافة دردشة أو مساحة فرعية",
     "leaveEmptyToClearStatus": "اتركه فارغًا لمسح حالتك.",
     "joinSpace": "انضم إلى المساحة",
     "searchForUsers": "ابحث عن @users...",
@@ -2141,11 +2118,6 @@
     "unread": "غير المقروءة",
     "space": "المساحة",
     "markAsUnread": "تحديد كغير مقروء",
-    "goToSpace": "انتقل إلى المساحة: {space}",
-    "@goToSpace": {
-        "type": "String",
-        "space": {}
-    },
     "userLevel": "{level} - مستخدم",
     "@userLevel": {
         "type": "String",
@@ -2452,7 +2424,6 @@
     "signUpGreeting": "FluffyChat لا مركزي! اختر الخادم الذي تريد إنشاء حسابك عليه ولنبدأ!",
     "signInGreeting": "هل لديك حساب بالفعل في ماتريكس؟ أهلاً بك مجدداً! اختر خادمك المنزلي وسجّل الدخول.",
     "theProcessWasCanceled": "تم إلغاء العملية.",
-    "join": "انضمام",
     "searchOrEnterHomeserverAddress": "ابحث عن عنوان الخادم المنزلي أو أدخله",
     "matrixId": "معرف المصفوفة",
     "setPowerLevel": "ضبط مستوى الطاقة",
@@ -2760,5 +2731,41 @@
             }
         }
     },
-    "toggleMicrophone": "تشغيل/إيقاف الميكروفون"
+    "toggleMicrophone": "تشغيل/إيقاف الميكروفون",
+    "countParticipants": "{count}{count, plural, =1{مشارك واحد} other{{count} مشاركين}}",
+    "@countParticipants": {
+        "type": "String",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "countVotes": "{count, plural, =1{صوت واحد} other{{count} أصوات}}",
+    "@countVotes": {
+        "type": "int",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "countReplies": "{count, plural, =1{رد واحد} other{{count} ردود}}",
+    "@countReplies": {
+        "type": "int",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "forwardCountMessages": "إعادة توجيه {count, plural, =1{رسالة واحدة} other{{count} رسالة}}؟",
+    "@forwardCountMessages": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "videoCallsBetaWarning": "مكالمات الفيديو ميزة تجريبية (بيتا). قد تواجه بعض الأخطاء أو سلوكيات غير متوقعة. يسعدنا تلقّي ملاحظاتك."
 }
