@@ -605,6 +605,17 @@ enum HomeserverEndpointSwitchResult {
 
 enum HomeserverAutomaticFailoverTrigger { appResumed, syncConnectionError }
 
+class HomeserverEndpointPoolUnreachableException implements Exception {
+  final String message;
+
+  const HomeserverEndpointPoolUnreachableException([
+    this.message = 'No reachable trusted endpoint for token refresh',
+  ]);
+
+  @override
+  String toString() => 'HomeserverEndpointPoolUnreachableException: $message';
+}
+
 /// Keeps automatic endpoint checks from repeatedly probing an unstable
 /// network. This state intentionally stays in memory so a fresh app start can
 /// immediately select a usable endpoint again.
@@ -1290,7 +1301,7 @@ abstract class HomeserverEndpointPoolStore {
             timeout: _startupSelectionTimeout,
           );
           if (selected == null) {
-            throw StateError('No reachable trusted endpoint for token refresh');
+            throw const HomeserverEndpointPoolUnreachableException();
           }
         }
       }
